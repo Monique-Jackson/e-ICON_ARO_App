@@ -9,7 +9,8 @@ import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.google.firebase.database.ktx.database
 import com.google.firebase.ktx.Firebase
-import za.co.varistycollege.st10096757.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
