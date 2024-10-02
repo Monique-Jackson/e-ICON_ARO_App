@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1042877482111",
+    "project_id": "st10096757-e-icon-aro-xbcad",
+    "storage_bucket": "st10096757-e-icon-aro-xbcad.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1042877482111:android:09e4f0413cb0dec3f12b4a",
+        "android_client_info": {
+          "package_name": "za.co.varistycollege.st10096757.st10096757_e_icon_aro_xbcad7319"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9kbMvmfyAlWsxLDyDYzNAFR4JJfjmP3w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
