@@ -7,7 +7,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import za.co.varistycollege.st10096757.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
+
 
 class HomeFragment : Fragment() {
 
