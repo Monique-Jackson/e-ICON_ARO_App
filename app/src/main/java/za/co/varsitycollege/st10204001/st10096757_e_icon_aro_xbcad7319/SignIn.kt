@@ -1,20 +1,74 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class SignIn : AppCompatActivity() {
+
+    private lateinit var txtEmail: EditText
+    private lateinit var txtPassword: EditText
+    private lateinit var btnSignIn: Button
+    private lateinit var lblSignUp: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_in)
+
+        txtEmail = findViewById(R.id.txtEmail)
+        txtPassword = findViewById(R.id.txtPassword)
+        btnSignIn = findViewById(R.id.btnSignIn)
+        lblSignUp = findViewById(R.id.lblSignUp)
+
+
+        
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        // Sign In button click listener
+        btnSignIn.setOnClickListener {
+            val email = txtEmail.text.toString().trim()
+            val password = txtPassword.text.toString().trim()
+
+            if (validateInput(email, password)) {
+                signInUser(email, password)
+            }
+        }
+    }
+
+    private fun signInUser(email: String, password: String) {
+        if (email == "user@example.com" && password == "password123") {
+            Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
+            // Redirect to the main activity or dashboard
+            //val intent = Intent(this, DashboardActivity::class.java) // Assuming DashboardActivity exists
+            startActivity(intent)
+        } else {
+            Toast.makeText(this, "Invalid email or password", Toast.LENGTH_SHORT).show()
+        }
+
+    }
+
+    private fun validateInput(email: String, password: String): Boolean {
+        if (email.isEmpty()) {
+            //txtEmail.error = "Email is required"
+            return false
+        }
+        if (password.isEmpty()) {
+            //txtPassword.error = "Password is required"
+            return false
+        }
+        // Additional validation can be added here (e.g., email format, password strength)
+        return true
     }
 }
