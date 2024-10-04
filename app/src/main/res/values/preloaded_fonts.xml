@@ -2,6 +2,7 @@
 <resources>
     <array name="preloaded_fonts" translatable="false">
         <item>@font/cronos_pro</item>
+        <item>@font/inter_bold</item>
         <item>@font/verdana</item>
         <item>@font/cronos_pro_bold</item>
         <item>@font/verdana_bold</item>

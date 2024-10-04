@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="red">#A52A2A</color>
+
+    <!-- ARO Colours -->
+    <color name="aro_red">#98261F</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="blue_grey">#C0D0D5</color>
+
+    <!-- Other Colours -->
+    <color name="red">#A52A2A</color>
+    <color name="btn_blue">#05003A</color>
+    <color name="transparent">#00000000</color>
+    <color name="grey">#9F9F9F</color>
+    <color name="darker_grey">#7C7C7C</color>
+    <color name="dark_grey">#494949</color>
+
+    <!-- Navbar -->
+    <color name="selected_color">#000000</color>
+    <color name="default_color">#FFFFFF</color>
+
 </resources>

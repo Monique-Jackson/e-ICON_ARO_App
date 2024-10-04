@@ -1,4 +1,4 @@
-package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
+package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication
 
 import android.content.Intent
 import android.os.Bundle
@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
 class SignIn : AppCompatActivity() {
 
