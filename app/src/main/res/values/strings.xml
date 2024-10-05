@@ -70,4 +70,20 @@
     <string name="submit">Submit</string>
     <string name="end_date">End Date</string>
     <string name="start_date">Start Date</string>
+    <string name="last_name">Last Name</string>
+    <string name="email_address">Email Address</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="street_address">Street Address</string>
+    <string name="suburb">Suburb</string>
+    <string name="why_you_want_to_volunteer_at_aro">Why you want to volunteer at ARO?</string>
+    <string name="how_will_you_be_volunteering">How will you be volunteering?</string>
+    <string name="are_you_applying_for_community_service">Are you applying for community service?</string>
+    <string name="if_yes_how_many_hours_do_you_need">If yes, how many hours do you need?</string>
+    <string name="name_of_reference">Name of Reference</string>
+    <string name="phone_number_of_reference">Phone Number of Reference</string>
+    <string name="name_of_emergency_contact">Name of Emergency Contact</string>
+    <string name="relationship_with_emergency_contact">Relationship with Emergency Contact</string>
+    <string name="phone_number_of_emergency_contact">Phone Number of Emergency Contact</string>
+    <string name="do_you_have_a_criminal_record">Do you have a criminal record?</string>
+    <string name="do_you_have_a_drivers_licence">Do you have a drivers licence?</string>
 </resources>

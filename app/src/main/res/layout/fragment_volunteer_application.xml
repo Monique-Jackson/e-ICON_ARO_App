@@ -34,7 +34,8 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginTop="10dp">
+                android:layout_marginTop="10dp"
+                android:textColorHint="@color/dark_grey">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
@@ -50,7 +51,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Last Name" />
+                    android:hint="@string/last_name" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -62,7 +63,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ems="10"
-                    android:hint="Email Address"
+                    android:hint="@string/how_will_you_be_volunteering"
                     android:inputType="textEmailAddress" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -74,7 +75,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Phone Number"
+                    android:hint="@string/phone_number"
                     android:ems="10"
                     android:inputType="phone"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -87,7 +88,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Street Address" />
+                    android:hint="@string/street_address" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -98,7 +99,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Suburb" />
+                    android:hint="@string/suburb" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -112,7 +113,7 @@
                     android:ems="10"
                     android:gravity="start|top"
                     android:inputType="textMultiLine"
-                    android:hint="Why you want to volunteer at ARO?" />
+                    android:hint="@string/why_you_want_to_volunteer_at_aro" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
@@ -120,7 +121,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="How will you be volunteering?" />
+                android:text="@string/how_will_you_be_volunteering" />
 
             <Spinner
                 android:id="@+id/how_volunteer_spinner"
@@ -133,7 +134,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="How will you be volunteering?" />
+                android:text="@string/are_you_applying_for_community_service" />
 
             <Spinner
                 android:id="@+id/com_serve_spinner"
@@ -151,7 +152,7 @@
                     android:layout_height="wrap_content"
                     android:ems="10"
                     android:inputType="number"
-                    android:hint="If yes, how many hours do you need?" />
+                    android:hint="@string/if_yes_how_many_hours_do_you_need" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -188,7 +189,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Name of Reference" />
+                    android:hint="@string/name_of_reference" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -199,7 +200,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Phone Number of Reference"
+                    android:hint="@string/phone_number_of_reference"
                     android:ems="10"
                     android:inputType="phone"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -212,7 +213,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Name of Emergency Contact" />
+                    android:hint="@string/name_of_emergency_contact" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -223,7 +224,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Relationship with Emergency Contact " />
+                    android:hint="@string/relationship_with_emergency_contact" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -234,7 +235,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Phone Number of Emergency Contact"
+                    android:hint="@string/phone_number_of_emergency_contact"
                     android:ems="10"
                     android:inputType="phone"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -244,7 +245,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Do you have a criminal record?" />
+                android:text="@string/do_you_have_a_criminal_record" />
 
             <Spinner
                 android:id="@+id/criminal_rec_spinner"
@@ -257,7 +258,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Do you have a drivers licence?" />
+                android:text="@string/do_you_have_a_drivers_licence" />
 
             <Spinner
                 android:id="@+id/drivers_licence__spinner"
