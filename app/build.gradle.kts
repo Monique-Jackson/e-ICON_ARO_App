@@ -1,7 +1,8 @@
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
-    id("com.google.gms.google-services")
+    id("com.google.gms.google-services") // Ensure this is included
+    id("kotlin-kapt")
 }
 
 android {
@@ -40,7 +41,6 @@ android {
 }
 
 dependencies {
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -49,15 +49,35 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
-    implementation(libs.firebase.database)
+
+    implementation(platform("com.google.firebase:firebase-bom:32.2.2")) // Use the latest version
+    implementation("com.google.firebase:firebase-auth-ktx") // Firebase Authentication
+    implementation(libs.firebase.database) // Firebase Realtime Database
+    implementation("com.google.firebase:firebase-storage-ktx") // Firebase Storage
     implementation(libs.androidx.activity)
-    implementation(libs.androidx.annotation)
-    implementation(libs.firebase.auth)
-    implementation(libs.firebase.auth.ktx)
+    implementation(libs.androidx.legacy.support.v4)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.firebase.firestore.ktx)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.core.ktx) // Kotlin Coroutines
+
+    // JUnit
     testImplementation(libs.junit)
+
+    // Mockito
+    testImplementation("org.mockito:mockito-core:4.0.0") // Mockito for unit tests
+    testImplementation("org.mockito.kotlin:mockito-kotlin:4.0.0") // Kotlin-specific Mockito
+
+    // LiveData Testing
+    testImplementation("androidx.arch.core:core-testing:2.1.0") // For LiveData testing
+
+    // AndroidX Testing
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation("androidx.fragment:fragment-testing:1.5.0") // Fragment testing utilities
+    androidTestImplementation("org.mockito:mockito-inline:4.0.0") // Mockito inline for Android tests
 
-
-    
+    // Glide dependencies
+    implementation("com.github.bumptech.glide:glide:4.12.0")
+    kapt("com.github.bumptech.glide:compiler:4.12.0") // If using Kotlin
 }
