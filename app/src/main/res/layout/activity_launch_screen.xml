@@ -15,7 +15,8 @@
         android:layout_height="290dp"
         android:layout_marginStart="70dp"
         android:layout_marginTop="230dp"
-        android:contentDescription="ARO Logo"
+        android:contentDescription="@string/aro_logo"
+        android:elevation="8dp"
         app:srcCompat="@drawable/ic_logo_black" />
 
     <TextView
