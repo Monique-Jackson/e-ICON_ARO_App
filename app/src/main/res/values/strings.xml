@@ -87,4 +87,6 @@
     <string name="do_you_have_a_criminal_record">Do you have a criminal record?</string>
     <string name="do_you_have_a_drivers_licence">Do you have a drivers licence?</string>
     <string name="animal_rescue_organisation">Animal Rescue Organisation</string>
+    <string name="aro_logo">ARO Logo</string>
+    <string name="collection_form">Collection Form</string>
 </resources>
