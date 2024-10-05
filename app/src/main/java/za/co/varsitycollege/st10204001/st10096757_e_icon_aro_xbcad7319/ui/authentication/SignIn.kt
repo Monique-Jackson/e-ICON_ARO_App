@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.MainActivity
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
 class SignIn : AppCompatActivity() {
@@ -24,18 +25,26 @@ class SignIn : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_in)
 
-        txtEmail = findViewById(R.id.txtEmail)
-        txtPassword = findViewById(R.id.txtPassword)
-        btnSignIn = findViewById(R.id.btnSignIn)
-        lblSignUp = findViewById(R.id.lblSignUp)
-
-
+        // Set up click listeners
+        setupClickListeners()
         
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+
+    }
+
+
+    //Method for onClickListeners for Buttons
+    private fun setupClickListeners() {
+
+        txtEmail = findViewById(R.id.txtEmail)
+        txtPassword = findViewById(R.id.txtPassword)
+        btnSignIn = findViewById(R.id.btnSignIn)
+        lblSignUp = findViewById(R.id.lblSignUp)
 
         // Sign In button click listener
         btnSignIn.setOnClickListener {
@@ -46,14 +55,22 @@ class SignIn : AppCompatActivity() {
                 signInUser(email, password)
             }
         }
+
+        //Click Listener for Signing Up
+        lblSignUp.setOnClickListener{
+            val intent = Intent(this, SignUp::class.java)
+            startActivity(intent)
+        }
     }
 
     private fun signInUser(email: String, password: String) {
         if (email == "user@example.com" && password == "password123") {
             Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
-            // Redirect to the main activity or dashboard
-            //val intent = Intent(this, DashboardActivity::class.java) // Assuming DashboardActivity exists
+
+            // Start MainActivity which handles navigation
+            val intent = Intent(this, MainActivity::class.java)
             startActivity(intent)
+            finish()  // Close SignIn activity
         } else {
             Toast.makeText(this, "Invalid email or password", Toast.LENGTH_SHORT).show()
         }

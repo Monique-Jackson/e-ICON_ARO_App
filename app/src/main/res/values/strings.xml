@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ST10096757_e-ICON_ARO_XBCAD7319</string>
+    <string name="app_name">Animal Rescue Organisation</string>
     <string name="title_home">Home</string>
     <string name="title_dashboard">Dashboard</string>
     <string name="title_notifications">Notifications</string>
@@ -86,4 +86,5 @@
     <string name="phone_number_of_emergency_contact">Phone Number of Emergency Contact</string>
     <string name="do_you_have_a_criminal_record">Do you have a criminal record?</string>
     <string name="do_you_have_a_drivers_licence">Do you have a drivers licence?</string>
+    <string name="animal_rescue_organisation">Animal Rescue Organisation</string>
 </resources>
