@@ -72,7 +72,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ems="10"
-                    android:hint="@string/how_will_you_be_volunteering"
+                    android:hint="@string/email"
                     android:inputType="textEmailAddress" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -270,7 +270,7 @@
                 android:text="@string/do_you_have_a_drivers_licence" />
 
             <Spinner
-                android:id="@+id/drivers_licence__spinner"
+                android:id="@+id/drivers_licence_spinner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"/>
