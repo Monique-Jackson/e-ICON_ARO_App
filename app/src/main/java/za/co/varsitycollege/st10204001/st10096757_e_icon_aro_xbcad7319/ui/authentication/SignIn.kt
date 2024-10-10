@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.MainActivity
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
@@ -20,10 +21,15 @@ class SignIn : AppCompatActivity() {
     private lateinit var btnSignIn: Button
     private lateinit var lblSignUp: TextView
 
+    private lateinit var auth: FirebaseAuth
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_in)
+
+        auth = FirebaseAuth.getInstance()
 
         // Set up click listeners
         setupClickListeners()
@@ -64,26 +70,30 @@ class SignIn : AppCompatActivity() {
     }
 
     private fun signInUser(email: String, password: String) {
-        if (email == "user@example.com" && password == "password123") {
-            Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
+        auth.signInWithEmailAndPassword(email, password)
+            .addOnCompleteListener(this) { task ->
+                if (task.isSuccessful) {
+                    // Sign-in success
+                    Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
 
-            // Start MainActivity which handles navigation
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)
-            finish()  // Close SignIn activity
-        } else {
-            Toast.makeText(this, "Invalid email or password", Toast.LENGTH_SHORT).show()
-        }
-
+                    // Start MainActivity which handles navigation
+                    val intent = Intent(this, MainActivity::class.java)
+                    startActivity(intent)
+                    finish()  // Close SignIn activity
+                } else {
+                    // If sign-in fails, display a message to the user.
+                    Toast.makeText(this, "Authentication failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                }
+            }
     }
 
     private fun validateInput(email: String, password: String): Boolean {
         if (email.isEmpty()) {
-            //txtEmail.error = "Email is required"
+            Toast.makeText(this, "Email is required", Toast.LENGTH_SHORT).show()
             return false
         }
         if (password.isEmpty()) {
-            //txtPassword.error = "Password is required"
+            Toast.makeText(this, "Password is required", Toast.LENGTH_SHORT).show()
             return false
         }
         // Additional validation can be added here (e.g., email format, password strength)

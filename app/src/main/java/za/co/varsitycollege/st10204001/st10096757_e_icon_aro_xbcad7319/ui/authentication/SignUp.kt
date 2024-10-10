@@ -54,17 +54,58 @@ class SignUp : AppCompatActivity() {
             val password = passwordEditText.text.toString().trim()
             val confirmPassword = confirmPasswordEditText.text.toString().trim()
 
-            if (isValidEmail(email) ) {
+            if (validateInput(name, email, password, confirmPassword)) {
                 createAccount(email, password)
-            } else {
-                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
             }
+
+
         }
 
         //Click Listener for Signing In
         signInTextView.setOnClickListener{
             val intent = Intent(this, SignIn::class.java)
             startActivity(intent)
+        }
+    }
+
+    private fun validateInput(
+        name: String,
+        email: String,
+        password: String,
+        confirmPassword: String
+    ): Boolean {
+        if (name.isEmpty()) {
+            Toast.makeText(this, "Name is required", Toast.LENGTH_SHORT).show()
+            return false
+        }
+        if (email.isEmpty() || !isValidEmail(email)) {
+            Toast.makeText(this, "Valid email is required", Toast.LENGTH_SHORT).show()
+            return false
+        }
+        if (!isValidPassword(password)) {
+            return false
+        }
+
+        if (confirmPassword != password) {
+            Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
+            return false
+        }
+        return true
+    }
+
+    private fun isValidPassword(password: String): Boolean {
+        val passwordRegex = """^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&+=!]).{8,}$""".toRegex()
+
+        return if (!passwordRegex.matches(password)) {
+            Toast.makeText(
+                this,
+                "Password must be at least 8 characters, include a digit, " +
+                        "a lowercase letter, an uppercase letter, and a special character.",
+                Toast.LENGTH_LONG
+            ).show()
+            false
+        } else {
+            true
         }
     }
 
