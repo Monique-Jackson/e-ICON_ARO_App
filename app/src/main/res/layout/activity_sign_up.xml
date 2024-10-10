@@ -129,7 +129,7 @@
             android:layout_width="348dp"
             android:layout_height="65dp"
             android:layout_marginLeft="30dp"
-            android:layout_marginTop="50dp"
+            android:layout_marginTop="80dp"
             android:backgroundTint="#A52A2A"
             android:text="SIGN UP"
             android:textColor="@color/white"
@@ -138,13 +138,13 @@
             app:cornerRadius="9dp" />
 
         <TextView
-            android:id="@+id/lblNoAccount"
+            android:id="@+id/lblHaveAccount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginLeft="233dp"
+            android:layout_marginTop="90dp"
+            android:layout_marginLeft="220dp"
             android:textSize="14dp"
-            android:text="Don't have an account?" />
+            android:text="Already have an account?" />
 
         <TextView
             android:id="@+id/lblSignIn"

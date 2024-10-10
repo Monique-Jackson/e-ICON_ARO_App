@@ -97,7 +97,7 @@
             android:layout_width="348dp"
             android:layout_height="65dp"
             android:layout_marginLeft="30dp"
-            android:layout_marginTop="50dp"
+            android:layout_marginTop="80dp"
             android:backgroundTint="#A52A2A"
             android:text="SIGN IN"
             android:textColor="@color/white"
@@ -109,7 +109,7 @@
             android:id="@+id/lblNoAccount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="50dp"
+            android:layout_marginTop="120dp"
             android:layout_marginLeft="233dp"
             android:textSize="14dp"
             android:text="Don't have an account?" />

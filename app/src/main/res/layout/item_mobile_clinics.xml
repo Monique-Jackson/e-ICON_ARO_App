@@ -5,9 +5,10 @@
     android:layout_width="wrap_content"
     android:layout_height="300dp"
     android:layout_margin="8dp"
-    app:cardCornerRadius="8dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="4dp"
-    android:clickable="true">
+    android:clickable="true"
+    android:id="@+id/clinicsCardview">
 
     <LinearLayout
         android:layout_width="wrap_content"
