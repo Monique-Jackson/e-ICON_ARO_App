@@ -67,4 +67,6 @@
     <string name="about">About</string>
     <string name="log_out">Log Out</string>
     <string name="side_bar_menu_icon">side bar menu icon</string>
+    <string name="accept_and_continue">Accept and Continue</string>
+    <string name="hereby_acknowledge_that">HEREBY ACKNOWLEDGE THAT:</string>
 </resources>

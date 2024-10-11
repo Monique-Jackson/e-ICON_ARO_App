@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
@@ -18,8 +19,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authen
 
 class VolunteerApplication : Fragment() {
 
-    private lateinit var listView: ListView
-    private lateinit var backBtn: ImageButton
+    private lateinit var backBtn: ImageView
     private lateinit var submitBtn: Button
 
     override fun onCreateView(
@@ -39,7 +39,6 @@ class VolunteerApplication : Fragment() {
     private fun setupClickListeners(view: View) {
 
         // Initialize views and Firebase
-        listView = view.findViewById(R.id.donation_form_listView)
         backBtn = view.findViewById(R.id.back_btn_imageView)
         submitBtn = view.findViewById(R.id.submit_button)
 

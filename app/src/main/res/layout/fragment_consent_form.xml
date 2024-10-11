@@ -97,7 +97,7 @@
                 android:layout_marginStart="20dp"
                 android:layout_marginTop="20dp"
                 android:fontFamily="@font/verdana"
-                android:text="HEREBY ACKNOWLEDGE THAT:"
+                android:text="@string/hereby_acknowledge_that"
                 android:textColor="@color/dark_grey"
                 android:textSize="14sp" />
             <TextView
@@ -146,20 +146,25 @@ I further indemnify the Animal Rescue Organisation, its committee, office bearer
     </ScrollView>
 
     <Button
-        android:id="@+id/accept_button"
+        android:id="@+id/accept_continue_button"
         android:layout_width="185dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="120dp"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="80dp"
         android:backgroundTint="@color/aro_red"
-        android:text="Accept and Continue" />
+        android:elevation="10dp"
+        android:text="@string/accept_and_continue" />
 
     <Button
-        android:id="@+id/back_button"
+        android:id="@+id/back_btn"
         android:layout_width="185dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="120dp"
         android:backgroundTint="@color/black"
+        android:elevation="10dp"
+        android:visibility="visible"
+        android:clickable="true"
+        android:focusable="true"
         android:text="@string/back" />
 
 </LinearLayout>
