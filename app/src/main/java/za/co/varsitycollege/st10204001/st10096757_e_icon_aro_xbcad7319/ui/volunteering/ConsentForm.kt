@@ -35,8 +35,8 @@ class ConsentForm : Fragment() {
 
     //Navigation Buttons Set Up
     private fun setupButtons(view: View) {
-        val backButton = view.findViewById<Button>(R.id.back_button)
-        val acceptButton = view.findViewById<Button>(R.id.accept_button)
+        val backButton = view.findViewById<Button>(R.id.back_btn)
+        val acceptButton = view.findViewById<Button>(R.id.accept_continue_button)
 
         backButton.setOnClickListener {
             findNavController().navigate(R.id.action_consentForm_to_volunteerScreen)
@@ -71,7 +71,7 @@ class ConsentForm : Fragment() {
     // Setup EditText to enable/disable accept button based on input
     private fun setupEditText(view: View) {
         val nameEditText = view.findViewById<EditText>(R.id.name_editTextText)
-        val acceptButton = view.findViewById<Button>(R.id.accept_button)
+        val acceptButton = view.findViewById<Button>(R.id.accept_continue_button)
 
         // Initially disable the accept button
         acceptButton.isEnabled = false
