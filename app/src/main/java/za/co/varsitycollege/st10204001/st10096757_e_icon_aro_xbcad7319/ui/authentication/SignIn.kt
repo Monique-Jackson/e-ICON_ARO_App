@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.MainActivity
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class SignIn : AppCompatActivity() {
 
@@ -21,7 +22,8 @@ class SignIn : AppCompatActivity() {
     private lateinit var btnSignIn: Button
     private lateinit var lblSignUp: TextView
 
-    private lateinit var auth: FirebaseAuth
+    //private lateinit var auth: FirebaseAuth
+    private lateinit var firebaseHelper: FirebaseHelper
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,7 +31,8 @@ class SignIn : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_in)
 
-        auth = FirebaseAuth.getInstance()
+        //auth = FirebaseAuth.getInstance()
+        firebaseHelper = FirebaseHelper(this)
 
         // Set up click listeners
         setupClickListeners()
@@ -39,10 +42,7 @@ class SignIn : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
-
     }
-
 
     //Method for onClickListeners for Buttons
     private fun setupClickListeners() {
@@ -70,6 +70,21 @@ class SignIn : AppCompatActivity() {
     }
 
     private fun signInUser(email: String, password: String) {
+        firebaseHelper.signIn(email, password,
+            onSuccess = {
+                // Sign-in success
+                Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
+
+                // Start MainActivity which handles navigation
+                val intent = Intent(this, MainActivity::class.java)
+                startActivity(intent)
+                finish()  // Close SignIn activity
+            },
+            onFailure = { errorMessage ->
+                // If sign-in fails, display a message to the user.
+                Toast.makeText(this, "Authentication failed: $errorMessage", Toast.LENGTH_SHORT).show()
+            })
+        /*
         auth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
@@ -85,6 +100,7 @@ class SignIn : AppCompatActivity() {
                     Toast.makeText(this, "Authentication failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
                 }
             }
+        */
     }
 
     private fun validateInput(email: String, password: String): Boolean {
