@@ -9,21 +9,27 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat.startActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class SignUp : AppCompatActivity() {
 
-    private lateinit var auth: FirebaseAuth
+    private lateinit var firebaseHelper: FirebaseHelper
+
+    //private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_up)
 
-        auth = FirebaseAuth.getInstance()
+        firebaseHelper = FirebaseHelper(this)
+
+        //auth = FirebaseAuth.getInstance()
 
         // Set up click listeners
         setupClickListeners()
@@ -55,10 +61,17 @@ class SignUp : AppCompatActivity() {
             val confirmPassword = confirmPasswordEditText.text.toString().trim()
 
             if (validateInput(name, email, password, confirmPassword)) {
-                createAccount(email, password)
+                firebaseHelper.signUp(email, password, name,
+                    onSuccess = {
+                        Toast.makeText(this, "Sign up successful", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(this, SignIn::class.java)
+                        startActivity(intent)
+                        finish()
+                    },
+                    onFailure = { errorMessage ->
+                        Toast.makeText(this, "Sign up failed: $errorMessage", Toast.LENGTH_SHORT).show()
+                    })
             }
-
-
         }
 
         //Click Listener for Signing In
@@ -113,19 +126,4 @@ class SignUp : AppCompatActivity() {
         return Patterns.EMAIL_ADDRESS.matcher(email).matches()
     }
 
-    private fun createAccount(email: String, password: String) {
-        auth.createUserWithEmailAndPassword(email, password)
-            .addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
-                    // Sign up success
-                    Toast.makeText(baseContext, "Sign up successful", Toast.LENGTH_SHORT).show()
-                    // Navigate to Sign In
-                    val intent = Intent(this, SignIn::class.java)
-                    startActivity(intent)
-                } else {
-                    // If sign up fails, display a message to the user.
-                    Toast.makeText(baseContext, "Sign up failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
-                }
-            }
-    }
 }
