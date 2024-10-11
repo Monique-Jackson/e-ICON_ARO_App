@@ -22,6 +22,9 @@
         <action
             android:id="@+id/action_navigation_home_to_notificationsFragment"
             app:destination="@id/notificationsFragment" />
+        <action
+            android:id="@+id/action_navigation_home_to_settingsScreen"
+            app:destination="@id/settingsScreen" />
     </fragment>
     <fragment
         android:id="@+id/charityScreen"
@@ -99,6 +102,23 @@
         tools:layout="@layout/fragment_notifications" >
         <action
             android:id="@+id/action_notificationsFragment_to_navigation_home"
+            app:destination="@id/navigation_home" />
+    </fragment>
+    <fragment
+        android:id="@+id/settingsScreen"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.SettingsScreen"
+        android:label="fragment_settings_screen"
+        tools:layout="@layout/fragment_settings_screen" >
+        <action
+            android:id="@+id/action_settingsScreen_to_navigation_home"
+            app:destination="@id/navigation_home" />
+    </fragment>
+    <fragment
+        android:id="@+id/sideBarHeader"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.SideBarHeader"
+        android:label="SideBarHeader" >
+        <action
+            android:id="@+id/action_sideBarHeader_to_navigation_home"
             app:destination="@id/navigation_home" />
     </fragment>
 
