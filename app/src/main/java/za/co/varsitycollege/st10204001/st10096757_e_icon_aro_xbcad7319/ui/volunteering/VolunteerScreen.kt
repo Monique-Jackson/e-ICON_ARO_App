@@ -26,15 +26,12 @@ class VolunteerScreen : Fragment() {
         return view
     }
 
+    //Navigation Button Set Up
     private fun setupButtons(view: View) {
         val volunteerAppButton = view.findViewById<Button>(R.id.volunteer_application_button)
-
 
         volunteerAppButton.setOnClickListener {
             findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
         }
-
-         //   Toast.makeText(requireContext(), "Identifying music will be added in the POE.", Toast.LENGTH_SHORT).show()
-
     }
 }

@@ -1,51 +1,90 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering
 
 import android.os.Bundle
-import android.util.Log
+import android.text.Editable
+import android.text.TextWatcher
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class ConsentForm : Fragment() {
-
-    private lateinit var backButton : Button
-    private lateinit var acceptButton : Button
-
+    private lateinit var firebaseHelper: FirebaseHelper
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_consent_form, container, false)
-    }
+        val view = inflater.inflate(R.layout.fragment_consent_form, container, false)
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+        // Initialize FirebaseHelper
+        firebaseHelper = FirebaseHelper(requireContext())
 
-        // Initialize buttons and set up click listeners
+        // Initialize buttons
         setupButtons(view)
+        setupEditText(view)
+
+        return view
     }
 
+    //Navigation Buttons Set Up
     private fun setupButtons(view: View) {
-        acceptButton = view.findViewById(R.id.accept_continue_button)
-        backButton = view.findViewById(R.id.back_btn)
+        val backButton = view.findViewById<Button>(R.id.back_button)
+        val acceptButton = view.findViewById<Button>(R.id.accept_button)
 
         backButton.setOnClickListener {
             findNavController().navigate(R.id.action_consentForm_to_volunteerScreen)
         }
 
+        //Makes sure name entered matches the one in the database
         acceptButton.setOnClickListener {
-            findNavController().navigate(R.id.action_consentForm_to_volunteerApplication)
+            val nameEditText = view.findViewById<EditText>(R.id.name_editTextText)
+            val enteredName = nameEditText.text.toString()
+
+            // Get current user ID
+            val currentUser = firebaseHelper.getCurrentUser()
+            currentUser?.let {
+                val uid = it.uid
+
+                // Retrieve full name from the database
+                firebaseHelper.getUserFullName(uid, { fullName ->
+                    // Check if entered name matches full name from the database
+                    if (enteredName.equals(fullName, ignoreCase = true)) {
+                        findNavController().navigate(R.id.action_consentForm_to_volunteerApplication)
+                    } else {
+                        // Show error message to the user
+                        Toast.makeText(requireContext(), "Name does not match.", Toast.LENGTH_SHORT).show()
+                    }
+                }, { error ->
+                    Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                })
+            }
         }
-
-        //   Toast.makeText(requireContext(), "", Toast.LENGTH_SHORT).show()
-
     }
 
+    // Setup EditText to enable/disable accept button based on input
+    private fun setupEditText(view: View) {
+        val nameEditText = view.findViewById<EditText>(R.id.name_editTextText)
+        val acceptButton = view.findViewById<Button>(R.id.accept_button)
 
+        // Initially disable the accept button
+        acceptButton.isEnabled = false
+
+        nameEditText.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                // Enable or disable the accept button based on whether there is text
+                acceptButton.isEnabled = s.toString().isNotEmpty()
+            }
+
+            override fun afterTextChanged(s: Editable?) {}
+        })
+    }
 }
