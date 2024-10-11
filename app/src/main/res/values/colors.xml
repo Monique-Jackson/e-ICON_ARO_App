@@ -14,6 +14,7 @@
     <color name="grey">#9F9F9F</color>
     <color name="darker_grey">#7C7C7C</color>
     <color name="dark_grey">#494949</color>
+    <color name="side_bar_grey">#E4E4E4</color>
 
     <!-- Navbar -->
     <color name="selected_color">#000000</color>
