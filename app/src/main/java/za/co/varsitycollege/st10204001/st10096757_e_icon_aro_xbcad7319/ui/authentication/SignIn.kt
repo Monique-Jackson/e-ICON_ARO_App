@@ -42,10 +42,7 @@ class SignIn : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
-
     }
-
 
     //Method for onClickListeners for Buttons
     private fun setupClickListeners() {
