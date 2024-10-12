@@ -8,9 +8,14 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.Event
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentCharityScreenBinding
 import java.util.*
 
@@ -34,6 +39,8 @@ class CharityScreen : Fragment() {
             submitNewsletterForm()
         }
 
+        // Load past events
+        loadPastEvents()
         return binding.root
     }
 
@@ -65,4 +72,15 @@ class CharityScreen : Fragment() {
             Toast.makeText(requireContext(), "Please fill in all fields.", Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun loadPastEvents() {
+        val pastEvents = listOf(
+            Event(title = "World Animal Day Breakfast", description = "A fundraising breakfast event to support animal rescue efforts.", imageUrl = "world_animal_day_poster", isPastEvent = true)
+        )
+
+        val adapter = PastEventsAdapter(requireContext(), pastEvents)
+        binding.pastEventsListView.adapter = adapter
+    }
 }
+
+
