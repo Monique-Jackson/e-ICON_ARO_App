@@ -21,7 +21,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicScreen
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.CharityScreen
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.CharityScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonateScreen
 
 

@@ -34,7 +34,7 @@
     </fragment>
     <fragment
         android:id="@+id/charityScreen"
-        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.CharityScreen"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.CharityScreen"
         android:label="fragment_charity_screen"
         tools:layout="@layout/fragment_charity_screen" >
         <action

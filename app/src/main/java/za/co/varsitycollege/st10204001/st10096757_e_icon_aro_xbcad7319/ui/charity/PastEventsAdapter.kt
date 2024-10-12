@@ -1,4 +1,4 @@
-package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
+package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity
 
 import android.app.Dialog
 import android.content.Context
@@ -10,7 +10,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.bumptech.glide.Glide
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.Event
 
 class PastEventsAdapter(
     private val context: Context,
