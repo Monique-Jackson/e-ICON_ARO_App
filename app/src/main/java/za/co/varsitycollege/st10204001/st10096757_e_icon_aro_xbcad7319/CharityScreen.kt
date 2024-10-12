@@ -18,7 +18,7 @@ class CharityScreen : Fragment() {
     private lateinit var binding: FragmentCharityScreenBinding
     private val database = FirebaseFirestore.getInstance()
 
-    override fun onCreateView(
+    /*override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
@@ -64,5 +64,5 @@ class CharityScreen : Fragment() {
         } else {
             Toast.makeText(requireContext(), "Please fill in all fields.", Toast.LENGTH_SHORT).show()
         }
-    }
+    }*/
 }
