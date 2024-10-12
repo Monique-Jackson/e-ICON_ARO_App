@@ -3,22 +3,16 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.navigation.Navigation
-import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.NavigationUI
-import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationView
-import com.google.firebase.database.ktx.database
-import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
-
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,16 +27,25 @@ class MainActivity : AppCompatActivity() {
 
         drawerLayout = findViewById(R.id.drawer_layout)
 
-        // Write a message to the database
-        val database = Firebase.database
-        val myRef = database.getReference("message")
+        // Check if the user is remembered
+        val sharedPreferences = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+        val isRemembered = sharedPreferences.getBoolean("isRemembered", false)
 
-        myRef.setValue("Hello, World!")
-
+        if (!isRemembered) {
+            // If not remembered, navigate to SignIn activity
+            val intent = Intent(this, SignIn::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish() // Close MainActivity
+            return // Exit onCreate
+        }
 
         // Initialize NavController
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
+
+        // Navigate directly to homeFragment
+        navController.navigate(R.id.navigation_home)
 
         // Setup Bottom Navigation
         val navView: BottomNavigationView = binding.navView
@@ -52,8 +55,7 @@ class MainActivity : AppCompatActivity() {
         navView.setOnNavigationItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.navigation_home -> {
-                    // Clear back stack and navigate to Home Fragment
-                    navController.popBackStack(R.id.navigation_home, false)
+                    navController.navigate(R.id.navigation_home)
                     true
                 }
                 R.id.donateScreen -> {
@@ -76,17 +78,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
-        val appBarConfiguration = AppBarConfiguration(
-            setOf(
-                R.id.navigation_home, R.id.donateScreen, R.id.volunteerScreen, R.id.charityScreen, R.id.clinicScreen
-            )
-        )
-
-
-        // Set up the NavigationView (sidebar) to work with the NavController
+        // Set up NavigationView (sidebar) to work with the NavController
         val navViewDrawer: NavigationView = findViewById(R.id.nav_view_drawer)
         navViewDrawer.setupWithNavController(navController)
 
@@ -94,7 +86,7 @@ class MainActivity : AppCompatActivity() {
         navViewDrawer.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.linkPaymentDonation -> {
-                   // navController.navigate(R.id.paymentDonationFragment)
+                    // Handle payment donation navigation
                     true
                 }
                 R.id.lblNotification -> {
@@ -110,32 +102,16 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.lblLogOut -> {
-                    // Handle log out (e.g., clear user session or perform any necessary actions)
-
-                    // Create an intent to navigate to SignInActivity
+                    // Handle log out
                     val intent = Intent(this, SignIn::class.java)
-
-                    // Optionally, clear the back stack so the user cannot return to the main activity after logging out
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-
-                    // Start the SignInActivity
                     startActivity(intent)
-
+                    finish()
                     true
                 }
-
                 else -> false
             }.also { isHandled ->
                 Log.d("MainActivity", "Menu item clicked: ${menuItem.title}, Handled: $isHandled")
-            }
-        }
-
-        // Listener to handle fragment changes and enable/disable the drawer
-        navController.addOnDestinationChangedListener { _, destination, _ ->
-            if (destination.id == R.id.homeFragment) {
-                setDrawerEnabled(true)  // Show drawer only in HomeFragment
-            } else {
-                setDrawerEnabled(false) // Hide drawer in other fragments
             }
         }
     }
@@ -143,11 +119,9 @@ class MainActivity : AppCompatActivity() {
     // Enable or disable the drawer based on the fragment
     private fun setDrawerEnabled(enabled: Boolean) {
         if (enabled) {
-            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED) // Enable drawer in HomeFragment
+            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
         } else {
-            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)  // Disable drawer elsewhere
+            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         }
     }
-
 }
-//This is a test

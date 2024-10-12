@@ -1,8 +1,10 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication
 
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -21,22 +23,33 @@ class SignIn : AppCompatActivity() {
     private lateinit var txtPassword: EditText
     private lateinit var btnSignIn: Button
     private lateinit var lblSignUp: TextView
-
-    //private lateinit var auth: FirebaseAuth
     private lateinit var firebaseHelper: FirebaseHelper
-
+    private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var rememberMeCheckBox: CheckBox
+    private lateinit var firebaseAuth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_in)
 
-        //auth = FirebaseAuth.getInstance()
+        firebaseAuth = FirebaseAuth.getInstance()
         firebaseHelper = FirebaseHelper(this)
+        sharedPreferences = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+        rememberMeCheckBox = findViewById(R.id.remember_me_checkedTextView)
+
+        // Initialize UI components
+        txtEmail = findViewById(R.id.txtEmail)
+        txtPassword = findViewById(R.id.txtPassword)
+        btnSignIn = findViewById(R.id.btnSignIn)
+        lblSignUp = findViewById(R.id.lblSignUp)
+
+        // Load remembered user email
+        checkCurrentUser()
 
         // Set up click listeners
         setupClickListeners()
-        
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -44,14 +57,26 @@ class SignIn : AppCompatActivity() {
         }
     }
 
-    //Method for onClickListeners for Buttons
+    private fun checkCurrentUser() {
+        // Check if user is remembered
+        val isRemembered = sharedPreferences.getBoolean("isRemembered", false)
+        val savedEmail = sharedPreferences.getString("userEmail", null)
+
+        if (isRemembered && savedEmail != null) {
+            // User has opted to be remembered, automatically log them in
+            val intent = Intent(this, MainActivity::class.java)
+            startActivity(intent)
+            finish() // Close LogIn activity
+        } else {
+            // User is not remembered, log them out if they are logged in
+            val currentUser = firebaseAuth.currentUser
+            if (currentUser != null) {
+                firebaseAuth.signOut()  // Log out the user
+            }
+        }
+    }
+
     private fun setupClickListeners() {
-
-        txtEmail = findViewById(R.id.txtEmail)
-        txtPassword = findViewById(R.id.txtPassword)
-        btnSignIn = findViewById(R.id.btnSignIn)
-        lblSignUp = findViewById(R.id.lblSignUp)
-
         // Sign In button click listener
         btnSignIn.setOnClickListener {
             val email = txtEmail.text.toString().trim()
@@ -62,8 +87,8 @@ class SignIn : AppCompatActivity() {
             }
         }
 
-        //Click Listener for Signing Up
-        lblSignUp.setOnClickListener{
+        // Click Listener for Signing Up
+        lblSignUp.setOnClickListener {
             val intent = Intent(this, SignUp::class.java)
             startActivity(intent)
         }
@@ -75,6 +100,17 @@ class SignIn : AppCompatActivity() {
                 // Sign-in success
                 Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
 
+                // Check if "Remember Me" is checked and save user session
+                if (rememberMeCheckBox.isChecked) {
+                    val editor = sharedPreferences.edit()
+                    editor.putString("userEmail", email)
+                    editor.putBoolean("isRemembered", true)
+                    editor.apply()
+                } else {
+                    // Clear saved email and "Remember Me" status if unchecked
+                    sharedPreferences.edit().clear().apply()
+                }
+
                 // Start MainActivity which handles navigation
                 val intent = Intent(this, MainActivity::class.java)
                 startActivity(intent)
@@ -83,24 +119,8 @@ class SignIn : AppCompatActivity() {
             onFailure = { errorMessage ->
                 // If sign-in fails, display a message to the user.
                 Toast.makeText(this, "Authentication failed: $errorMessage", Toast.LENGTH_SHORT).show()
-            })
-        /*
-        auth.signInWithEmailAndPassword(email, password)
-            .addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
-                    // Sign-in success
-                    Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
-
-                    // Start MainActivity which handles navigation
-                    val intent = Intent(this, MainActivity::class.java)
-                    startActivity(intent)
-                    finish()  // Close SignIn activity
-                } else {
-                    // If sign-in fails, display a message to the user.
-                    Toast.makeText(this, "Authentication failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
-                }
             }
-        */
+        )
     }
 
     private fun validateInput(email: String, password: String): Boolean {
