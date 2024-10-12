@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
 
+import android.content.Intent
 import android.os.Bundle
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +16,7 @@ import com.google.android.material.navigation.NavigationView
 import com.google.firebase.database.ktx.database
 import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
 
 
 class MainActivity : AppCompatActivity() {
@@ -46,16 +48,53 @@ class MainActivity : AppCompatActivity() {
         // menu should be considered as top level destinations.
         val appBarConfiguration = AppBarConfiguration(
             setOf(
-                R.id.navigation_home, R.id.donateScreen, R.id.volunteerScreen, R.id.charityScreen
-            ),
-            drawerLayout
+                R.id.navigation_home, R.id.donateScreen, R.id.volunteerScreen, R.id.charityScreen, R.id.clinicScreen
+            )
         )
-      //  setupActionBarWithNavController(navController, appBarConfiguration)
+
         navView.setupWithNavController(navController)
 
         // Set up the NavigationView (sidebar) to work with the NavController
         val navViewDrawer: NavigationView = findViewById(R.id.nav_view_drawer)
         navViewDrawer.setupWithNavController(navController)
+
+        // Handle menu item clicks from the side menu (NavigationView)
+        navViewDrawer.setNavigationItemSelectedListener { menuItem ->
+            when (menuItem.itemId) {
+                R.id.linkPaymentDonation -> {
+                   // navController.navigate(R.id.paymentDonationFragment)
+                    true
+                }
+                R.id.lblNotification -> {
+                    navController.navigate(R.id.notificationsFragment)
+                    true
+                }
+                R.id.lblSettings -> {
+                    navController.navigate(R.id.settingsScreen)
+                    true
+                }
+                R.id.lblAbout -> {
+                    navController.navigate(R.id.aboutScreen)
+                    true
+                }
+                R.id.lblLogOut -> {
+                    // Handle log out (e.g., clear user session or perform any necessary actions)
+
+                    // Create an intent to navigate to SignInActivity
+                    val intent = Intent(this, SignIn::class.java)
+
+                    // Optionally, clear the back stack so the user cannot return to the main activity after logging out
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+                    // Start the SignInActivity
+                    startActivity(intent)
+
+                    true
+                }
+
+                else -> false
+            }
+        }
 
         // Listener to handle fragment changes and enable/disable the drawer
         navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -76,10 +115,5 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Handle back button press with drawer layout
-    override fun onSupportNavigateUp(): Boolean {
-        val navController = findNavController(R.id.nav_host_fragment)
-        return NavigationUI.navigateUp(navController, drawerLayout) || super.onSupportNavigateUp()
-    }
 }
 //This is a test
