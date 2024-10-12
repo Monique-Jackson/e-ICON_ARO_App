@@ -6,19 +6,33 @@
     android:layout_height="match_parent"
     android:background="@color/aro_red"
     android:orientation="vertical"
-    tools:context=".ui.notifications.NotificationsFragment">
+    tools:context=".ui.sideBar.NotificationsFragment">
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="100dp">
+
+        <!-- Back Button -->
+        <ImageButton
+            android:id="@+id/imgBtnBack"
+            android:layout_width="41dp"
+            android:layout_height="41dp"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="25dp"
+            android:background="@android:color/transparent"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_return" />
+
         <ImageView
             android:id="@+id/aro_logo_imageView"
             android:layout_width="70dp"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
             android:layout_alignParentTop="true"
-            android:layout_marginStart="30dp"
-            android:layout_marginTop="0dp"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="10dp"
+            android:layout_toEndOf="@+id/volunteer_textView"
             android:contentDescription="@string/aro_logo"
             android:src="@drawable/ic_logo_black" />
 
@@ -27,9 +41,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:layout_marginStart="30dp"
-            android:layout_marginBottom="30dp"
-            android:layout_toEndOf="@+id/aro_logo_imageView"
+            android:layout_toEndOf="@+id/imgBtnBack"
+            android:layout_marginStart="50dp"
+            android:layout_marginBottom="31dp"
             android:elevation="6dp"
             android:fontFamily="@font/inter_bold"
             android:text="@string/notifications"
