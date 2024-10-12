@@ -28,12 +28,24 @@ class VolunteerApplication : Fragment() {
     private lateinit var criminalRecSpinner: Spinner
     private lateinit var driversLicenceeSpinner: Spinner
 
+    private lateinit var firstNameEditText: EditText
+    private lateinit var lastNameEditText: EditText
+    private lateinit var emailEditText: EditText
+    private lateinit var phoneEditText: EditText
+    private lateinit var submitButton: Button
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_volunteer_application, container, false)
+
+        // Initialize views using findViewById
+        firstNameEditText = view.findViewById(R.id.first_name_edit_text)
+        lastNameEditText = view.findViewById(R.id.last_name_edit_text)
+        emailEditText = view.findViewById(R.id.email_edit_text)
+        phoneEditText = view.findViewById(R.id.phone_number_edit_text)
 
         //Setting up components
         setupClickListeners(view)
