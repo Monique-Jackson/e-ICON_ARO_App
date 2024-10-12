@@ -25,6 +25,12 @@
         <action
             android:id="@+id/action_navigation_home_to_settingsScreen"
             app:destination="@id/settingsScreen" />
+        <action
+            android:id="@+id/action_navigation_home_to_aboutScreen"
+            app:destination="@id/aboutScreen" />
+        <action
+            android:id="@+id/action_navigation_home_to_clinicScreen"
+            app:destination="@id/clinicScreen" />
     </fragment>
     <fragment
         android:id="@+id/charityScreen"
@@ -97,7 +103,7 @@
     </fragment>
     <fragment
         android:id="@+id/notificationsFragment"
-        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.notifications.NotificationsFragment"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.NotificationsFragment"
         android:label="fragment_notifications"
         tools:layout="@layout/fragment_notifications" >
         <action
@@ -120,6 +126,36 @@
         <action
             android:id="@+id/action_sideBarHeader_to_navigation_home"
             app:destination="@id/navigation_home" />
+    </fragment>
+    <fragment
+        android:id="@+id/aboutScreen"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.AboutScreen"
+        android:label="fragment_about_screen"
+        tools:layout="@layout/fragment_about_screen" >
+        <action
+            android:id="@+id/action_aboutScreen_to_navigation_home"
+            app:destination="@id/navigation_home" />
+    </fragment>
+    <fragment
+        android:id="@+id/clinicMap"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicMap"
+        android:label="fragment_clinic_map"
+        tools:layout="@layout/fragment_clinic_map" >
+        <action
+            android:id="@+id/action_clinicMap_to_clinicScreen"
+            app:destination="@id/clinicScreen" />
+    </fragment>
+    <fragment
+        android:id="@+id/clinicScreen"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicScreen"
+        android:label="fragment_clinic_screen"
+        tools:layout="@layout/fragment_clinic_screen" >
+        <action
+            android:id="@+id/action_clinicScreen_to_navigation_home"
+            app:destination="@id/navigation_home" />
+        <action
+            android:id="@+id/action_clinicScreen_to_clinicMap"
+            app:destination="@id/clinicMap" />
     </fragment>
 
 </navigation>
