@@ -32,7 +32,7 @@ class DonateScreen : Fragment() {
             findNavController().navigate(R.id.action_donateScreen_to_donationForm)
         }
 
-        //   Toast.makeText(requireContext(), "Identifying music will be added in the POE.", Toast.LENGTH_SHORT).show()
+        //   Toast.makeText(requireContext(), "", Toast.LENGTH_SHORT).show()
 
     }
 

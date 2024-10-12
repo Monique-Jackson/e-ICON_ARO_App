@@ -2,6 +2,7 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.drawerlayout.widget.DrawerLayout
@@ -38,11 +39,43 @@ class MainActivity : AppCompatActivity() {
 
         myRef.setValue("Hello, World!")
 
-        val navView: BottomNavigationView = binding.navView
 
         // Initialize NavController
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
+
+        // Setup Bottom Navigation
+        val navView: BottomNavigationView = binding.navView
+        navView.setupWithNavController(navController)
+
+        // Handle Bottom Navigation item selection
+        navView.setOnNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.navigation_home -> {
+                    // Clear back stack and navigate to Home Fragment
+                    navController.popBackStack(R.id.navigation_home, false)
+                    true
+                }
+                R.id.donateScreen -> {
+                    navController.navigate(R.id.donateScreen)
+                    true
+                }
+                R.id.volunteerScreen -> {
+                    navController.navigate(R.id.volunteerScreen)
+                    true
+                }
+                R.id.charityScreen -> {
+                    navController.navigate(R.id.charityScreen)
+                    true
+                }
+                R.id.clinicScreen -> {
+                    navController.navigate(R.id.clinicScreen)
+                    true
+                }
+                else -> false
+            }
+        }
+
 
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
@@ -52,7 +85,6 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
-        navView.setupWithNavController(navController)
 
         // Set up the NavigationView (sidebar) to work with the NavController
         val navViewDrawer: NavigationView = findViewById(R.id.nav_view_drawer)
@@ -93,6 +125,8 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 else -> false
+            }.also { isHandled ->
+                Log.d("MainActivity", "Menu item clicked: ${menuItem.title}, Handled: $isHandled")
             }
         }
 

@@ -19,46 +19,51 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunt
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.CharityScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonateScreen
-
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.CharityScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationForm
 
 
 class HomeFragment : Fragment() {
 
-    private var _binding: FragmentHomeBinding? = null
-
     private lateinit var drawerLayout: DrawerLayout
-
-    // This property is only valid between onCreateView and
-    // onDestroyView.
-    private val binding get() = _binding!!
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        // Inflate the layout for this fragment
+        val view = inflater.inflate(R.layout.fragment_home, container, false)
+
         drawerLayout = requireActivity().findViewById(R.id.drawer_layout)
-        setupClickListeners()
-        return binding.root
+
+        setupClickListeners(view)
+
+        return view
     }
 
-    private fun setupClickListeners() {
-        binding.root.findViewById<View>(R.id.volunteerBlock).setOnClickListener {
+    private fun setupClickListeners(view : View) {
+        // Initialize views
+        val volunteer = view.findViewById<View>(R.id.volunteerBlock)
+        val clinics = view.findViewById<View>(R.id.clinicsBlock)
+        val events = view.findViewById<View>(R.id.eventsBlock)
+        val donate = view.findViewById<View>(R.id.donateBlock)
+        val btnSidebar = view.findViewById<ImageButton>(R.id.btnSidebar)
+
+        volunteer.setOnClickListener {
             findNavController().navigate(R.id.action_navigation_home_to_volunteerScreen)
         }
-        //binding.root.findViewById<View>(R.id.clinicsBlock).setOnClickListener {
-            //findNavController().navigate(R.id.action_navigation_home_to_clinicScreen)
-        //}
-        binding.root.findViewById<View>(R.id.eventsBlock).setOnClickListener {
+
+        clinics.setOnClickListener {
+            findNavController().navigate(R.id.action_navigation_home_to_clinicScreen)
+        }
+
+        events.setOnClickListener {
             findNavController().navigate(R.id.action_navigation_home_to_charityScreen)
         }
-        //binding.root.findViewById<View>(R.id.donateBlock).setOnClickListener {
-           // findNavController().navigate(R.id.action_navigation_home_to_donationFormFragment)
-        //}
-// actions need to be updated in the mobile_nav
-        val btnSidebar = binding.root.findViewById<ImageButton>(R.id.btnSidebar)
+
+        donate.setOnClickListener {
+            findNavController().navigate(R.id.action_navigation_home_to_donateScreen)
+        }
+
         btnSidebar.setOnClickListener {
             if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 drawerLayout.closeDrawer(GravityCompat.START)
@@ -68,8 +73,4 @@ class HomeFragment : Fragment() {
         }
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
 }
