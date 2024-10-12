@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319"
-        minSdk = 27
+        minSdk = 26
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
