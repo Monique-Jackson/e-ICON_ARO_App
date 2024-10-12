@@ -74,4 +74,15 @@
     <string name="our_mission">To provide welfare veterinary care to sick and suffering animals living within townships and impoverished communities.</string>
     <string name="our_vision">To end the suffering of animals and provide free veterinary care to animals in our poor communities.</string>
     <string name="mobile_clinic">Mobile Clinic</string>
+
+    //Volunteer Spinners:
+    <string-array name="volunteer_options">
+        <item>Events</item>
+        <item>Maintenance</item>
+        <item>Sponsorships</item>
+    </string-array>
+    <string-array name="yes_no_options">
+        <item>Yes</item>
+        <item>No</item>
+    </string-array>
 </resources>

@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 
 class FirebaseHelper(private val context: Context) {
 
@@ -93,5 +94,13 @@ class FirebaseHelper(private val context: Context) {
             .addOnFailureListener { exception ->
                 onFailure(exception.message ?: "Failed to retrieve user data.")
             }
+    }
+
+    //Firebase Volunteer Helper Section:
+    fun saveVolunteerInfo(userId: String, volunteerInfo: VolunteerInfo, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
+        val databaseReference = database.child(userId).child("Volunteer")
+        databaseReference.setValue(volunteerInfo)
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { e -> onFailure(e) }
     }
 }
