@@ -37,8 +37,10 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
         // Add a marker at a specific location (e.g., a donation center) and move the camera
         val donationCenterLocation = com.google.android.gms.maps.model.LatLng(
-            -34.0,
-            151.0
+            -34.0346,
+            18.5285
+            //-34.0,
+            //151.0
         ) // Replace with your desired location
         map.addMarker(MarkerOptions().position(donationCenterLocation).title("Donation Center"))
         map.moveCamera(CameraUpdateFactory.newLatLngZoom(donationCenterLocation, 15f)) // Zoom level can be adjusted
