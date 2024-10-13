@@ -6,6 +6,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -81,7 +82,7 @@ class VolunteerApplication : Fragment() {
 
         //Setting up components
         setupClickListeners(view)
-        setupVolunteeSpinners(view)
+        setupVolunteerSpinners(view)
         setupYesNoSpinners(view)
         submitButton.setOnClickListener {
             saveVolunteerInfo()
@@ -91,6 +92,75 @@ class VolunteerApplication : Fragment() {
     }
 
     private fun saveVolunteerInfo() {
+        val (isValid, message) = validateInputs()
+
+        if (!isValid) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Get user input
+        val firstName = firstNameEditText.text.toString().trim()
+        val lastName = lastNameEditText.text.toString().trim()
+        val email = emailEditText.text.toString().trim()
+
+        // Check if user exists
+        firebaseHelper.checkUserDataExists(firstName, lastName, email,
+            onSuccess = {
+                // Proceed to save the volunteer info
+                // Get selected values from spinners
+                val howVolunteer = howVolunteerSpinner.selectedItem.toString()
+                val communityService = communityServiceSpinner.selectedItem.toString()
+                val criminalRecord = criminalRecSpinner.selectedItem.toString()
+                val driversLicence = driversLicenceSpinner.selectedItem.toString()
+
+                val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+                if (userId != null) {
+                    val volunteerInfo = VolunteerInfo(
+                        firstName = firstName,
+                        lastName = lastName,
+                        email = email,
+                        phoneNumber = phoneEditText.text.toString().trim(),
+                        streetAddress = streetAddressEditText.text.toString().trim(),
+                        suburb = suburbEditText.text.toString().trim(),
+                        whyWork = whyWorkEditText.text.toString().trim(),
+                        howVolunteer = howVolunteer,
+                        communityService = communityService,
+                        communityHours = communityHoursEditText.text.toString().trim(),
+                        startHours = startDateEditText.text.toString().trim(),
+                        endHours = endDateEditText.text.toString().trim(),
+                        referenceName = referenceNameEditText.text.toString().trim(),
+                        referenceNumber = referenceNumberEditText.text.toString().trim(),
+                        emergencyName = emergencyNameEditText.text.toString().trim(),
+                        emergencyRelationship = emergencyRelationshipEditText.text.toString().trim(),
+                        emergencyNumber = emergencyNumberEditText.text.toString().trim(),
+                        criminalRecord = criminalRecord,
+                        driversLicence = driversLicence
+                    )
+
+                    // Save to Firebase using the helper
+                    // Save to Firebase using the helper
+                    firebaseHelper.saveVolunteerInfo(userId, volunteerInfo,
+                        onSuccess = {
+                            Toast.makeText(context, "Volunteer information saved!", Toast.LENGTH_SHORT).show()
+                            findNavController().navigate(R.id.action_volunteerApplication_to_volunteerScreen) // Adjust the action ID
+                        },
+                        onFailure = { e ->
+                            Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                } else {
+                    Toast.makeText(context, "User not authenticated", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onFailure = { errorMessage ->
+                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    private fun validateInputs(): Pair<Boolean, String> {
         val firstName = firstNameEditText.text.toString().trim()
         val lastName = lastNameEditText.text.toString().trim()
         val email = emailEditText.text.toString().trim()
@@ -107,45 +177,30 @@ class VolunteerApplication : Fragment() {
         val emergencyRelationship = emergencyRelationshipEditText.text.toString().trim()
         val emergencyNumber = emergencyNumberEditText.text.toString().trim()
 
-        // Get selected values from spinners
-        val howVolunteer = howVolunteerSpinner.selectedItem.toString()
-        val communityService = communityServiceSpinner.selectedItem.toString()
-        val criminalRecord = criminalRecSpinner.selectedItem.toString()
-        val driversLicence = driversLicenceSpinner.selectedItem.toString()
-
-        val userId = FirebaseAuth.getInstance().currentUser?.uid
-
-        if (userId != null) {
-            val volunteerInfo = VolunteerInfo(
-                firstName = firstName,
-                lastName = lastName,
-                email = email,
-                phoneNumber = phoneNumber,
-                streetAddress = streetAddress,
-                suburb = suburb,
-                whyWork = whyWork,
-                howVolunteer = howVolunteer,
-                communityService = communityService,
-                communityHours = communityHours,
-                startHours = startHours,
-                endHours = endHours,
-                referenceName = referenceName,
-                referenceNumber = referenceNumber,
-                emergencyName = emergencyName,
-                emergencyRelationship = emergencyRelationship,
-                emergencyNumber = emergencyNumber,
-                criminalRecord = criminalRecord,
-                driversLicence = driversLicence
-            )
-
-            // Save to Firebase using the helper
-            firebaseHelper.saveVolunteerInfo(userId, volunteerInfo,
-                onSuccess = { Toast.makeText(context, "Volunteer information saved!", Toast.LENGTH_SHORT).show() },
-                onFailure = { e -> Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show() }
-            )
-        } else {
-            Toast.makeText(context, "User not authenticated", Toast.LENGTH_SHORT).show()
+        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || phoneNumber.isEmpty() ||
+            streetAddress.isEmpty() || suburb.isEmpty() || whyWork.isEmpty() || referenceName.isEmpty() ||
+            referenceNumber.isEmpty() || emergencyName.isEmpty() || emergencyRelationship.isEmpty() ||
+            emergencyNumber.isEmpty()) {
+            return Pair(false, "Please fill in all required fields.")
         }
+
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            return Pair(false, "Please enter a valid email address.")
+        }
+
+        // Validate phone number, reference number, and emergency number
+        val numbers = listOf(phoneNumber, referenceNumber, emergencyNumber)
+
+        for (number in numbers) {
+            if (!number.all { it.isDigit() }) {
+                return Pair(false, "All numbers must contain only digits.")
+            }
+            if (number.length != 10) {
+                return Pair(false, "All numbers must be 10 digits long.")
+            }
+        }
+
+        return Pair(true, "")
     }
 
     //Method for onClickListeners for Buttons
@@ -162,7 +217,7 @@ class VolunteerApplication : Fragment() {
     }
 
     //Method for setting up Spinner
-    private fun setupVolunteeSpinners(view: View)  {
+    private fun setupVolunteerSpinners(view: View)  {
         howVolunteerSpinner = view.findViewById(R.id.how_volunteer_spinner)
 
         // Create an ArrayAdapter using the string array and a default spinner layout
@@ -206,5 +261,34 @@ class VolunteerApplication : Fragment() {
         communityServiceSpinner.adapter = adapter
         criminalRecSpinner.adapter = adapter
         driversLicenceSpinner.adapter = adapter
+
+        // Set up a listener to enable/disable fields based on spinner selection
+        communityServiceSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                val selectedOption = communityServiceSpinner.selectedItem.toString()
+                if (selectedOption == "Yes") { // Adjust this string as needed based on your array
+                    enableCommunityFields(true)
+                } else {
+                    enableCommunityFields(false)
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                // Optional: handle case when nothing is selected
+            }
+        }
+    }
+
+    private fun enableCommunityFields(isEnabled: Boolean) {
+        communityHoursEditText.isEnabled = isEnabled
+        startDateEditText.isEnabled = isEnabled
+        endDateEditText.isEnabled = isEnabled
+
+        // Optionally, you can clear the fields when disabling them
+        if (!isEnabled) {
+            communityHoursEditText.text?.clear()
+            startDateEditText.text?.clear()
+            endDateEditText.text?.clear()
+        }
     }
 }

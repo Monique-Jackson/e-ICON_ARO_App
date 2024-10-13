@@ -82,10 +82,6 @@ class FirebaseHelper(private val context: Context) {
             }
     }
 
-    fun signOut() {
-        auth.signOut()
-    }
-
     //Sign In Function: Checks user roles
     fun checkUserRole(email: String, onRoleChecked: (String?) -> Unit) {
         // Check if the user is a client
@@ -118,8 +114,9 @@ class FirebaseHelper(private val context: Context) {
             }
     }
 
+    //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
-        database.child(uid).child("fullName").get()
+        database.child("clients").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
@@ -135,9 +132,45 @@ class FirebaseHelper(private val context: Context) {
 
     //Firebase Volunteer Helper Section:
     fun saveVolunteerInfo(userId: String, volunteerInfo: VolunteerInfo, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
-        val databaseReference = database.child(userId).child("Volunteer")
+        val databaseReference = database.child("clients").child(userId).child("volunteer")
+
+        // Assuming volunteerInfo is a data class that needs to be converted to a map
         databaseReference.setValue(volunteerInfo)
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { e -> onFailure(e) }
     }
+
+    //Cross checking database to see if user matches
+    fun checkUserDataExists(
+        firstName: String,
+        lastName: String,
+        email: String,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        val query = database.child("clients")
+
+        // Check for existing email
+        query.orderByChild("email").equalTo(email).get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.exists()) {
+                    val userSnapshot = snapshot.children.firstOrNull()
+                    val userFirstName = userSnapshot?.child("fullName")?.value?.toString()?.split(" ")?.get(0)
+                    val userLastName = userSnapshot?.child("fullName")?.value?.toString()?.split(" ")?.get(1)
+
+                    if (userFirstName == firstName && userLastName == lastName) {
+                        onSuccess() // Data matches
+                    } else {
+                        onFailure("Name does not match the provided email.")
+                    }
+                } else {
+                    onFailure("No user found with this email.")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to check user data.")
+            }
+    }
 }
+
+
