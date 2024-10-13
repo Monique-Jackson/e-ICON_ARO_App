@@ -115,6 +115,15 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.lblLogOut -> {
                     // Handle log out
+                    firebaseAuth.signOut()  // Log out the user
+
+                    // Clear the "Remember Me" data
+                    val sharedPreferences = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                    val editor = sharedPreferences.edit()
+                    editor.clear()  // Clear all saved data
+                    editor.apply()
+
+                    // Navigate to the SignIn activity
                     val intent = Intent(this, SignIn::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
