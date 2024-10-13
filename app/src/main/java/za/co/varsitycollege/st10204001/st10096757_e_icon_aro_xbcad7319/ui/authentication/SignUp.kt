@@ -34,13 +34,18 @@ class SignUp : AppCompatActivity() {
         // Set up click listeners
         setupClickListeners()
 
-//------Default:Not sure what this is
+//------Default:
+        // Set an OnApplyWindowInsetsListener for the view with ID 'main'
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            // Retrieve the insets for the system bars (status bar, navigation bar)
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // Adjust the padding of the view 'v' to accommodate the system bars
+            // This ensures that content is not obscured by the status or navigation bars
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            // Return the insets for further processing, if needed
             insets
-//======END: Default:Not sure what this is
         }
+
     }
 
     //Method for onClickListeners for Buttons
@@ -125,5 +130,4 @@ class SignUp : AppCompatActivity() {
     private fun isValidEmail(email: String): Boolean {
         return Patterns.EMAIL_ADDRESS.matcher(email).matches()
     }
-
 }

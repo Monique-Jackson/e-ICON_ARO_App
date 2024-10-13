@@ -82,15 +82,28 @@
             android:textSize="14dp"
             android:inputType="textPassword"/>
 
-        <TextView
-            android:id="@+id/lblForgotPassword"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginLeft="280dp"
-            android:textSize="12dp"
-            android:textColor="#322D31"
-            android:text="Forgot Password?" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <CheckBox
+                android:id="@+id/remember_me_checkedTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="30dp"
+                android:text="Remember Me" />
+
+            <TextView
+                android:id="@+id/lblForgotPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="120dp"
+                android:text="Forgot Password?"
+                android:textColor="#322D31"
+                android:textSize="12dp" />
+
+
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnSignIn"

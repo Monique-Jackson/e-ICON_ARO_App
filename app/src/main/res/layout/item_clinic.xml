@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Clinic Name -->
+    <TextView
+        android:id="@+id/lblClinicName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Topcor Clinic"
+        android:textColor="@color/black"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/imageAdress"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            app:srcCompat="@drawable/ic_address" />
+
+        <TextView
+            android:id="@+id/lblClinicAddress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="Sithandatu and new Eisleben Rd" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/imagePhone"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            app:srcCompat="@drawable/ic_phone" />
+
+        <TextView
+            android:id="@+id/lblClinicNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="079 672 6080" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/imageHours"
+            android:layout_width="15dp"
+            android:layout_height="20dp"
+            android:layout_marginLeft="4dp"
+            app:srcCompat="@drawable/ic_clock" />
+
+        <TextView
+            android:id="@+id/lblClinicHours"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="Monday 10:00 - 11:00\nWednesday 10:00 - 11:00" />
+
+    </LinearLayout>
+</LinearLayout>

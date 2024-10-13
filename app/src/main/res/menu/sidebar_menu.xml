@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/linkPaymentDonation"
+        android:icon="@drawable/ic_donation"
+        android:title="@string/payment_donation"
+        android:layout="@layout/item_sidebar"/>
+
+    <item
+        android:id="@+id/lblNotification"
+        android:icon="@drawable/ic_notification"
+        android:title="@string/notifications"
+        android:layout="@layout/item_sidebar"/>
+
+    <item
+        android:id="@+id/lblSettings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings"
+        android:layout="@layout/item_sidebar"/>
+
+    <item
+        android:id="@+id/lblAbout"
+        android:icon="@drawable/ic_about"
+        android:title="@string/about"
+        android:layout="@layout/item_sidebar"/>
+
+    <item
+        android:id="@+id/lblLogOut"
+        android:icon="@drawable/ic_log_out"
+        android:title="@string/log_out"
+        android:layout="@layout/item_sidebar"/>
+</menu>

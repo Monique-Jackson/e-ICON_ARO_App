@@ -6,44 +6,71 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.cardview.widget.CardView
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreen
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicScreen
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.CharityScreen
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonateScreen
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationForm
+
 
 class HomeFragment : Fragment() {
 
-    private var _binding: FragmentHomeBinding? = null
-
-    // This property is only valid between onCreateView and
-    // onDestroyView.
-    private val binding get() = _binding!!
+    private lateinit var drawerLayout: DrawerLayout
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val homeViewModel =
-            ViewModelProvider(this).get(HomeViewModel::class.java)
+        // Inflate the layout for this fragment
+        val view = inflater.inflate(R.layout.fragment_home, container, false)
 
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
+        drawerLayout = requireActivity().findViewById(R.id.drawer_layout)
 
-        /*val textView: TextView = binding.textHome
-        homeViewModel.text.observe(viewLifecycleOwner) {
-            textView.text = it
-        }*/
+        setupClickListeners(view)
 
-        return root
+        return view
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
+    private fun setupClickListeners(view : View) {
+        // Initialize views
+        val volunteer = view.findViewById<View>(R.id.volunteerBlock)
+        val clinics = view.findViewById<View>(R.id.clinicsBlock)
+        val events = view.findViewById<View>(R.id.eventsBlock)
+        val donate = view.findViewById<View>(R.id.donateBlock)
+        val btnSidebar = view.findViewById<ImageButton>(R.id.btnSidebar)
+
+        volunteer.setOnClickListener {
+            findNavController().navigate(R.id.action_navigation_home_to_volunteerScreen)
+        }
+
+        clinics.setOnClickListener {
+            findNavController().navigate(R.id.action_navigation_home_to_clinicScreen)
+        }
+
+        events.setOnClickListener {
+            findNavController().navigate(R.id.action_navigation_home_to_charityScreen)
+        }
+
+        donate.setOnClickListener {
+            findNavController().navigate(R.id.action_navigation_home_to_donateScreen)
+        }
+
+        btnSidebar.setOnClickListener {
+            if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                drawerLayout.closeDrawer(GravityCompat.START)
+            } else {
+                drawerLayout.openDrawer(GravityCompat.START)
+            }
+        }
     }
+
 }

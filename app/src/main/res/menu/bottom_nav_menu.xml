@@ -21,4 +21,9 @@
         android:icon="@drawable/ic_charity"
         android:title="@string/charity" />
 
+    <item
+        android:id="@+id/clinicScreen"
+        android:icon="@drawable/ic_mobile_clinic"
+        android:title="@string/mobile_clinic" />
+
 </menu>

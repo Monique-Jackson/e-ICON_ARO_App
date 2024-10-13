@@ -61,4 +61,28 @@
     <string name="past_events">Past Events</string>
     <string name="edit_data">Edit Data</string>
     <string name="notifications">Notifications</string>
+    <string name="full_name">Full Name</string>
+    <string name="payment_donation">Payment Donation</string>
+    <string name="settings">Settings</string>
+    <string name="about">About</string>
+    <string name="log_out">Log Out</string>
+    <string name="side_bar_menu_icon">side bar menu icon</string>
+    <string name="accept_and_continue">Accept and Continue</string>
+    <string name="hereby_acknowledge_that">HEREBY ACKNOWLEDGE THAT:</string>
+    <!-- Strings used for about screen -->
+    <string name="who_we_are">We are a registered NPO (Non-Profit Organisation) (003-967-NPO), established in 1986 to relieve the suffering of animals living within indigent communities across the Cape Metropole.</string>
+    <string name="our_mission">To provide welfare veterinary care to sick and suffering animals living within townships and impoverished communities.</string>
+    <string name="our_vision">To end the suffering of animals and provide free veterinary care to animals in our poor communities.</string>
+    <string name="mobile_clinic">Mobile Clinic</string>
+
+    //Volunteer Spinners:
+    <string-array name="volunteer_options">
+        <item>Events</item>
+        <item>Maintenance</item>
+        <item>Sponsorships</item>
+    </string-array>
+    <string-array name="yes_no_options">
+        <item>Yes</item>
+        <item>No</item>
+    </string-array>
 </resources>
