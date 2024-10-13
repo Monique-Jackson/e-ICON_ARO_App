@@ -7,33 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ListView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-//private const val ARG_PARAM1 = "param1"
-//private const val ARG_PARAM2 = "param2"
 
-/**
- * A simple [Fragment] subclass.
- * Use the [ClinicScreen.newInstance] factory method to
- * create an instance of this fragment.
- */
 class ClinicScreen : Fragment() {
-    // TODO: Rename and change types of parameters
-    //private var param1: String? = null
-    //private var param2: String? = null
-
-    /*override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }*/
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
-        // Inflate the layout for this fragment
-        //return inflater.inflate(R.layout.fragment_clinic_screen, container, false)
+
         // Inflate the layout for this fragment
         val rootView = inflater.inflate(R.layout.fragment_clinic_screen, container, false)
 
@@ -42,8 +21,19 @@ class ClinicScreen : Fragment() {
 
         // Sample data for clinics
         val clinics = listOf(
-            Clinic("Topcor Clinic", "Sithandatu and new Eisleben Rd", "079 672 6080", "Monday 10:00 - 11:00\nWednesday 10:00 - 11:00"),
-            Clinic("Health Clinic", "Main Rd, Cape Town", "021 123 4567", "Tuesday 09:00 - 12:00\nThursday 14:00 - 16:00")
+            Clinic("Topcor Clinic", "Sithandatu & new Eisleben Rd\nClose to the high school.", "079 672 6080", "Monday 10:00 - 11:00\nWednesday 10:00 - 11:00"),
+            Clinic("Nyanga Mau Mau Clinic", "Corner Sinthandathu & Qumbu Rd, Nyanga\nBy Cala Dairy", "079 672 6080", "Monday 11:30 - 12:30\nWednesday 11:30 - 12:30"),
+            Clinic("KTC Clinic", "Cnr Mjodo & Ntamo Street, Nyanga\nAt the community hall", "079 672 6080", "Monday 14:00 - 15:00\nWednesday 14:00 - 15:00"),
+            Clinic("Siyahala Clinic", "Emithini Fruit & Veg stand, opposite mechanics", "079 672 6080", "Tuesday 10:00 - 11:00\nThursday 10:00 - 11:00"),
+            Clinic("Philippi Clinic", "Sinqolamthi Street\nAt Inzame Zabantu Clinic", "079 672 6080", "Tuesday 11:30 - 12:30\nThursday 11:30 - 12:30"),
+            Clinic("Gugulethu", "Cnr NY2 & NY3\nBehind SASSA", "079 672 6080", "Tuesday 14:00 - 15:00\nThursday 14:00 - 15:00"),
+
+            Clinic("Samora Clinic", "Oliver Tambo dr\nNext to library, Samora", "060 771 8889", "Monday 10:00 - 11:00\nWednesday 10:00 - 11:00"),
+            Clinic("Mfuleni", "O'nqubeloni Str\nNext to the hostel/flat", "060 771 8889", "Monday 11:30 - 12:30\nWednesday 11:30 - 12:30"),
+            Clinic("Leiden Clinic", "Corner of Hindle Road & Delft Main Road\nOpposite McDonald's", "060 771 8889", "Monday 14:00 - 15:00\nWednesday 14:00 - 15:00"),
+            Clinic("Malibu Village Clinic", "London Way\nOpposite Cafe/Tuck shop, Malibu Village", "060 771 8889", "Tuesday 10:00 - 11:00\nThursday 10:00 - 11:00"),
+            Clinic("Wesbank Clinic", "7 Silversands Rd, Vogelvlei", "060 771 8889", "Tuesday 11:30 - 12:30\nThursday 11:30 - 12:30"),
+            Clinic("Delft South Clinic", "C/O Delft Main & Welwitschia Rd\nBy the library opposite GOAL", "060 771 8889", "Tuesday 14:00 - 15:00\nThursday 14:00 - 15:00")
         )
 
         // Set up the adapter
@@ -52,23 +42,4 @@ class ClinicScreen : Fragment() {
 
         return rootView
     }
-
-    /*companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment ClinicScreen.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic fun newInstance(param1: String, param2: String) =
-                ClinicScreen().apply {
-                    arguments = Bundle().apply {
-                        putString(ARG_PARAM1, param1)
-                        putString(ARG_PARAM2, param2)
-                    }
-                }
-    }*/
 }

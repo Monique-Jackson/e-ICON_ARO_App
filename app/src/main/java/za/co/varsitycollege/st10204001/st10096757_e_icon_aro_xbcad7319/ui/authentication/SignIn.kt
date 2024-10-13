@@ -3,6 +3,7 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authe
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -62,16 +63,19 @@ class SignIn : AppCompatActivity() {
         val isRemembered = sharedPreferences.getBoolean("isRemembered", false)
         val savedEmail = sharedPreferences.getString("userEmail", null)
 
+        Log.d("SignInActivity", "Is remembered: $isRemembered, Saved email: $savedEmail")
+
         if (isRemembered && savedEmail != null) {
             // User has opted to be remembered, automatically log them in
             val intent = Intent(this, MainActivity::class.java)
             startActivity(intent)
-            finish() // Close LogIn activity
+            finish() // Close SignIn activity
         } else {
             // User is not remembered, log them out if they are logged in
             val currentUser = firebaseAuth.currentUser
+            Log.d("SignInActivity", "Current user: ${currentUser?.email}")
             if (currentUser != null) {
-                firebaseAuth.signOut()  // Log out the user
+                firebaseAuth.signOut() // Log out the user
             }
         }
     }
@@ -111,10 +115,28 @@ class SignIn : AppCompatActivity() {
                     sharedPreferences.edit().clear().apply()
                 }
 
-                // Start MainActivity which handles navigation
-                val intent = Intent(this, MainActivity::class.java)
-                startActivity(intent)
-                finish()  // Close SignIn activity
+                // Check user role
+                firebaseHelper.checkUserRole(email) { role ->
+                    when (role) {
+                        "client" -> {
+                            // Start MainActivity with userRole
+                            val intent = Intent(this, MainActivity::class.java)
+                            intent.putExtra("userRole", "client")
+                            startActivity(intent)
+                            finish()
+                        }
+                        "employee" -> {
+                            // Start MainActivity with userRole
+                            val intent = Intent(this, MainActivity::class.java)
+                            intent.putExtra("userRole", "employee")
+                            startActivity(intent)
+                            finish()
+                        }
+                        else -> {
+                            Toast.makeText(this, "User role not recognized", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
             },
             onFailure = { errorMessage ->
                 // If sign-in fails, display a message to the user.
@@ -122,6 +144,7 @@ class SignIn : AppCompatActivity() {
             }
         )
     }
+
 
     private fun validateInput(email: String, password: String): Boolean {
         if (email.isEmpty()) {

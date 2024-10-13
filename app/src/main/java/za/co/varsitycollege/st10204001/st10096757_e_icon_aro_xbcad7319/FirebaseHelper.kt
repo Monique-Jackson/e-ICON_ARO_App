@@ -1,13 +1,23 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase
 
 import android.content.Context
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class FirebaseHelper (private val context: Context){
+
+    private val databaseFire: FirebaseFirestore = Firebase.firestore
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
     //-------------Realtime
@@ -37,7 +47,7 @@ class FirebaseHelper (private val context: Context){
                     val firebaseUser: FirebaseUser? = auth.currentUser
                     firebaseUser?.let {
                         val uid = it.uid
-                        saveUserToRealtime(uid, fullName, email, onSuccess, onFailure)
+                        saveUserToRealtime(uid, fullName, email, "client", onSuccess, onFailure)
                     }
                 } else {
                     onFailure(task.exception?.message ?: "Sign-up failed")
@@ -49,14 +59,17 @@ class FirebaseHelper (private val context: Context){
         uid: String,
         fullName: String,
         email: String,
+        role: String,
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
-        val user = mapOf(
-            "fullName" to fullName,
-            "email" to email
+        val user = ClientUser(
+            fullName = fullName,
+            email = email,
+            role = role
         )
-        database.child(uid).setValue(user)
+
+        database.child("clients").child(uid).setValue(user) // Update path
             .addOnSuccessListener {
                 onSuccess()
             }
@@ -77,12 +90,42 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
-    fun signOut() {
-        auth.signOut()
+    //Sign In Function: Checks user roles
+    fun checkUserRole(email: String, onRoleChecked: (String?) -> Unit) {
+        // Check if the user is a client
+        database.child("clients").orderByChild("email").equalTo(email).get()
+            .addOnSuccessListener { clientSnapshot ->
+                if (clientSnapshot.exists()) {
+                    // User is a client
+                    onRoleChecked("client")
+                } else {
+                    // Check if the user is an employee
+                    database.child("employees").orderByChild("email").equalTo(email).get()
+                        .addOnSuccessListener { employeeSnapshot ->
+                            if (employeeSnapshot.exists()) {
+                                // User is an employee
+                                onRoleChecked("employee")
+                            } else {
+                                // User role not recognized
+                                onRoleChecked(null)
+                            }
+                        }
+                        .addOnFailureListener { exception ->
+                            Log.e("CheckUserRole", "Failed to check employee role: ${exception.message}")
+                            onRoleChecked(null) // Handle failure
+                        }
+                }
+            }
+            .addOnFailureListener { exception ->
+                Log.e("CheckUserRole", "Failed to check client role: ${exception.message}")
+                onRoleChecked(null) // Handle failure
+            }
     }
 
+    //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
+    //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
-        database.child(uid).child("fullName").get()
+        database.child("clients").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
@@ -98,9 +141,105 @@ class FirebaseHelper (private val context: Context){
 
     //Firebase Volunteer Helper Section:
     fun saveVolunteerInfo(userId: String, volunteerInfo: VolunteerInfo, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
-        val databaseReference = database.child(userId).child("Volunteer")
+        val databaseReference = database.child("clients").child(userId).child("volunteer")
+
+        // Assuming volunteerInfo is a data class that needs to be converted to a map
         databaseReference.setValue(volunteerInfo)
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { e -> onFailure(e) }
     }
+
+    //Cross checking database to see if user matches
+    fun checkUserDataExists(
+        firstName: String,
+        lastName: String,
+        email: String,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        val query = database.child("clients")
+
+        // Check for existing email
+        query.orderByChild("email").equalTo(email).get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.exists()) {
+                    val userSnapshot = snapshot.children.firstOrNull()
+                    val userFirstName = userSnapshot?.child("fullName")?.value?.toString()?.split(" ")?.get(0)
+                    val userLastName = userSnapshot?.child("fullName")?.value?.toString()?.split(" ")?.get(1)
+
+                    if (userFirstName == firstName && userLastName == lastName) {
+                        onSuccess() // Data matches
+                    } else {
+                        onFailure("Name does not match the provided email.")
+                    }
+                } else {
+                    onFailure("No user found with this email.")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to check user data.")
+            }
+    }
+
+    // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
+    // Method to subscribe/unsubscribe user
+    fun toggleSubscription(userId: String, email: String, context: Context, callback: (Boolean, String) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().getReference("Subscriptions/$userId")
+
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        val subscriptionDate = dateFormat.format(Date())
+
+        databaseReference.get().addOnSuccessListener { snapshot ->
+            if (snapshot.exists()) {
+                // If the document exists, toggle the subscription status
+                val isActive = snapshot.child("isActive").getValue(Boolean::class.java) ?: false
+                databaseReference.child("isActive").setValue(!isActive).addOnSuccessListener {
+                    val message = if (!isActive) {
+                        "Subscribed to the newsletter!"
+                    } else {
+                        "Unsubscribed from the newsletter!"
+                    }
+                    callback(true, message)
+                }.addOnFailureListener { e ->
+                    callback(false, "Failed to update subscription: ${e.message}")
+                }
+            } else {
+                // If the document doesn't exist, create a new subscription
+                val subscriptionData = hashMapOf(
+                    "email" to email,
+                    "subscriptionDate" to subscriptionDate,
+                    "isActive" to true
+                )
+
+                databaseReference.setValue(subscriptionData).addOnSuccessListener {
+                    callback(true, "Subscribed to the newsletter!")
+                }.addOnFailureListener { e ->
+                    callback(false, "Error subscribing: ${e.message}")
+                }
+            }
+        }.addOnFailureListener { e ->
+            callback(false, "Error checking subscription: ${e.message}")
+        }
+    }
+    // Method to retrieve subscribed users
+    fun getSubscribedUsers(callback: (List<String>) -> Unit) {
+        databaseFire.collection("Subscriptions")
+            .whereEqualTo("isActive", true)
+            .get()
+            .addOnSuccessListener { documents ->
+                val subscribedEmails = mutableListOf<String>()
+                for (document in documents) {
+                    val email = document.getString("email")
+                    if (email != null) {
+                        subscribedEmails.add(email)
+                    }
+                }
+                callback(subscribedEmails)
+            }
+            .addOnFailureListener { e ->
+                callback(emptyList()) // Return an empty list on failure
+            }
+    }
 }
+
+

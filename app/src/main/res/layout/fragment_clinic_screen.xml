@@ -46,20 +46,16 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="0dp"
-            android:layout_marginTop="0dp"
             android:orientation="vertical">
 
             <ListView
                 android:id="@+id/listViewClinics"
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
+                android:layout_height="613dp"
                 android:layout_marginStart="22dp"
-                android:layout_marginTop="50dp"
+                android:layout_marginTop="10dp"
                 android:layout_marginEnd="30dp"
-                android:layout_marginBottom="30dp"
-                android:elevation="8dp"
-                android:background="@drawable/listview_bg" />
+                android:layout_marginBottom="30dp" />
 
         </LinearLayout>
     </ScrollView>
