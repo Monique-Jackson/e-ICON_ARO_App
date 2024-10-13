@@ -14,6 +14,11 @@
         android:theme="@style/Theme.ST10096757_eICON_ARO_XBCAD7319"
         tools:targetApi="31">
 
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyCf7URyvw7KWyKL94veqsoHvYas044IBkE"/>
+
+
         <activity
             android:name=".ui.authentication.SignUp"
             android:exported="true">

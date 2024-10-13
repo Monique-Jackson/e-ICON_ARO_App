@@ -87,23 +87,7 @@ class SignIn : AppCompatActivity() {
                 // If sign-in fails, display a message to the user.
                 Toast.makeText(this, "Authentication failed: $errorMessage", Toast.LENGTH_SHORT).show()
             })
-        /*
-        auth.signInWithEmailAndPassword(email, password)
-            .addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
-                    // Sign-in success
-                    Toast.makeText(this, "Sign-in successful!", Toast.LENGTH_SHORT).show()
 
-                    // Start MainActivity which handles navigation
-                    val intent = Intent(this, MainActivity::class.java)
-                    startActivity(intent)
-                    finish()  // Close SignIn activity
-                } else {
-                    // If sign-in fails, display a message to the user.
-                    Toast.makeText(this, "Authentication failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
-                }
-            }
-        */
     }
 
     private fun validateInput(email: String, password: String): Boolean {

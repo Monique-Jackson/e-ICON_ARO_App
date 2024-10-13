@@ -7,7 +7,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 
-class FirebaseHelper(private val context: Context) {
+class FirebaseHelper (private val context: Context){
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 //-------------Realtime
