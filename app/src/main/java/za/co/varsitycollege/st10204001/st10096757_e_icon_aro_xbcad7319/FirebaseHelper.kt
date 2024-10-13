@@ -6,10 +6,18 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class FirebaseHelper(private val context: Context) {
+
+    private val databaseFire: FirebaseFirestore = Firebase.firestore
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
     //-------------Realtime
@@ -114,6 +122,7 @@ class FirebaseHelper(private val context: Context) {
             }
     }
 
+    //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
     //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
         database.child("clients").child(uid).child("fullName").get()
@@ -169,6 +178,66 @@ class FirebaseHelper(private val context: Context) {
             }
             .addOnFailureListener { exception ->
                 onFailure(exception.message ?: "Failed to check user data.")
+            }
+    }
+
+    // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
+    // Method to subscribe/unsubscribe user
+    fun toggleSubscription(userId: String, email: String, context: Context, callback: (Boolean, String) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().getReference("Subscriptions/$userId")
+
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        val subscriptionDate = dateFormat.format(Date())
+
+        databaseReference.get().addOnSuccessListener { snapshot ->
+            if (snapshot.exists()) {
+                // If the document exists, toggle the subscription status
+                val isActive = snapshot.child("isActive").getValue(Boolean::class.java) ?: false
+                databaseReference.child("isActive").setValue(!isActive).addOnSuccessListener {
+                    val message = if (!isActive) {
+                        "Subscribed to the newsletter!"
+                    } else {
+                        "Unsubscribed from the newsletter!"
+                    }
+                    callback(true, message)
+                }.addOnFailureListener { e ->
+                    callback(false, "Failed to update subscription: ${e.message}")
+                }
+            } else {
+                // If the document doesn't exist, create a new subscription
+                val subscriptionData = hashMapOf(
+                    "email" to email,
+                    "subscriptionDate" to subscriptionDate,
+                    "isActive" to true
+                )
+
+                databaseReference.setValue(subscriptionData).addOnSuccessListener {
+                    callback(true, "Subscribed to the newsletter!")
+                }.addOnFailureListener { e ->
+                    callback(false, "Error subscribing: ${e.message}")
+                }
+            }
+        }.addOnFailureListener { e ->
+            callback(false, "Error checking subscription: ${e.message}")
+        }
+    }
+    // Method to retrieve subscribed users
+    fun getSubscribedUsers(callback: (List<String>) -> Unit) {
+        databaseFire.collection("Subscriptions")
+            .whereEqualTo("isActive", true)
+            .get()
+            .addOnSuccessListener { documents ->
+                val subscribedEmails = mutableListOf<String>()
+                for (document in documents) {
+                    val email = document.getString("email")
+                    if (email != null) {
+                        subscribedEmails.add(email)
+                    }
+                }
+                callback(subscribedEmails)
+            }
+            .addOnFailureListener { e ->
+                callback(emptyList()) // Return an empty list on failure
             }
     }
 }

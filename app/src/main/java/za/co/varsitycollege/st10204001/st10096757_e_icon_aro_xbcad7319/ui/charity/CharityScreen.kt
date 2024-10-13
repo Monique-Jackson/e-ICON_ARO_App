@@ -9,13 +9,16 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentCharityScreenBinding
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class CharityScreen : Fragment() {
 
     private val database = FirebaseFirestore.getInstance()
+    private lateinit var firebaseHelper: FirebaseHelper
 
     private lateinit var subscribeBtn: Button
     private lateinit var editBtn: Button
@@ -26,6 +29,7 @@ class CharityScreen : Fragment() {
     ): View? {
         val view =  inflater.inflate(R.layout.fragment_charity_screen, container, false)
 
+        firebaseHelper = FirebaseHelper(requireContext())
         setupClickListeners(view)
 
         // Load past events
@@ -40,9 +44,20 @@ class CharityScreen : Fragment() {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
         editBtn = view.findViewById(R.id.edit_button)
 
-        // Show/Hide newsletter form
+
         subscribeBtn.setOnClickListener {
-            subscribeToNewsletter()
+            val user = FirebaseAuth.getInstance().currentUser
+            if (user != null) {
+                val userId = user.uid // User ID
+                val email = user.email ?: "default@example.com" // User email
+
+                // Call the toggleSubscription method
+                firebaseHelper.toggleSubscription(userId, email, requireContext()) { success, message ->
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
+            }
         }
 
         editBtn.setOnClickListener {
