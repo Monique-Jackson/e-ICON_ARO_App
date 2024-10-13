@@ -1,23 +1,22 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.ImageButton
 import android.widget.Toast
-import androidx.navigation.fragment.findNavController
+import androidx.fragment.app.Fragment
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentCharityScreenBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class CharityScreen : Fragment() {
 
-    private val database = FirebaseFirestore.getInstance()
+    private val database: FirebaseFirestore = Firebase.firestore
     private lateinit var firebaseHelper: FirebaseHelper
 
     private lateinit var subscribeBtn: Button
@@ -27,23 +26,23 @@ class CharityScreen : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val view =  inflater.inflate(R.layout.fragment_charity_screen, container, false)
+        val view = inflater.inflate(R.layout.fragment_charity_screen, container, false)
 
         firebaseHelper = FirebaseHelper(requireContext())
         setupClickListeners(view)
 
         // Load past events
         loadPastEvents()
+
+        // Check user role to set button visibility
+        checkUserRole()
+
         return view
     }
 
-
-    //Method for onClickListeners for Buttons
     private fun setupClickListeners(view: View) {
-
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
         editBtn = view.findViewById(R.id.edit_button)
-
 
         subscribeBtn.setOnClickListener {
             val user = FirebaseAuth.getInstance().currentUser
@@ -65,29 +64,38 @@ class CharityScreen : Fragment() {
         }
     }
 
-    private fun subscribeToNewsletter() {
-
-    }
-
     private fun toggleVisibility() {
-
-/*        val formVisibility = binding.newsletterForm.visibility
-
-        if (formVisibility == View.GONE) {
-            binding.newsletterForm.visibility = View.VISIBLE
-        } else {
-            binding.newsletterForm.visibility = View.GONE
-        }*/
+        // Imrah's
     }
 
     private fun loadPastEvents() {
-     /*   val pastEvents = listOf(
-            Event(title = "World Animal Day Breakfast", description = "A fundraising breakfast event to support animal rescue efforts.", imageUrl = "world_animal_day_poster", isPastEvent = true)
-        )
+        // Imrah's
+    }
 
-        val adapter = PastEventsAdapter(requireContext(), pastEvents)
-        binding.pastEventsListView.adapter = adapter*/
+    private fun checkUserRole() {
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user != null) {
+            val email = user.email ?: return
+            firebaseHelper.checkUserRole(email) { role ->
+                when (role) {
+                    "employee" -> {
+                        editBtn.visibility = View.GONE // Hide the edit button for employees
+                        subscribeBtn.visibility = View.GONE // Hide the subscribe button for employees
+                    }
+                    "client" -> {
+                        editBtn.visibility = View.GONE // Hide the edit button for clients
+                        subscribeBtn.visibility = View.VISIBLE // Show the subscribe button for clients
+                    }
+                    else -> {
+                        editBtn.visibility = View.GONE // Hide for unrecognized role
+                        subscribeBtn.visibility = View.GONE // Hide for unrecognized role
+                    }
+                }
+            }
+        } else {
+            // User not logged in
+            editBtn.visibility = View.GONE
+            subscribeBtn.visibility = View.GONE
+        }
     }
 }
-
-
