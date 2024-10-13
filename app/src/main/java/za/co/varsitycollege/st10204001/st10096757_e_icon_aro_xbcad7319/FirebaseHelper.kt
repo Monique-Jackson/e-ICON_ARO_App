@@ -1,10 +1,12 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase
 
 import android.content.Context
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 
 class FirebaseHelper(private val context: Context) {
@@ -37,7 +39,7 @@ class FirebaseHelper(private val context: Context) {
                     val firebaseUser: FirebaseUser? = auth.currentUser
                     firebaseUser?.let {
                         val uid = it.uid
-                        saveUserToRealtime(uid, fullName, email, onSuccess, onFailure)
+                        saveUserToRealtime(uid, fullName, email, "client", onSuccess, onFailure)
                     }
                 } else {
                     onFailure(task.exception?.message ?: "Sign-up failed")
@@ -49,14 +51,17 @@ class FirebaseHelper(private val context: Context) {
         uid: String,
         fullName: String,
         email: String,
+        role: String,
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
-        val user = mapOf(
-            "fullName" to fullName,
-            "email" to email
+        val user = ClientUser(
+            fullName = fullName,
+            email = email,
+            role = role
         )
-        database.child(uid).setValue(user)
+
+        database.child("clients").child(uid).setValue(user) // Update path
             .addOnSuccessListener {
                 onSuccess()
             }
@@ -79,6 +84,38 @@ class FirebaseHelper(private val context: Context) {
 
     fun signOut() {
         auth.signOut()
+    }
+
+    //Sign In Function: Checks user roles
+    fun checkUserRole(email: String, onRoleChecked: (String?) -> Unit) {
+        // Check if the user is a client
+        database.child("clients").orderByChild("email").equalTo(email).get()
+            .addOnSuccessListener { clientSnapshot ->
+                if (clientSnapshot.exists()) {
+                    // User is a client
+                    onRoleChecked("client")
+                } else {
+                    // Check if the user is an employee
+                    database.child("employees").orderByChild("email").equalTo(email).get()
+                        .addOnSuccessListener { employeeSnapshot ->
+                            if (employeeSnapshot.exists()) {
+                                // User is an employee
+                                onRoleChecked("employee")
+                            } else {
+                                // User role not recognized
+                                onRoleChecked(null)
+                            }
+                        }
+                        .addOnFailureListener { exception ->
+                            Log.e("CheckUserRole", "Failed to check employee role: ${exception.message}")
+                            onRoleChecked(null) // Handle failure
+                        }
+                }
+            }
+            .addOnFailureListener { exception ->
+                Log.e("CheckUserRole", "Failed to check client role: ${exception.message}")
+                onRoleChecked(null) // Handle failure
+            }
     }
 
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
