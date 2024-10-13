@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
         // Navigate to the appropriate fragment based on user role
         when (userRole) {
             "client" -> navController.navigate(R.id.navigation_home)
-            //"employee" -> navController.navigate(R.id.employee_home) // Adjust this to your employee home fragment ID
+            "employee" -> navController.navigate(R.id.navigation_home) // Adjust this to your employee home fragment ID
             else -> navController.navigate(R.id.navigation_home) // Default to home for unknown roles
         }
 
