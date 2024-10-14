@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -7,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ListView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.MapActivity
 
 class ClinicScreen : Fragment() {
 
@@ -39,6 +41,37 @@ class ClinicScreen : Fragment() {
         // Set up the adapter
         val adapter = ClinicAdapter(requireContext(), clinics)
         clinicListView.adapter = adapter
+    //added Manneng
+        val latLngMap = mapOf(
+            "Topcor Clinic" to Pair(-33.965, 18.554),
+            "Nyanga Mau Mau Clinic" to Pair(-33.983, 18.587),
+            "KTC Clinic" to Pair(-33.978, 18.575),
+            "Siyahala Clinic" to Pair(-33.971, 18.578),
+            "Philippi Clinic" to Pair(-34.005, 18.583),
+            "Gugulethu" to Pair(-33.960, 18.574),
+            "Samora Clinic" to Pair(-33.985, 18.573),
+            "Mfuleni" to Pair(-33.960, 18.677),
+            "Leiden Clinic" to Pair(-33.964, 18.681),
+            "Malibu Village Clinic" to Pair(-33.976, 18.646),
+            "Wesbank Clinic" to Pair(-33.951, 18.623),
+            "Delft South Clinic" to Pair(-33.972, 18.630)
+        )
+
+        // Handle clinic item clicks to open Google Map
+        clinicListView.setOnItemClickListener { _, _, position, _ ->
+            val selectedClinic = clinics[position]
+            val clinicLocation = latLngMap[selectedClinic.name]
+
+            // Start the MapActivity with the clinic's location
+            clinicLocation?.let {
+                val intent = Intent(requireContext(), MapActivity::class.java).apply {
+                    putExtra("LATITUDE", it.first)
+                    putExtra("LONGITUDE", it.second)
+                }
+                startActivity(intent)
+            }
+        }
+        //END:added Manneng
 
         return rootView
     }
