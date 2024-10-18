@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
 
         // Handle menu item clicks from the side menu (NavigationView)
         navViewDrawer.setNavigationItemSelectedListener { menuItem ->
-            when (menuItem.itemId) {
+            val handled = when (menuItem.itemId) {
                 R.id.linkPaymentDonation -> {
                     // Handle payment donation navigation
                     true
@@ -115,12 +115,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.lblLogOut -> {
                     // Handle log out
-                    firebaseAuth.signOut()  // Log out the user
+                    firebaseAuth.signOut()
 
                     // Clear the "Remember Me" data
                     val sharedPreferences = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
                     val editor = sharedPreferences.edit()
-                    editor.clear()  // Clear all saved data
+                    editor.clear()
                     editor.apply()
 
                     // Navigate to the SignIn activity
@@ -131,10 +131,16 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 else -> false
-            }.also { isHandled ->
-                Log.d("MainActivity", "Menu item clicked: ${menuItem.title}, Handled: $isHandled")
             }
+
+            // Close the drawer after a menu item is selected
+            if (handled) {
+                drawerLayout.closeDrawer(navViewDrawer)
+            }
+
+            handled
         }
+
     }
 
     // Enable or disable the drawer based on the fragment

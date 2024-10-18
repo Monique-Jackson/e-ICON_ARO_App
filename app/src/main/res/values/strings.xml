@@ -74,6 +74,16 @@
     <string name="our_mission">To provide welfare veterinary care to sick and suffering animals living within townships and impoverished communities.</string>
     <string name="our_vision">To end the suffering of animals and provide free veterinary care to animals in our poor communities.</string>
     <string name="mobile_clinic">Mobile Clinic</string>
+    <string name="notification_title">Notification Title</string>
+    <string name="notification_description">Notification description</string>
+    <string name="_10_00">10:00</string>
+    <string name="notification_button">notification button</string>
+    <string name="day_month_year">Day Month Year</string>
+    <string name="date">date</string>
+    <string name="create_notification">create notification</string>
+    <string name="add_notification">Add Notification</string>
+    <string name="send_notification">Send Notification</string>
+    <string name="preview">Preview</string>
 
     //Volunteer Spinners:
     <string-array name="volunteer_options">
