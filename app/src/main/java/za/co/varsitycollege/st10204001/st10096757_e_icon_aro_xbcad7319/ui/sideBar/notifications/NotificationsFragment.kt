@@ -11,16 +11,14 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationsAdapter
 
 class NotificationsFragment : Fragment() {
 
     private lateinit var fabCreateNotification: FloatingActionButton
     private lateinit var backBtn: ImageButton
-    private lateinit var listView: ListView
     private lateinit var notificationsAdapter: NotificationsAdapter
     private lateinit var notificationsManager: NotificationsManager
+    private lateinit var listView: ListView
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -28,69 +26,70 @@ class NotificationsFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_notifications, container, false)
 
-        listView = view.findViewById(R.id.notifications_listView)
+        // Initialize components and listeners
+        initializeUIComponents(view)
 
-        // Initialize NotificationsManager and load the notifications
-        notificationsManager = NotificationsManager()
-
-        // Set up the adapter with sorted notifications
-        val navController = findNavController()  // Get NavController
-        notificationsAdapter = NotificationsAdapter(requireContext(), navController, notificationsManager)
-        listView.adapter = notificationsAdapter
-
-        setupClickListeners(view)
-
-        // Fetch notifications from Firebase
-        notificationsManager.fetchNotificationsFromFirebase(
-            onSuccess = { notifications ->
-                notificationsAdapter.clear()  // Clear existing notifications in the adapter
-                notificationsAdapter.addAll(notifications)  // Add new notifications to the adapter
-                notificationsAdapter.notifyDataSetChanged()  // Notify the adapter about the data change
-            },
-            onFailure = { error ->
-                // Handle error
-                Toast.makeText(requireContext(), "Failed to load notifications: $error", Toast.LENGTH_SHORT).show()
-            }
-        )
-
-        // Notify adapter of changes
-        notificationsAdapter.notifyDataSetChanged()
+        // Setup adapter and load notifications
+        setupAdapter()
+        loadNotifications()
 
         return view
     }
 
-    private fun setupClickListeners(view: View) {
+    private fun initializeUIComponents(view: View) {
         fabCreateNotification = view.findViewById(R.id.fab_create_notification)
         backBtn = view.findViewById(R.id.imgBtnBack)
+        listView = view.findViewById(R.id.notifications_listView)
 
-        backBtn.setOnClickListener {
-            findNavController().popBackStack()
-        }
+        // Back button to return to the previous screen
+        backBtn.setOnClickListener { findNavController().popBackStack() }
 
-        // Check if the user is an employee
-        val isEmployee = checkUserRole() // Implement this method according to your logic
+        // Display FAB based on user role
+        fabCreateNotification.visibility = if (checkUserRole()) View.VISIBLE else View.GONE
+        fabCreateNotification.setOnClickListener { navigateToCreateNotification() }
+    }
 
-        // Set FAB visibility based on user role
-        if (isEmployee) {
-            fabCreateNotification.visibility = View.VISIBLE
-            fabCreateNotification.setOnClickListener {
-                // Navigate to the Create Notification screen or open a dialog
-                navigateToCreateNotification()
+    private fun setupAdapter() {
+        notificationsManager = NotificationsManager()
+        notificationsAdapter = NotificationsAdapter(requireContext(), mutableListOf(), NotificationsManager())
+
+        // Set the adapter for the ListView
+        listView.adapter = notificationsAdapter
+
+        // Set an item click listener to handle notification clicks
+        listView.setOnItemClickListener { _, _, position, _ ->
+            val selectedNotification = notificationsAdapter.getItem(position)
+            selectedNotification?.let {
+                handleNotificationClick(it.id)  // Pass the notification ID to mark as read
             }
-        } else {
-            fabCreateNotification.visibility = View.GONE // Hide for non-employees
         }
     }
 
+    private fun loadNotifications() {
+        notificationsManager.fetchNotificationsFromFirebase(
+            onSuccess = { notifications ->
+                notificationsAdapter.clear()
+                notificationsAdapter.addAll(notifications)
+                notificationsAdapter.notifyDataSetChanged()
+            },
+            onFailure = { error ->
+                Toast.makeText(requireContext(), "Failed to load notifications: $error", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
     private fun checkUserRole(): Boolean {
-        // Implement your logic to check if the user is an employee
-        // This could involve checking a shared preference, user profile, etc.
+        // Logic to check if user is an employee
         return true // Example: return true if the user is an employee
     }
 
     private fun navigateToCreateNotification() {
-        // Navigate to the Create Notification Fragment or Activity
-       findNavController().navigate(R.id.action_notificationsFragment_to_createNotification)
+        findNavController().navigate(R.id.action_notificationsFragment_to_createNotification)
     }
 
+    private fun handleNotificationClick(notificationId: String) {
+        notificationsManager.markAsRead(notificationId)
+        // Optionally navigate to a detail view or perform other actions here
+        Toast.makeText(requireContext(), "Notification marked as read", Toast.LENGTH_SHORT).show()
+    }
 }

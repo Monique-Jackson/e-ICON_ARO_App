@@ -8,44 +8,51 @@ import android.widget.ArrayAdapter
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.navigation.NavController
+import androidx.navigation.Navigation
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
+import java.util.*
 
 class NotificationsAdapter(
-    private val context: Context,
-    private val navController: NavController,
-    private val notificationsManager: NotificationsManager
-) : ArrayAdapter<NotificationItem>(context, 0, notificationsManager.getSortedNotifications().toMutableList()) {
+    context: Context,
+    private val notifications: MutableList<NotificationItem>,
+    private val notificationsManager: NotificationsManager // Pass NotificationsManager as a parameter
+) : ArrayAdapter<NotificationItem>(context, 0, notifications) {
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val notification = getItem(position) // Get the current notification
         val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.list_item_notification, parent, false)
-        updateNotification(view, position)
-        return view
-    }
 
-    private fun updateNotification(view: View, position: Int) {
-        val titleTextView = view.findViewById<TextView>(R.id.notification_title)
-        val descriptionTextView = view.findViewById<TextView>(R.id.notification_description)
-        val notificationDateTextView = view.findViewById<TextView>(R.id.notification_date)
-        val arrowButton = view.findViewById<ImageButton>(R.id.arrow_imageButton)
-
-        val notification = getItem(position)
+        // Populate the view with notification data
+        val titleTextView: TextView = view.findViewById(R.id.notification_title)
+        val descriptionTextView: TextView = view.findViewById(R.id.notification_description)
+        val notificationDateTextView: TextView = view.findViewById(R.id.notification_date)
+        val arrowButton: ImageButton = view.findViewById(R.id.arrow_imageButton) // Ensure this button exists in your layout
 
         titleTextView.text = notification?.title
         descriptionTextView.text = notification?.description
-        notificationDateTextView.text = formatDate(notification?.time ?: 0L)
+        notificationDateTextView.text = formatDate(notification?.time ?: 0)
+
+        // Set the background color based on the read status of the notification
+        if (notification != null) {
+            view.setBackgroundResource(
+                if (!notification.read)
+                    R.color.notification_red
+                else
+                    R.color.transparent)
+        }
 
         // Set click listener for the arrow button
         arrowButton.setOnClickListener {
             notification?.let {
                 // Navigate to the corresponding section of the app
-                navigateToUpdate(it)
+                navigateToUpdate(it, view)
 
                 // Mark the notification as read in the backend and frontend
                 notificationsManager.markAsRead(it.id)
+
+                // Update the notification object in the adapter list
+                it.read = true // Set the local isRead property to true
 
                 // Refresh the notifications list in the adapter
                 clear()  // Clear current items
@@ -54,23 +61,19 @@ class NotificationsAdapter(
             }
         }
 
-        // Change background color based on read/unread status
-        if (notification?.isRead == true) {
-            view.setBackgroundResource(R.color.transparent)  // Read
-        } else {
-            view.setBackgroundResource(R.color.notification_red)  // Unread
-        }
 
+        return view
     }
 
     private fun formatDate(time: Long): String {
-        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())  // Date only
-        val calendar = Calendar.getInstance()
-        calendar.timeInMillis = time
+        val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        val calendar = Calendar.getInstance().apply { timeInMillis = time }
         return sdf.format(calendar.time)
     }
 
-    private fun navigateToUpdate(notification: NotificationItem) {
+    private fun navigateToUpdate(notification: NotificationItem, view: View) {
+        // Use the context to get the NavController
+        val navController = Navigation.findNavController(view)
         when (notification.title) {
             "Charity Event" -> {
                 navController.navigate(R.id.action_notificationsFragment_to_charityScreen)
