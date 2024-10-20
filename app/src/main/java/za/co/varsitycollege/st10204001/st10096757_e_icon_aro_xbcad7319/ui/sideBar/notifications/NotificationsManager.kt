@@ -68,8 +68,13 @@ class NotificationsManager {
                         val notification = notificationSnapshot.getValue(NotificationItem::class.java)
 
                         notification?.let {
-                            // Set the read property based on user-specific status
-                            it.userReadStatus[userId ?: ""] = it.userReadStatus[userId] ?: false
+                            if (userId != null) { // Ensure userId is not null
+                                it.userReadStatus[userId]?.let { readStatus ->
+                                    it.userReadStatus[userId] = readStatus
+                                } ?: run {
+                                    it.userReadStatus[userId] = false // Set to false if not found
+                                }
+                            }
                             notificationsList.add(it)
                         }
                     }
@@ -77,7 +82,8 @@ class NotificationsManager {
                 }
 
                 override fun onCancelled(error: DatabaseError) {
-                    onFailure(error.message)
+                    Log.e("NotificationsManager", "Failed to fetch notifications: ${error.message}")
+                    onFailure(error.message) // Handle the cancellation error
                 }
             })
     }
