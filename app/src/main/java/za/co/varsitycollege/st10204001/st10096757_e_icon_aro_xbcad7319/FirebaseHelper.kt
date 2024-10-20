@@ -4,8 +4,11 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
@@ -239,6 +242,31 @@ class FirebaseHelper (private val context: Context){
             .addOnFailureListener { e ->
                 callback(emptyList()) // Return an empty list on failure
             }
+    }
+
+
+
+    fun getAllClientUserIds(onSuccess: (List<String>) -> Unit, onFailure: (String) -> Unit) {
+        val clientUserIds = mutableListOf<String>()
+
+        FirebaseDatabase.getInstance().getReference("users") // Adjust the reference based on your structure
+            .orderByChild("role") // Assuming you have a 'role' field to distinguish clients
+            .equalTo("client") // Change "client" to the actual value representing client roles
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    for (userSnapshot in snapshot.children) {
+                        val userId = userSnapshot.key // Get user ID
+                        if (userId != null) {
+                            clientUserIds.add(userId)
+                        }
+                    }
+                    onSuccess(clientUserIds)
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    onFailure(error.message)
+                }
+            })
     }
 }
 

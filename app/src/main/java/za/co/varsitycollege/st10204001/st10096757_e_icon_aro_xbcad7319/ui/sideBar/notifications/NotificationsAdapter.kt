@@ -9,6 +9,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.navigation.Navigation
+import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import java.text.SimpleDateFormat
 import java.util.*
@@ -27,40 +28,44 @@ class NotificationsAdapter(
         val titleTextView: TextView = view.findViewById(R.id.notification_title)
         val descriptionTextView: TextView = view.findViewById(R.id.notification_description)
         val notificationDateTextView: TextView = view.findViewById(R.id.notification_date)
-        val arrowButton: ImageButton = view.findViewById(R.id.arrow_imageButton) // Ensure this button exists in your layout
+        val arrowButton: ImageButton = view.findViewById(R.id.arrow_imageButton)
 
         titleTextView.text = notification?.title
         descriptionTextView.text = notification?.description
         notificationDateTextView.text = formatDate(notification?.time ?: 0)
 
-        // Set the background color based on the read status of the notification
+        // Get the current user ID
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+        // Set the background color based on the user-specific read status
         if (notification != null) {
             view.setBackgroundResource(
-                if (!notification.read)
+                if (!(notification.userReadStatus[userId] ?: false)) // Check user-specific read status
                     R.color.notification_red
                 else
-                    R.color.transparent)
+                    R.color.transparent
+            )
         }
 
-        // Set click listener for the arrow button
         arrowButton.setOnClickListener {
             notification?.let {
                 // Navigate to the corresponding section of the app
                 navigateToUpdate(it, view)
 
-                // Mark the notification as read in the backend and frontend
-                notificationsManager.markAsRead(it.id)
+                // Mark the notification as read for the current user
+                userId?.let { userId ->
+                    notificationsManager.markAsRead(it.id, userId)
 
-                // Update the notification object in the adapter list
-                it.read = true // Set the local isRead property to true
+                    // Update the notification object in the adapter list
+                    it.userReadStatus[userId] = true // Set the local user read status to true
 
-                // Refresh the notifications list in the adapter
-                clear()  // Clear current items
-                addAll(notificationsManager.getSortedNotifications())  // Add updated items
-                notifyDataSetChanged()  // Notify adapter about data change
+                    // Refresh the notifications list in the adapter
+                    clear()  // Clear current items
+                    addAll(notificationsManager.getSortedNotifications(userId))  // Add updated items
+                    this@NotificationsAdapter.notifyDataSetChanged()  // Notify adapter about data change
+                }
             }
         }
-
 
         return view
     }

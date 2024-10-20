@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
 class NotificationsFragment : Fragment() {
@@ -88,8 +89,12 @@ class NotificationsFragment : Fragment() {
     }
 
     private fun handleNotificationClick(notificationId: String) {
-        notificationsManager.markAsRead(notificationId)
-        // Optionally navigate to a detail view or perform other actions here
-        Toast.makeText(requireContext(), "Notification marked as read", Toast.LENGTH_SHORT).show()
+        val userId = FirebaseAuth.getInstance().currentUser?.uid // Get current user ID
+        if (userId != null) {
+            notificationsManager.markAsRead(notificationId, userId)
+            Toast.makeText(requireContext(), "Notification marked as read", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(requireContext(), "User not authenticated", Toast.LENGTH_SHORT).show()
+        }
     }
 }
