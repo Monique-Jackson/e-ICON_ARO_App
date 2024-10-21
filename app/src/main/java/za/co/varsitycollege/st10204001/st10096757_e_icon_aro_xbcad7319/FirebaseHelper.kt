@@ -13,6 +13,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -245,13 +246,73 @@ class FirebaseHelper (private val context: Context){
     }
 
 
+    // ------------------------------------------ NOTIFICATIONS STUFFS-----------------------------------------------
+    fun createNotification(
+        title: String,
+        description: String,
+        clientUserIds: List<String>,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        val notificationId = FirebaseDatabase.getInstance().getReference("notifications").push().key ?: return
+
+        val userReadStatus = clientUserIds.associateWith { false }.toMutableMap()
+
+        val notification = NotificationItem(
+            id = notificationId,
+            title = title,
+            description = description,
+            time = System.currentTimeMillis(),
+            userReadStatus = userReadStatus
+        )
+
+        FirebaseDatabase.getInstance().getReference("notifications")
+            .child(notification.id)
+            .setValue(notification)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onSuccess()
+                } else {
+                    onFailure("Failed to send notification")
+                }
+            }
+    }
+
+    fun fetchNotifications(
+        onSuccess: (List<NotificationItem>) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        FirebaseDatabase.getInstance().getReference("notifications")
+            .addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val notificationsList = mutableListOf<NotificationItem>()
+                    val userId = FirebaseAuth.getInstance().currentUser?.uid // Get current user ID
+
+                    for (notificationSnapshot in snapshot.children) {
+                        val notification = notificationSnapshot.getValue(NotificationItem::class.java)
+
+                        notification?.let {
+                            if (userId != null) { // Ensure userId is not null
+                                it.userReadStatus[userId] = it.userReadStatus[userId] ?: false // Set to false if not found
+                            }
+                            notificationsList.add(it)
+                        }
+                    }
+                    onSuccess(notificationsList) // Return the fetched notifications
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    onFailure(error.message) // Handle the cancellation error
+                }
+            })
+    }
 
     fun getAllClientUserIds(onSuccess: (List<String>) -> Unit, onFailure: (String) -> Unit) {
         val clientUserIds = mutableListOf<String>()
 
-        FirebaseDatabase.getInstance().getReference("users") // Adjust the reference based on your structure
-            .orderByChild("role") // Assuming you have a 'role' field to distinguish clients
-            .equalTo("client") // Change "client" to the actual value representing client roles
+        FirebaseDatabase.getInstance().getReference("users")
+            .orderByChild("role")
+            .equalTo("client")
             .addListenerForSingleValueEvent(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
                     for (userSnapshot in snapshot.children) {

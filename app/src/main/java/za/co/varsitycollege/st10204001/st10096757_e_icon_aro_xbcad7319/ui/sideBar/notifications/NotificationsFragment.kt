@@ -61,8 +61,9 @@ class NotificationsFragment : Fragment() {
     }
 
     private fun setupAdapter() {
-        notificationsManager = NotificationsManager()
-        notificationsAdapter = NotificationsAdapter(requireContext(), mutableListOf(), NotificationsManager())
+        // Pass context to NotificationsManager and NotificationsAdapter
+        notificationsManager = NotificationsManager(requireContext())
+        notificationsAdapter = NotificationsAdapter(requireContext(), mutableListOf(), notificationsManager)
 
         // Set the adapter for the ListView
         listView.adapter = notificationsAdapter

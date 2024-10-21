@@ -76,31 +76,21 @@ class CreateNotification : Fragment() {
         val description = editTextNotificationDescription.text.toString()
 
         if (description.isNotBlank()) {
-            val notificationId = FirebaseDatabase.getInstance().getReference("notifications").push().key!!
-
             FirebaseHelper(requireContext()).getAllClientUserIds(
                 onSuccess = { clientUserIds ->
-                    val userReadStatus = clientUserIds.associateWith { false }.toMutableMap()
-
-                    val notification = NotificationItem(
-                        id = notificationId,
-                        title = title,
-                        description = description,
-                        time = System.currentTimeMillis(),
-                        userReadStatus = userReadStatus
-                    )
-
-                    FirebaseDatabase.getInstance().getReference("notifications")
-                        .child(notification.id)
-                        .setValue(notification)
-                        .addOnCompleteListener { task ->
-                            if (task.isSuccessful) {
-                                findNavController().popBackStack()
-                                Toast.makeText(requireContext(), "Notification sent successfully", Toast.LENGTH_SHORT).show()
-                            } else {
-                                Toast.makeText(requireContext(), "Failed to send notification", Toast.LENGTH_SHORT).show()
-                            }
+                    // Call the createNotification method
+                    FirebaseHelper(requireContext()).createNotification(
+                        title,
+                        description,
+                        clientUserIds,
+                        onSuccess = {
+                            findNavController().popBackStack()
+                            Toast.makeText(requireContext(), "Notification sent successfully", Toast.LENGTH_SHORT).show()
+                        },
+                        onFailure = { error ->
+                            Toast.makeText(requireContext(), "Failed to create notification: $error", Toast.LENGTH_SHORT).show()
                         }
+                    )
                 },
                 onFailure = { error ->
                     Toast.makeText(requireContext(), "Failed to get client user IDs: $error", Toast.LENGTH_SHORT).show()
