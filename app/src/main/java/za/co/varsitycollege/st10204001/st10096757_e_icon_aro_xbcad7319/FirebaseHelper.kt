@@ -330,20 +330,6 @@ class FirebaseHelper (private val context: Context){
             })
     }
 
-    fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
-        database.child(uid).child("fullName").get()
-            .addOnSuccessListener { dataSnapshot ->
-                if (dataSnapshot.exists()) {
-                    val fullName = dataSnapshot.value as String
-                    onSuccess(fullName)
-                } else {
-                    onFailure("User not found.")
-                }
-            }
-            .addOnFailureListener { exception ->
-                onFailure(exception.message ?: "Failed to retrieve user data.")
-            }
-    }
 }
 
 
