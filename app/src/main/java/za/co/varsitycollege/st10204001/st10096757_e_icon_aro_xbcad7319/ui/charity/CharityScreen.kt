@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ListView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.google.firebase.auth.FirebaseAuth
@@ -43,6 +44,7 @@ class CharityScreen : Fragment() {
     private fun setupClickListeners(view: View) {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
         editBtn = view.findViewById(R.id.edit_button)
+        val listView = view.findViewById<ListView>(R.id.calendar_events_listView)
 
         subscribeBtn.setOnClickListener {
             val user = FirebaseAuth.getInstance().currentUser
