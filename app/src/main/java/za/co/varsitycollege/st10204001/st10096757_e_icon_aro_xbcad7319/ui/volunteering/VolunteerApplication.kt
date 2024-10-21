@@ -234,6 +234,7 @@ class VolunteerApplication : Fragment() {
 
         // Initialize views and Firebase
         backBtn = view.findViewById(R.id.back_btn_imageView)
+        submitBtn = view.findViewById(R.id.submit_button)
 
         // Navigate back on clicking the back button
         backBtn.setOnClickListener {
