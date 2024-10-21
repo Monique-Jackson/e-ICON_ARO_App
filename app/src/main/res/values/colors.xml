@@ -18,6 +18,9 @@
     <color name="notification_grey">#777777</color>
     <color name="notification_red">#2098261F</color>
     <color name="orange">#DA7B2E</color>
+    <color name="calender_notification_grey">#FBFBFB</color>
+    <color name="calender_text_dark_grey">#5E6366</color>
+    <color name="calender_text_light_grey">#ABAFB1</color>
 
     <!-- Navbar -->
     <color name="selected_color">#000000</color>
