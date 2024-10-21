@@ -17,6 +17,7 @@
     <color name="side_bar_grey">#E4E4E4</color>
     <color name="notification_grey">#777777</color>
     <color name="notification_red">#2098261F</color>
+    <color name="orange">#DA7B2E</color>
 
     <!-- Navbar -->
     <color name="selected_color">#000000</color>

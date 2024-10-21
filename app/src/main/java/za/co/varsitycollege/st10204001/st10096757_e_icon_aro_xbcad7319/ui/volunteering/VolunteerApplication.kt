@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering
 
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -23,6 +24,7 @@ import com.google.firebase.database.FirebaseDatabase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
+import java.util.Calendar
 
 class VolunteerApplication : Fragment() {
 
@@ -51,8 +53,6 @@ class VolunteerApplication : Fragment() {
     private lateinit var emergencyRelationshipEditText: TextInputEditText
     private lateinit var emergencyNumberEditText: TextInputEditText
 
-    private lateinit var submitButton: Button
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -78,17 +78,42 @@ class VolunteerApplication : Fragment() {
         emergencyNumberEditText = view.findViewById(R.id.emergency_number_edit_text)
 
         firebaseHelper = FirebaseHelper(requireContext())
-        submitButton = view.findViewById(R.id.submit_button)
+        submitBtn = view.findViewById(R.id.submit_button)
 
         //Setting up components
         setupClickListeners(view)
         setupVolunteerSpinners(view)
         setupYesNoSpinners(view)
-        submitButton.setOnClickListener {
+
+        startDateEditText.setOnClickListener {
+            showDatePickerDialog(startDateEditText)
+        }
+
+        endDateEditText.setOnClickListener {
+            showDatePickerDialog(endDateEditText)
+        }
+
+        submitBtn.setOnClickListener {
             saveVolunteerInfo()
         }
 
         return view
+    }
+
+    private fun showDatePickerDialog(editText: EditText) {
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+        val datePickerDialog = DatePickerDialog(requireContext(),
+            { _, selectedYear, selectedMonth, selectedDay ->
+                // Format the date as needed
+                val date = "$selectedDay/${selectedMonth + 1}/$selectedYear"
+                editText.setText(date)  // Set the selected date to the EditText
+            }, year, month, day)
+
+        datePickerDialog.show()
     }
 
     private fun saveVolunteerInfo() {
@@ -169,8 +194,8 @@ class VolunteerApplication : Fragment() {
         val suburb = suburbEditText.text.toString().trim()
         val whyWork = whyWorkEditText.text.toString().trim()
         val communityHours = communityHoursEditText.text.toString().trim()
-        val startHours = startDateEditText.text.toString().trim()
-        val endHours = endDateEditText.text.toString().trim()
+        val startDate = startDateEditText.text.toString().trim()
+        val endDate = endDateEditText.text.toString().trim()
         val referenceName = referenceNameEditText.text.toString().trim()
         val referenceNumber = referenceNumberEditText.text.toString().trim()
         val emergencyName = emergencyNameEditText.text.toString().trim()
@@ -179,6 +204,7 @@ class VolunteerApplication : Fragment() {
 
         if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || phoneNumber.isEmpty() ||
             streetAddress.isEmpty() || suburb.isEmpty() || whyWork.isEmpty() || referenceName.isEmpty() ||
+            communityHours.isEmpty() || startDate.isEmpty() || endDate.isEmpty() ||
             referenceNumber.isEmpty() || emergencyName.isEmpty() || emergencyRelationship.isEmpty() ||
             emergencyNumber.isEmpty()) {
             return Pair(false, "Please fill in all required fields.")

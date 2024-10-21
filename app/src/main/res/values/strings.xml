@@ -84,6 +84,21 @@
     <string name="add_notification">Add Notification</string>
     <string name="send_notification">Send Notification</string>
     <string name="preview">Preview</string>
+    <string name="personal_information">Personal Information</string>
+    <string name="volunteer_information">Volunteer Information</string>
+    <string name="reference_information">Reference Information</string>
+    <string name="reference_phone_number">Reference Phone Number</string>
+    <string name="emergency_contact_information">Emergency Contact Information</string>
+    <string name="emergency_contact_number">Emergency Contact Number</string>
+    <string name="if_yes_please_explain">If yes please explain</string>
+    <string name="explanation">Explanation</string>
+    <string name="volunteers_play_a_vital_role_for_our_organisation_we_are_always_looking_for_volunteers_to_assist_with_events_selling_merchandise_administration_and_more">Volunteers play a vital role for our organisation. We are always looking for volunteers to assist with events, selling merchandise, administration and more.</string>
+    <string name="volunteer_name">Volunteer Name</string>
+    <string name="volunteer_status">Volunteer Status</string>
+    <string name="application_date">Application Date</string>
+    <string name="volunteer_approved">volunteer approved</string>
+    <string name="volunteer_denied">volunteer denied</string>
+    <string name="criminal_record_information">Criminal Record Information</string>
 
     //Volunteer Spinners:
     <string-array name="volunteer_options">
