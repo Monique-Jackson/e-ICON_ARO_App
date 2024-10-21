@@ -11,22 +11,12 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <!-- Back Button -->
-        <ImageButton
-            android:id="@+id/imagBtnBack"
-            android:layout_width="41dp"
-            android:layout_height="41dp"
-            android:layout_marginTop="10dp"
-            android:background="@android:color/transparent"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_return" />
-
         <!-- Profile Image -->
         <ImageView
             android:id="@+id/imageProfile"
             android:layout_width="136dp"
             android:layout_height="82dp"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="50dp"
             android:layout_marginTop="10dp"
             android:src="@drawable/ic_profile" />
     </LinearLayout>
