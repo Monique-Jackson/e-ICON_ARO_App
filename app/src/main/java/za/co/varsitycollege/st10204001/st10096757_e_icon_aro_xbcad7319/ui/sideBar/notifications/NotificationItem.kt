@@ -5,7 +5,8 @@ data class NotificationItem(
     var title: String = "",
     var description: String = "",
     var time: Long = 0L,
-    var read: Boolean = false
+    //var read: Boolean = false
+    var userReadStatus: MutableMap<String, Boolean> = mutableMapOf() // User IDs and read status
 )
 
 

@@ -10,7 +10,9 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class NotificationsFragment : Fragment() {
 
@@ -19,6 +21,7 @@ class NotificationsFragment : Fragment() {
     private lateinit var notificationsAdapter: NotificationsAdapter
     private lateinit var notificationsManager: NotificationsManager
     private lateinit var listView: ListView
+    private lateinit var firebaseHelper: FirebaseHelper
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -26,12 +29,17 @@ class NotificationsFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_notifications, container, false)
 
+        firebaseHelper = FirebaseHelper(requireContext())
+
         // Initialize components and listeners
         initializeUIComponents(view)
 
         // Setup adapter and load notifications
         setupAdapter()
         loadNotifications()
+
+        // Check user role to set button visibility
+        checkUserRole()
 
         return view
     }
@@ -41,17 +49,21 @@ class NotificationsFragment : Fragment() {
         backBtn = view.findViewById(R.id.imgBtnBack)
         listView = view.findViewById(R.id.notifications_listView)
 
+
         // Back button to return to the previous screen
         backBtn.setOnClickListener { findNavController().popBackStack() }
 
+        // Check user role to set button visibility
+        checkUserRole()
         // Display FAB based on user role
-        fabCreateNotification.visibility = if (checkUserRole()) View.VISIBLE else View.GONE
+        //fabCreateNotification.visibility = if (checkUserRole()) View.VISIBLE else View.GONE
         fabCreateNotification.setOnClickListener { navigateToCreateNotification() }
     }
 
     private fun setupAdapter() {
-        notificationsManager = NotificationsManager()
-        notificationsAdapter = NotificationsAdapter(requireContext(), mutableListOf(), NotificationsManager())
+        // Pass context to NotificationsManager and NotificationsAdapter
+        notificationsManager = NotificationsManager(requireContext())
+        notificationsAdapter = NotificationsAdapter(requireContext(), mutableListOf(), notificationsManager)
 
         // Set the adapter for the ListView
         listView.adapter = notificationsAdapter
@@ -68,19 +80,42 @@ class NotificationsFragment : Fragment() {
     private fun loadNotifications() {
         notificationsManager.fetchNotificationsFromFirebase(
             onSuccess = { notifications ->
-                notificationsAdapter.clear()
-                notificationsAdapter.addAll(notifications)
-                notificationsAdapter.notifyDataSetChanged()
+                if (isAdded) { // Check if fragment is still added
+                    notificationsAdapter.clear()
+                    notificationsAdapter.addAll(notifications)
+                    notificationsAdapter.notifyDataSetChanged()
+                }
             },
             onFailure = { error ->
-                Toast.makeText(requireContext(), "Failed to load notifications: $error", Toast.LENGTH_SHORT).show()
+                if (isAdded) { // Check if fragment is still added
+                    Toast.makeText(requireContext(), "Failed to load notifications: $error", Toast.LENGTH_SHORT).show()
+                }
             }
         )
     }
 
-    private fun checkUserRole(): Boolean {
-        // Logic to check if user is an employee
-        return true // Example: return true if the user is an employee
+    private fun checkUserRole() {
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user != null) {
+            val email = user.email ?: return
+            firebaseHelper.checkUserRole(email) { role ->
+                when (role) {
+                    "employee" -> {
+                        fabCreateNotification.visibility = View.VISIBLE // Hide the edit button for employees
+                    }
+                    "client" -> {
+                        fabCreateNotification.visibility = View.GONE // Hide the edit button for clients
+                    }
+                    else -> {
+                        fabCreateNotification.visibility = View.GONE // Hide for unrecognized role
+                    }
+                }
+            }
+        } else {
+            // User not logged in
+            fabCreateNotification.visibility = View.GONE
+
+        }
     }
 
     private fun navigateToCreateNotification() {
@@ -88,8 +123,12 @@ class NotificationsFragment : Fragment() {
     }
 
     private fun handleNotificationClick(notificationId: String) {
-        notificationsManager.markAsRead(notificationId)
-        // Optionally navigate to a detail view or perform other actions here
-        Toast.makeText(requireContext(), "Notification marked as read", Toast.LENGTH_SHORT).show()
+        val userId = FirebaseAuth.getInstance().currentUser?.uid // Get current user ID
+        if (userId != null) {
+            notificationsManager.markAsRead(notificationId, userId)
+            Toast.makeText(requireContext(), "Notification marked as read", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(requireContext(), "User not authenticated", Toast.LENGTH_SHORT).show()
+        }
     }
 }
