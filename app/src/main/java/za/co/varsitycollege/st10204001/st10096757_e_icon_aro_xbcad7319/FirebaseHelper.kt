@@ -16,6 +16,7 @@ import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -147,9 +148,13 @@ class FirebaseHelper (private val context: Context){
 
     //Firebase Volunteer Helper Section:
     fun saveVolunteerInfo(userId: String, volunteerInfo: VolunteerInfo, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
-        val databaseReference = database.child("clients").child(userId).child("volunteer")
+        // Create a unique application ID
+        val applicationId = FirebaseDatabase.getInstance().getReference("Users/clients").child(userId).child("volunteer").push().key ?: return
 
-        // Assuming volunteerInfo is a data class that needs to be converted to a map
+        // Define the path to save the volunteer information
+        val databaseReference = database.child("clients").child(userId).child("volunteer").child(applicationId)
+
+        // Set the value to the database reference
         databaseReference.setValue(volunteerInfo)
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { e -> onFailure(e) }
@@ -195,6 +200,41 @@ class FirebaseHelper (private val context: Context){
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { onFailure(it.message ?: "Failed to update consent") }
     }
+
+    fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        val dbRef = FirebaseDatabase.getInstance().getReference("Users/clients").child(userId).child("volunteer")
+
+        dbRef.get().addOnSuccessListener { snapshot ->
+            // Here we're mapping each child to VolunteerApplicationData
+            val applications = snapshot.children.mapNotNull { childSnapshot ->
+                childSnapshot.getValue(VolunteerApplicationData::class.java)
+            }
+            onSuccess(applications)
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Error retrieving applications")
+        }
+    }
+
+    /*fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        val volunteerRef = database.child("clients").child(userId).child("volunteer")
+
+        volunteerRef.get().addOnSuccessListener { dataSnapshot ->
+            if (dataSnapshot.exists()) {
+                val applications = mutableListOf<VolunteerApplicationData>()
+                for (snapshot in dataSnapshot.children) {
+                    val application = snapshot.getValue(VolunteerApplicationData::class.java)
+                    if (application != null) {
+                        applications.add(application)
+                    }
+                }
+                onSuccess(applications)
+            } else {
+                onFailure("No volunteer applications found.")
+            }
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Failed to retrieve volunteer applications.")
+        }
+    }*/
 
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
     // Method to subscribe/unsubscribe user
