@@ -46,7 +46,7 @@ class AboutScreen : Fragment() {
             traverseAndApplyTheme(view, R.color.white, R.color.black)
         }
     }
-
+// this will change the linearlayout background colour
     private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
         if (view is LinearLayout) {
             view.setBackgroundColor(resources.getColor(bgColorResId, null))
