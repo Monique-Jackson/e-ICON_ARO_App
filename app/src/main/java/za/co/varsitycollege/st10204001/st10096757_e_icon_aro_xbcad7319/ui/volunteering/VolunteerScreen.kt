@@ -69,7 +69,15 @@ private fun applyThemeToAllViews(view: View) {
 
 
         volunteerAppButton.setOnClickListener {
-            findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
+
+           /* if()
+            {
+                findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
+            }
+            else{
+                findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
+            }*/
+
         }
     }
 
