@@ -9,13 +9,24 @@ import android.widget.ImageButton
 import androidx.navigation.fragment.findNavController
 import android.content.Context
 import android.content.SharedPreferences
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 
 class AboutScreen : Fragment() {
+
+    private val database: FirebaseFirestore = Firebase.firestore
+    private lateinit var firebaseHelper: FirebaseHelper
+
+    private lateinit var editBtn: Button
 
     private lateinit var backBtn: ImageButton
     private lateinit var sharedPreferences: SharedPreferences
@@ -26,10 +37,14 @@ class AboutScreen : Fragment() {
     ): View? {
         // Inflate the layout for this fragment
         val view =  inflater.inflate(R.layout.fragment_about_screen, container, false)
+        firebaseHelper = FirebaseHelper(requireContext())
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
         setupClickListeners(view)
         updateBackground(view)
         applyThemeToAllViews(view)
+
+        // Check user role to set button visibility
+        checkUserRole()
 
         return view
     }
@@ -76,12 +91,43 @@ class AboutScreen : Fragment() {
 
         // Initialize views and Firebase
         backBtn = view.findViewById(R.id.imageBtnBack)
+        editBtn = view.findViewById(R.id.edit_button)
 
         // Navigate back on clicking the back button
         backBtn.setOnClickListener {
             findNavController().popBackStack() // Navigate back in the fragment stack
         }
+        editBtn.setOnClickListener {
+            toggleVisibility()
+        }
 
+    }
+
+    private fun toggleVisibility() {
+        // Imrah's
+    }
+
+    private fun checkUserRole() {
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user != null) {
+            val email = user.email ?: return
+            firebaseHelper.checkUserRole(email) { role ->
+                when (role) {
+                    "employee" -> {
+                        editBtn.visibility = View.GONE // Hide the edit button for employees
+                    }
+                    "client" -> {
+                        editBtn.visibility = View.GONE // Hide the edit button for clients
+                    }
+                    else -> {
+                        editBtn.visibility = View.GONE // Hide for unrecognized role
+                    }
+                }
+            }
+        } else {
+            // User not logged in
+            editBtn.visibility = View.GONE
+        }
     }
 
 }
