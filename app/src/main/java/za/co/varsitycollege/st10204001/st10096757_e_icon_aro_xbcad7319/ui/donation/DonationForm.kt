@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ListView
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.database.DatabaseReference
@@ -15,8 +16,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
 class DonationForm : Fragment() {
 
-    private lateinit var listView: ListView
-    private lateinit var backBtn: ImageButton
+    private lateinit var backBtn: ImageView
     private lateinit var submitBtn: Button
 
     override fun onCreateView(
@@ -41,7 +41,6 @@ class DonationForm : Fragment() {
     private fun setupClickListeners(view: View) {
 
         // Initialize views and Firebase
-        listView = view.findViewById(R.id.donation_form_listView)
         backBtn = view.findViewById(R.id.back_btn_imageView)
         submitBtn = view.findViewById(R.id.submit_button)
 

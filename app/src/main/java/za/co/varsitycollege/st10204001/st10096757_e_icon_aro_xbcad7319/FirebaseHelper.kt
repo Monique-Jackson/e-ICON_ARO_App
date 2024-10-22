@@ -1,15 +1,22 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import com.google.firebase.storage.FirebaseStorage
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -141,9 +148,13 @@ class FirebaseHelper (private val context: Context){
 
     //Firebase Volunteer Helper Section:
     fun saveVolunteerInfo(userId: String, volunteerInfo: VolunteerInfo, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
-        val databaseReference = database.child("clients").child(userId).child("volunteer")
+        // Create a unique application ID
+        val applicationId = FirebaseDatabase.getInstance().getReference("Users/clients").child(userId).child("volunteer").push().key ?: return
 
-        // Assuming volunteerInfo is a data class that needs to be converted to a map
+        // Define the path to save the volunteer information
+        val databaseReference = database.child("clients").child(userId).child("volunteer").child(applicationId)
+
+        // Set the value to the database reference
         databaseReference.setValue(volunteerInfo)
             .addOnSuccessListener { onSuccess() }
             .addOnFailureListener { e -> onFailure(e) }
@@ -181,21 +192,49 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+    fun updateUserConsent(uid: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        val userConsentData = hashMapOf<String, Any>("acceptedConsent" to true)
 
-    //------------------------------------Password Rest
-    fun passwordReset(email: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
-        auth.sendPasswordResetEmail(email)
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    onSuccess() // Password reset email sent
-                } else {
-                    onFailure(task.exception?.message ?: "Failed to send password reset email.")
-                }
-            }
+        // Update the user's node under clients with the acceptedConsent attribute
+        database.child("clients").child(uid).updateChildren(userConsentData)
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { onFailure(it.message ?: "Failed to update consent") }
     }
 
+    fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        val dbRef = FirebaseDatabase.getInstance().getReference("Users/clients").child(userId).child("volunteer")
 
-    //=====================================END:Password Rest
+        dbRef.get().addOnSuccessListener { snapshot ->
+            // Here we're mapping each child to VolunteerApplicationData
+            val applications = snapshot.children.mapNotNull { childSnapshot ->
+                childSnapshot.getValue(VolunteerApplicationData::class.java)
+            }
+            onSuccess(applications)
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Error retrieving applications")
+        }
+    }
+
+    /*fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        val volunteerRef = database.child("clients").child(userId).child("volunteer")
+
+        volunteerRef.get().addOnSuccessListener { dataSnapshot ->
+            if (dataSnapshot.exists()) {
+                val applications = mutableListOf<VolunteerApplicationData>()
+                for (snapshot in dataSnapshot.children) {
+                    val application = snapshot.getValue(VolunteerApplicationData::class.java)
+                    if (application != null) {
+                        applications.add(application)
+                    }
+                }
+                onSuccess(applications)
+            } else {
+                onFailure("No volunteer applications found.")
+            }
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Failed to retrieve volunteer applications.")
+        }
+    }*/
 
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
     // Method to subscribe/unsubscribe user
@@ -256,6 +295,134 @@ class FirebaseHelper (private val context: Context){
                 callback(emptyList()) // Return an empty list on failure
             }
     }
+
+
+    // ------------------------------------------ NOTIFICATIONS STUFFS-----------------------------------------------
+    fun createNotification(
+        title: String,
+        description: String,
+        clientUserIds: List<String>,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        val notificationId = FirebaseDatabase.getInstance().getReference("notifications").push().key ?: return
+
+        val userReadStatus = clientUserIds.associateWith { false }.toMutableMap()
+
+        val notification = NotificationItem(
+            id = notificationId,
+            title = title,
+            description = description,
+            time = System.currentTimeMillis(),
+            userReadStatus = userReadStatus
+        )
+
+        FirebaseDatabase.getInstance().getReference("notifications")
+            .child(notification.id)
+            .setValue(notification)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onSuccess()
+                } else {
+                    onFailure("Failed to send notification")
+                }
+            }
+    }
+
+    fun fetchNotifications(
+        onSuccess: (List<NotificationItem>) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        FirebaseDatabase.getInstance().getReference("notifications")
+            .addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val notificationsList = mutableListOf<NotificationItem>()
+                    val userId = FirebaseAuth.getInstance().currentUser?.uid // Get current user ID
+
+                    for (notificationSnapshot in snapshot.children) {
+                        val notification = notificationSnapshot.getValue(NotificationItem::class.java)
+
+                        notification?.let {
+                            if (userId != null) { // Ensure userId is not null
+                                it.userReadStatus[userId] = it.userReadStatus[userId] ?: false // Set to false if not found
+                            }
+                            notificationsList.add(it)
+                        }
+                    }
+                    onSuccess(notificationsList) // Return the fetched notifications
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    onFailure(error.message) // Handle the cancellation error
+                }
+            })
+    }
+
+    fun getAllClientUserIds(onSuccess: (List<String>) -> Unit, onFailure: (String) -> Unit) {
+        val clientUserIds = mutableListOf<String>()
+
+        FirebaseDatabase.getInstance().getReference("users")
+            .orderByChild("role")
+            .equalTo("client")
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    for (userSnapshot in snapshot.children) {
+                        val userId = userSnapshot.key // Get user ID
+                        if (userId != null) {
+                            clientUserIds.add(userId)
+                        }
+                    }
+                    onSuccess(clientUserIds)
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    onFailure(error.message)
+                }
+            })
+    }
+
+    // ------------------------------------------ SIDEBAR STUFFS-----------------------------------------------
+    fun uploadProfileImageToFirebaseStorage(uid: String, imageUri: Uri, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        val storageReference = FirebaseStorage.getInstance().getReference("profileImages/$uid.jpg")
+
+        storageReference.putFile(imageUri)
+            .addOnSuccessListener { taskSnapshot ->
+                storageReference.downloadUrl.addOnSuccessListener { uri ->
+                    val imageUrl = uri.toString()
+                    // Call the success callback with the image URL
+                    onSuccess(imageUrl)
+                }
+            }
+            .addOnFailureListener { exception ->
+                // Call the failure callback with the error message
+                onFailure(exception.message ?: "Failed to upload image")
+            }
+    }
+
+    fun saveProfileImageUrl(uid: String, imageUrl: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        val userRef = FirebaseDatabase.getInstance().getReference("clients").child(uid)
+        userRef.child("profileImageUrl").setValue(imageUrl)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to save image URL")
+            }
+    }
+
+    fun getProfileImageUrl(uid: String, onSuccess: (String?) -> Unit, onFailure: (String) -> Unit) {
+        val userRef = FirebaseDatabase.getInstance().getReference("clients").child(uid)
+        userRef.child("profileImageUrl").get()
+            .addOnSuccessListener { dataSnapshot ->
+                val imageUrl = dataSnapshot.value as? String
+                onSuccess(imageUrl)
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to retrieve profile image URL")
+            }
+    }
+
+
 }
 
 

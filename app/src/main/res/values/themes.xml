@@ -1,18 +1,20 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme -->
     <style name="Theme.ST10096757_eICON_ARO_XBCAD7319" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/red</item>
+        <!-- Primary brand color -->
+        <item name="colorPrimary">@color/aro_red</item>
+        <item name="colorPrimaryVariant">@color/darker_grey</item>
         <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">@color/blue_grey</item>
         <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
+        <!-- Status bar color -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+        <!-- Customize your theme here -->
     </style>
-    <!-- Base application theme. -->
+
+    <!-- Base light theme (can be customized as needed) -->
     <style name="Base.Theme.ST10096757_eICON_ARO_XBCAD7319" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 </resources>

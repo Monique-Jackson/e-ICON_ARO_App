@@ -39,6 +39,7 @@
             android:textSize="30sp" />
     </RelativeLayout>
 
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -50,6 +51,7 @@
             android:layout_marginStart="0dp"
             android:layout_marginTop="0dp"
             android:orientation="vertical">
+
 
             <TextView
                 android:id="@+id/volunteer_about_textView"
@@ -70,11 +72,13 @@
                 android:layout_height="200dp"
                 android:layout_marginStart="100dp"
                 android:layout_marginTop="30dp"
+                android:layout_marginBottom="50dp"
                 android:layout_marginEnd="0dp"
                 android:contentDescription="@string/outside_of_charity_shop"
                 android:src="@drawable/img_donation" />
 
-            <ImageView
+            <!-- The image is too big will fix soon-->
+           <!-- <ImageView
                 android:id="@+id/house_clearance_imageView"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
@@ -82,13 +86,15 @@
                 android:layout_marginTop="30dp"
                 android:layout_marginEnd="10dp"
                 android:contentDescription="TODO"
-                android:src="@drawable/img_house_clearance" />
+                android:src="@drawable/img_house_clearance" /> -->
 
+            <!-- Add Google API here -->
             <fragment
                 android:id="@+id/map"
                 android:name="com.google.android.gms.maps.SupportMapFragment"
                 android:layout_width="match_parent"
                 android:layout_height="300dp" />
+
 
             <Button
                 android:id="@+id/collection_form_button"
@@ -99,17 +105,6 @@
                 android:backgroundTint="@color/btn_blue"
                 android:fontFamily="@font/verdana"
                 android:text="@string/collection_form"
-                android:textSize="14sp" />
-
-            <Button
-                android:id="@+id/btnDonate"
-                android:layout_width="152dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="120dp"
-                android:layout_marginTop="20dp"
-                android:backgroundTint="@color/btn_blue"
-                android:fontFamily="@font/verdana"
-                android:text="@string/donate"
                 android:textSize="14sp" />
 
             <TextView

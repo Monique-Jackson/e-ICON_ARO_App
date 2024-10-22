@@ -61,7 +61,7 @@
                 android:elevation="8dp" />
 
             <ListView
-                android:id="@+id/application_status_listView"
+                android:id="@+id/calendar_events_listView"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
                 android:layout_marginStart="22dp"
@@ -86,34 +86,34 @@
                 android:id="@+id/newsletterForm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone"
-                android:layout_marginTop="20dp"
                 android:layout_marginStart="30dp"
-                android:layout_marginEnd="30dp">
+                android:layout_marginTop="20dp"
+                android:layout_marginEnd="30dp"
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <EditText
                     android:id="@+id/newsletterName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
                     android:hint="Name"
-                    android:inputType="textPersonName"
-                    android:layout_marginBottom="10dp"/>
+                    android:inputType="textPersonName" />
 
                 <EditText
                     android:id="@+id/newsletterEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
                     android:hint="Email"
-                    android:inputType="textEmailAddress"
-                    android:layout_marginBottom="10dp"/>
+                    android:inputType="textEmailAddress" />
 
                 <Button
                     android:id="@+id/newsletterSubmitButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Submit"
-                    android:backgroundTint="@color/btn_blue"/>
+                    android:backgroundTint="@color/btn_blue"
+                    android:text="Submit" />
             </LinearLayout>
 
             <Button
@@ -139,8 +139,51 @@
                 android:textColor="@color/black"
                 android:textSize="20sp" />
 
+            <ImageButton
+                android:id="@+id/upload_image_button"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
+                android:layout_marginStart="350dp"
+                android:layout_marginTop="5dp"
+                android:contentDescription="@string/upload_image"
+                android:background="@android:color/transparent"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_upload" />
+
             <ListView
                 android:id="@+id/past_events_listView"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:layout_marginStart="22dp"
+                android:layout_marginEnd="30dp"
+                android:layout_marginTop="30dp"
+                android:layout_marginBottom="50dp"/>
+
+            <TextView
+                android:id="@+id/Newsletter_textView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="120dp"
+                android:layout_marginTop="50dp"
+                android:fontFamily="@font/verdana_bold"
+                android:text="Newsletters"
+                android:textAlignment="center"
+                android:textColor="@color/black"
+                android:textSize="20sp" />
+
+            <ImageButton
+                android:id="@+id/upload_newsletter_button"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
+                android:layout_marginStart="350dp"
+                android:layout_marginTop="5dp"
+                android:contentDescription="@string/upload_newsletter"
+                android:background="@android:color/transparent"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_upload" />
+
+            <ListView
+                android:id="@+id/newsletters_listView"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
                 android:layout_marginStart="22dp"

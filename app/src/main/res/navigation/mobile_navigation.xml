@@ -103,12 +103,27 @@
     </fragment>
     <fragment
         android:id="@+id/notificationsFragment"
-        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.NotificationsFragment"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationsFragment"
         android:label="fragment_notifications"
         tools:layout="@layout/fragment_notifications" >
         <action
             android:id="@+id/action_notificationsFragment_to_navigation_home"
             app:destination="@id/navigation_home" />
+        <action
+            android:id="@+id/action_notificationsFragment_to_clinicScreen"
+            app:destination="@id/clinicScreen" />
+        <action
+            android:id="@+id/action_notificationsFragment_to_charityScreen"
+            app:destination="@id/charityScreen" />
+        <action
+            android:id="@+id/action_notificationsFragment_to_volunteerScreen"
+            app:destination="@id/volunteerScreen" />
+        <action
+            android:id="@+id/action_notificationsFragment_to_donateScreen"
+            app:destination="@id/donateScreen" />
+        <action
+            android:id="@+id/action_notificationsFragment_to_createNotification"
+            app:destination="@id/createNotification" />
     </fragment>
     <fragment
         android:id="@+id/settingsScreen"
@@ -156,6 +171,15 @@
         <action
             android:id="@+id/action_clinicScreen_to_clinicMap"
             app:destination="@id/clinicMap" />
+    </fragment>
+    <fragment
+        android:id="@+id/createNotification"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification"
+        android:label="fragment_create_notification"
+        tools:layout="@layout/fragment_create_notification" >
+        <action
+            android:id="@+id/action_createNotification_to_notificationsFragment"
+            app:destination="@id/notificationsFragment" />
     </fragment>
 
 </navigation>

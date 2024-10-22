@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/aro_red"
+    tools:context=".ui.sideBar.notifications.CreateNotification">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="100dp">
+
+        <!-- Back Button -->
+        <ImageButton
+            android:id="@+id/imgBtnBack"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="25dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/back"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_return" />
+
+        <ImageView
+            android:id="@+id/aro_logo_imageView"
+            android:layout_width="70dp"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="10dp"
+            android:layout_toEndOf="@+id/add_noti_textView"
+            android:contentDescription="@string/aro_logo"
+            android:src="@drawable/ic_logo_black" />
+
+        <TextView
+            android:id="@+id/add_noti_textView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_toEndOf="@+id/imgBtnBack"
+            android:layout_marginStart="50dp"
+            android:layout_marginBottom="31dp"
+            android:elevation="6dp"
+            android:fontFamily="@font/inter_bold"
+            android:text="@string/add_notification"
+            android:textAlignment="textStart"
+            android:textColor="@color/white"
+            android:textSize="25sp" />
+    </RelativeLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/default_color"
+        android:foreground="@drawable/notifications_paw_prints"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/textViewNotificationTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="25dp"
+            android:fontFamily="@font/verdana_bold"
+            android:text="@string/notification_title"
+            android:textSize="16sp" />
+
+        <Spinner
+            android:id="@+id/spinnerNotificationTitle"
+            android:layout_width="350dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="5dp"
+            android:hint="@string/notification_title" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="25dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editTextNotificationDescription"
+                android:layout_width="350dp"
+                android:layout_height="wrap_content"
+                android:hint="@string/notification_description"
+                android:inputType="textMultiLine"
+                android:minHeight="100dp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+    <Button
+        android:id="@+id/buttonSendNotification"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="120dp"
+        android:layout_marginTop="35dp"
+        android:text="@string/send_notification" />
+
+    <Button
+        android:id="@+id/buttonPreviewNotification"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="150dp"
+        android:layout_marginTop="25dp"
+        android:text="@string/preview" />
+</LinearLayout>
+</LinearLayout>

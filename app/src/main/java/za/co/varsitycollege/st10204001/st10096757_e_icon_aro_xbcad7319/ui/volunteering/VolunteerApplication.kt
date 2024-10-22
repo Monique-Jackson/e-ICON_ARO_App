@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering
 
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -20,9 +21,15 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import android.content.Context
+import android.content.SharedPreferences
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class VolunteerApplication : Fragment() {
 
@@ -43,15 +50,17 @@ class VolunteerApplication : Fragment() {
     private lateinit var suburbEditText: TextInputEditText
     private lateinit var whyWorkEditText: TextInputEditText
     private lateinit var communityHoursEditText: TextInputEditText
+
     private lateinit var startDateEditText: TextInputEditText
     private lateinit var endDateEditText: TextInputEditText
+
     private lateinit var referenceNameEditText: TextInputEditText
     private lateinit var referenceNumberEditText: TextInputEditText
     private lateinit var emergencyNameEditText: TextInputEditText
     private lateinit var emergencyRelationshipEditText: TextInputEditText
     private lateinit var emergencyNumberEditText: TextInputEditText
 
-    private lateinit var submitButton: Button
+    private lateinit var sharedPreferences: SharedPreferences
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -69,27 +78,69 @@ class VolunteerApplication : Fragment() {
         suburbEditText = view.findViewById(R.id.suburb_edit_text)
         whyWorkEditText = view.findViewById(R.id.why_work_edit_text)
         communityHoursEditText = view.findViewById(R.id.community_hours_edit_text)
+
         startDateEditText = view.findViewById(R.id.start_date_edit_text)
         endDateEditText = view.findViewById(R.id.end_date_edit_text)
+
+
+
         referenceNameEditText = view.findViewById(R.id.reference_name_edit_text)
         referenceNumberEditText = view.findViewById(R.id.reference_number_edit_text)
         emergencyNameEditText = view.findViewById(R.id.emergency_name_edit_text)
         emergencyRelationshipEditText = view.findViewById(R.id.emergency_relationship_edit_text)
         emergencyNumberEditText = view.findViewById(R.id.emergency_number_edit_text)
 
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        updateBackground(view)
+
         firebaseHelper = FirebaseHelper(requireContext())
-        submitButton = view.findViewById(R.id.submit_button)
+        submitBtn = view.findViewById(R.id.submit_button)
 
         //Setting up components
         setupClickListeners(view)
         setupVolunteerSpinners(view)
         setupYesNoSpinners(view)
-        submitButton.setOnClickListener {
+
+        startDateEditText.setOnClickListener {
+            showDatePickerDialog(startDateEditText)
+        }
+
+        endDateEditText.setOnClickListener {
+            showDatePickerDialog(endDateEditText)
+        }
+
+        submitBtn.setOnClickListener {
             saveVolunteerInfo()
         }
 
         return view
     }
+
+    private fun updateBackground(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        if (isDarkModeOn) {
+            view.setBackgroundColor(resources.getColor(R.color.black, null))
+        } else {
+            view.setBackgroundColor(resources.getColor(R.color.white, null))
+        }
+    }
+
+    private fun showDatePickerDialog(editText: EditText) {
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+        val datePickerDialog = DatePickerDialog(requireContext(),
+            { _, selectedYear, selectedMonth, selectedDay ->
+                // Format the date as needed
+                val date = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
+                editText.setText(date)  // Set the selected date to the EditText
+            }, year, month, day)
+
+        datePickerDialog.show()
+    }
+
 
     private fun saveVolunteerInfo() {
         val (isValid, message) = validateInputs()
@@ -117,39 +168,50 @@ class VolunteerApplication : Fragment() {
                 val userId = FirebaseAuth.getInstance().currentUser?.uid
 
                 if (userId != null) {
-                    val volunteerInfo = VolunteerInfo(
-                        firstName = firstName,
-                        lastName = lastName,
-                        email = email,
-                        phoneNumber = phoneEditText.text.toString().trim(),
-                        streetAddress = streetAddressEditText.text.toString().trim(),
-                        suburb = suburbEditText.text.toString().trim(),
-                        whyWork = whyWorkEditText.text.toString().trim(),
-                        howVolunteer = howVolunteer,
-                        communityService = communityService,
-                        communityHours = communityHoursEditText.text.toString().trim(),
-                        startHours = startDateEditText.text.toString().trim(),
-                        endHours = endDateEditText.text.toString().trim(),
-                        referenceName = referenceNameEditText.text.toString().trim(),
-                        referenceNumber = referenceNumberEditText.text.toString().trim(),
-                        emergencyName = emergencyNameEditText.text.toString().trim(),
-                        emergencyRelationship = emergencyRelationshipEditText.text.toString().trim(),
-                        emergencyNumber = emergencyNumberEditText.text.toString().trim(),
-                        criminalRecord = criminalRecord,
-                        driversLicence = driversLicence
-                    )
+                    // Create a unique application ID
+                    val applicationId = FirebaseDatabase.getInstance()
+                        .getReference("Users/clients").child(userId).child("volunteer").push().key
 
-                    // Save to Firebase using the helper
-                    // Save to Firebase using the helper
-                    firebaseHelper.saveVolunteerInfo(userId, volunteerInfo,
-                        onSuccess = {
-                            Toast.makeText(context, "Volunteer information saved!", Toast.LENGTH_SHORT).show()
-                            findNavController().navigate(R.id.action_volunteerApplication_to_volunteerScreen) // Adjust the action ID
-                        },
-                        onFailure = { e ->
-                            Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
-                        }
-                    )
+                    // Check if applicationId is null
+                    if (applicationId != null) {
+                        // Create the VolunteerInfo object
+                        val volunteerInfo = VolunteerInfo(
+                            firstName = firstName,
+                            lastName = lastName,
+                            email = email,
+                            phoneNumber = phoneEditText.text.toString().trim(),
+                            streetAddress = streetAddressEditText.text.toString().trim(),
+                            suburb = suburbEditText.text.toString().trim(),
+                            whyWork = whyWorkEditText.text.toString().trim(),
+                            howVolunteer = howVolunteer,
+                            communityService = communityService,
+                            communityHours = communityHoursEditText.text.toString().trim(),
+                            startHours = startDateEditText.text.toString().trim(),
+                            endHours = endDateEditText.text.toString().trim(),
+                            referenceName = referenceNameEditText.text.toString().trim(),
+                            referenceNumber = referenceNumberEditText.text.toString().trim(),
+                            emergencyName = emergencyNameEditText.text.toString().trim(),
+                            emergencyRelationship = emergencyRelationshipEditText.text.toString().trim(),
+                            emergencyNumber = emergencyNumberEditText.text.toString().trim(),
+                            criminalRecord = criminalRecord,
+                            driversLicence = driversLicence,
+                            dateSubmitted = System.currentTimeMillis(), // Set the current timestamp
+                            status = "pending" // Set default status
+                        )
+
+                        // Save to Firebase using the helper
+                        firebaseHelper.saveVolunteerInfo(userId, volunteerInfo,
+                            onSuccess = {
+                                Toast.makeText(context, "Volunteer information saved!", Toast.LENGTH_SHORT).show()
+                                findNavController().navigate(R.id.action_volunteerApplication_to_volunteerScreen) // Adjust the action ID
+                            },
+                            onFailure = { e ->
+                                Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                    } else {
+                        Toast.makeText(context, "Failed to generate application ID.", Toast.LENGTH_SHORT).show()
+                    }
                 } else {
                     Toast.makeText(context, "User not authenticated", Toast.LENGTH_SHORT).show()
                 }
@@ -169,8 +231,8 @@ class VolunteerApplication : Fragment() {
         val suburb = suburbEditText.text.toString().trim()
         val whyWork = whyWorkEditText.text.toString().trim()
         val communityHours = communityHoursEditText.text.toString().trim()
-        val startHours = startDateEditText.text.toString().trim()
-        val endHours = endDateEditText.text.toString().trim()
+        val startDate = startDateEditText.text.toString().trim()
+        val endDate = endDateEditText.text.toString().trim()
         val referenceName = referenceNameEditText.text.toString().trim()
         val referenceNumber = referenceNumberEditText.text.toString().trim()
         val emergencyName = emergencyNameEditText.text.toString().trim()
@@ -178,8 +240,9 @@ class VolunteerApplication : Fragment() {
         val emergencyNumber = emergencyNumberEditText.text.toString().trim()
 
         if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || phoneNumber.isEmpty() ||
-            streetAddress.isEmpty() || suburb.isEmpty() || whyWork.isEmpty() || referenceName.isEmpty() ||
-            referenceNumber.isEmpty() || emergencyName.isEmpty() || emergencyRelationship.isEmpty() ||
+            streetAddress.isEmpty() || suburb.isEmpty() || whyWork.isEmpty() ||
+            communityHours.isEmpty() || startDate.isEmpty() || endDate.isEmpty() ||
+            emergencyName.isEmpty() || emergencyRelationship.isEmpty() ||
             emergencyNumber.isEmpty()) {
             return Pair(false, "Please fill in all required fields.")
         }
@@ -200,6 +263,21 @@ class VolunteerApplication : Fragment() {
             }
         }
 
+        // Validate date order
+        val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        return try {
+            val start = dateFormat.parse(startDate)
+            val end = dateFormat.parse(endDate)
+
+            if (end.before(start)) {
+                Pair(false, "End date cannot be before start date.")
+            } else {
+                Pair(true, "")
+            }
+        } catch (e: Exception) {
+            Pair(false, "Invalid date format.")
+        }
+
         return Pair(true, "")
     }
 
@@ -208,6 +286,7 @@ class VolunteerApplication : Fragment() {
 
         // Initialize views and Firebase
         backBtn = view.findViewById(R.id.back_btn_imageView)
+        submitBtn = view.findViewById(R.id.submit_button)
 
         // Navigate back on clicking the back button
         backBtn.setOnClickListener {
@@ -283,12 +362,23 @@ class VolunteerApplication : Fragment() {
         communityHoursEditText.isEnabled = isEnabled
         startDateEditText.isEnabled = isEnabled
         endDateEditText.isEnabled = isEnabled
+        referenceNameEditText.isEnabled = isEnabled
+        referenceNumberEditText.isEnabled = isEnabled
 
         // Optionally, you can clear the fields when disabling them
         if (!isEnabled) {
             communityHoursEditText.text?.clear()
             startDateEditText.text?.clear()
             endDateEditText.text?.clear()
+            referenceNameEditText.text?.clear()
+            referenceNumberEditText.text?.clear()
+
+        }
+    }
+
+    private fun setDisabledFieldClickListener(editText: EditText) {
+        editText.setOnClickListener {
+            Toast.makeText(context, "This field is disabled. Please select 'Yes' in the corresponding option.", Toast.LENGTH_SHORT).show()
         }
     }
 }

@@ -15,6 +15,12 @@
     <color name="darker_grey">#7C7C7C</color>
     <color name="dark_grey">#494949</color>
     <color name="side_bar_grey">#E4E4E4</color>
+    <color name="notification_grey">#777777</color>
+    <color name="notification_red">#2098261F</color>
+    <color name="orange">#DA7B2E</color>
+    <color name="calender_notification_grey">#FBFBFB</color>
+    <color name="calender_text_dark_grey">#5E6366</color>
+    <color name="calender_text_light_grey">#ABAFB1</color>
 
     <!-- Navbar -->
     <color name="selected_color">#000000</color>

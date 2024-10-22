@@ -22,7 +22,7 @@
             android:layout_alignParentTop="true"
             android:layout_marginStart="30dp"
             android:layout_marginTop="0dp"
-            android:contentDescription="ARO Logo"
+            android:contentDescription="@string/aro_logo"
             android:src="@drawable/ic_logo_black" />
 
         <TextView
@@ -56,7 +56,7 @@
             android:layout_marginTop="40dp"
             android:layout_marginEnd="30dp"
             android:fontFamily="@font/verdana"
-            android:text="Volunteers play a vital role for our organisation. We are always looking for volunteers to assist with events, selling merchandise, administration and more."
+            android:text="@string/volunteers_play_a_vital_role_for_our_organisation_we_are_always_looking_for_volunteers_to_assist_with_events_selling_merchandise_administration_and_more"
             android:textColor="@color/black"
             android:textSize="12sp" />
 
