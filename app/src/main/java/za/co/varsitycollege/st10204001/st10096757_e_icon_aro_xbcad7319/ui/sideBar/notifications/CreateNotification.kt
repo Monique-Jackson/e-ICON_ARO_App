@@ -15,6 +15,11 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import android.content.Context
+import android.content.SharedPreferences
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
@@ -25,15 +30,43 @@ class CreateNotification : Fragment() {
     private lateinit var spinnerNotificationTitle: Spinner
     private lateinit var editTextNotificationDescription: EditText
 
+    private lateinit var sharedPreferences: SharedPreferences
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_create_notification, container, false)
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        applyThemeToAllViews(view)
         initializeUIComponents(view)
         return view
     }
 
+    // This forces the linearlayout background to change to dark mode manually
+    private fun applyThemeToAllViews(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        val backgroundColor = if (isDarkModeOn) R.color.black else R.color.white
+        val textColor = if (isDarkModeOn) R.color.white else R.color.black
+
+        // Update backgrounds and text colors
+        traverseAndApplyTheme(view, backgroundColor, textColor)
+    }
+
+    // This manually changes the text colour
+    private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
+        if (view is LinearLayout || view is ListView) {
+            view.setBackgroundColor(resources.getColor(bgColorResId, null))
+        }
+        if (view is TextView) {
+            view.setTextColor(resources.getColor(textColorResId, null))
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                traverseAndApplyTheme(view.getChildAt(i), bgColorResId, textColorResId)
+            }
+        }
+    }
     private fun initializeUIComponents(view: View) {
         backBtn = view.findViewById(R.id.imgBtnBack)
         btnSendNotification = view.findViewById(R.id.buttonSendNotification)
