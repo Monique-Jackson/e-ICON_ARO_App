@@ -11,17 +11,24 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
+import android.content.Context
+import android.content.SharedPreferences
+import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class ConsentForm : Fragment() {
     private lateinit var firebaseHelper: FirebaseHelper
+    private lateinit var sharedPreferences: SharedPreferences
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_consent_form, container, false)
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        updateBackground(view)
+        updateTextColors(view)
 
         // Initialize FirebaseHelper
         firebaseHelper = FirebaseHelper(requireContext())
@@ -31,6 +38,34 @@ class ConsentForm : Fragment() {
         setupEditText(view)
 
         return view
+    }
+    // Code to force the text colour to change to white
+    private fun updateTextColors(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        val textColor = if (isDarkModeOn) resources.getColor(R.color.white, null) else resources.getColor(R.color.black, null)
+        val greyTextColor = if (isDarkModeOn) resources.getColor(R.color.dark_grey, null) else resources.getColor(R.color.dark_grey, null)
+
+        // Update text colors
+        view.findViewById<TextView>(R.id.agreement_textView).setTextColor(greyTextColor)
+        view.findViewById<TextView>(R.id.terms_textView).setTextColor(textColor)
+        view.findViewById<TextView>(R.id.update_textView).setTextColor(greyTextColor)
+        view.findViewById<TextView>(R.id.i_textView).setTextColor(textColor)
+        view.findViewById<EditText>(R.id.name_editTextText).setTextColor(textColor)
+        view.findViewById<TextView>(R.id.terms_heading_textView).setTextColor(textColor)
+        view.findViewById<TextView>(R.id.bullet_a_textView).setTextColor(textColor)
+        view.findViewById<TextView>(R.id.bullet_b_textView).setTextColor(textColor)
+        view.findViewById<TextView>(R.id.bullet_c_textView).setTextColor(textColor)
+        view.findViewById<TextView>(R.id.bullet_d_textView).setTextColor(textColor)
+    }
+
+    // This forces the background to change manually
+    private fun updateBackground(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        if (isDarkModeOn) {
+            view.setBackgroundColor(resources.getColor(R.color.black, null))
+        } else {
+            view.setBackgroundColor(resources.getColor(R.color.white, null))
+        }
     }
 
     //Navigation Buttons Set Up

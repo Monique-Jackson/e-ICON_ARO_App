@@ -19,4 +19,15 @@
         android:text="Event Title"
         android:textSize="16sp"
         android:textColor="@android:color/black" />
+
+    <ImageButton
+        android:id="@+id/download_image_button"
+        android:layout_width="35dp"
+        android:layout_height="35dp"
+        android:layout_marginStart="180dp"
+        android:layout_marginTop="10dp"
+        android:contentDescription="@string/download_image"
+        android:background="@android:color/transparent"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_download" />
 </LinearLayout>

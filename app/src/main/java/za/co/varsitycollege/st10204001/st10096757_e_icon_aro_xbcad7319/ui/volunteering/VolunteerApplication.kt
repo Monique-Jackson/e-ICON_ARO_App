@@ -21,6 +21,8 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import android.content.Context
+import android.content.SharedPreferences
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
@@ -58,6 +60,8 @@ class VolunteerApplication : Fragment() {
     private lateinit var emergencyRelationshipEditText: TextInputEditText
     private lateinit var emergencyNumberEditText: TextInputEditText
 
+    private lateinit var sharedPreferences: SharedPreferences
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -86,6 +90,9 @@ class VolunteerApplication : Fragment() {
         emergencyRelationshipEditText = view.findViewById(R.id.emergency_relationship_edit_text)
         emergencyNumberEditText = view.findViewById(R.id.emergency_number_edit_text)
 
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        updateBackground(view)
+
         firebaseHelper = FirebaseHelper(requireContext())
         submitBtn = view.findViewById(R.id.submit_button)
 
@@ -107,6 +114,15 @@ class VolunteerApplication : Fragment() {
         }
 
         return view
+    }
+
+    private fun updateBackground(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        if (isDarkModeOn) {
+            view.setBackgroundColor(resources.getColor(R.color.black, null))
+        } else {
+            view.setBackgroundColor(resources.getColor(R.color.white, null))
+        }
     }
 
     private fun showDatePickerDialog(editText: EditText) {

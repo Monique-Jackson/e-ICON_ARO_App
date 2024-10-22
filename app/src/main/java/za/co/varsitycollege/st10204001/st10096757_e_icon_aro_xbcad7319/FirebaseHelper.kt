@@ -1,6 +1,7 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -12,6 +13,7 @@ import com.google.firebase.database.ValueEventListener
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import com.google.firebase.storage.FirebaseStorage
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
@@ -329,6 +331,48 @@ class FirebaseHelper (private val context: Context){
                 }
             })
     }
+
+    // ------------------------------------------ SIDEBAR STUFFS-----------------------------------------------
+    fun uploadProfileImageToFirebaseStorage(uid: String, imageUri: Uri, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        val storageReference = FirebaseStorage.getInstance().getReference("profileImages/$uid.jpg")
+
+        storageReference.putFile(imageUri)
+            .addOnSuccessListener { taskSnapshot ->
+                storageReference.downloadUrl.addOnSuccessListener { uri ->
+                    val imageUrl = uri.toString()
+                    // Call the success callback with the image URL
+                    onSuccess(imageUrl)
+                }
+            }
+            .addOnFailureListener { exception ->
+                // Call the failure callback with the error message
+                onFailure(exception.message ?: "Failed to upload image")
+            }
+    }
+
+    fun saveProfileImageUrl(uid: String, imageUrl: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        val userRef = FirebaseDatabase.getInstance().getReference("clients").child(uid)
+        userRef.child("profileImageUrl").setValue(imageUrl)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to save image URL")
+            }
+    }
+
+    fun getProfileImageUrl(uid: String, onSuccess: (String?) -> Unit, onFailure: (String) -> Unit) {
+        val userRef = FirebaseDatabase.getInstance().getReference("clients").child(uid)
+        userRef.child("profileImageUrl").get()
+            .addOnSuccessListener { dataSnapshot ->
+                val imageUrl = dataSnapshot.value as? String
+                onSuccess(imageUrl)
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to retrieve profile image URL")
+            }
+    }
+
 
 }
 
