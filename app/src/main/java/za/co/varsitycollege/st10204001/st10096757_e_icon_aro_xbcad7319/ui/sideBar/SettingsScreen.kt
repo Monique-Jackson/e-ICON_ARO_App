@@ -33,6 +33,8 @@ class SettingsScreen : Fragment() {
         updateBackground(view)
         return view
     }
+
+    // This will force the background colour to change manually
     private fun updateBackground(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
         if (isDarkModeOn) {
