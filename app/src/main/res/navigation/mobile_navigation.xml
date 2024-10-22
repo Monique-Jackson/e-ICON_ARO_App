@@ -152,15 +152,6 @@
             app:destination="@id/navigation_home" />
     </fragment>
     <fragment
-        android:id="@+id/clinicMap"
-        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicMap"
-        android:label="fragment_clinic_map"
-        tools:layout="@layout/fragment_clinic_map" >
-        <action
-            android:id="@+id/action_clinicMap_to_clinicScreen"
-            app:destination="@id/clinicScreen" />
-    </fragment>
-    <fragment
         android:id="@+id/clinicScreen"
         android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicScreen"
         android:label="fragment_clinic_screen"
@@ -180,6 +171,14 @@
         <action
             android:id="@+id/action_createNotification_to_notificationsFragment"
             app:destination="@id/notificationsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/clinicMap"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicMap"
+        android:label="ClinicMap" >
+        <action
+            android:id="@+id/action_clinicMap_to_clinicScreen"
+            app:destination="@id/clinicScreen" />
     </fragment>
 
 </navigation>

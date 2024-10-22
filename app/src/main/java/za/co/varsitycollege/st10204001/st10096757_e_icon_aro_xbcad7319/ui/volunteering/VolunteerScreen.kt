@@ -69,22 +69,35 @@ private fun applyThemeToAllViews(view: View) {
 
 
         volunteerAppButton.setOnClickListener {
-            findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
+
+           /* if()
+            {
+                findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
+            }
+            else{
+                findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
+            }*/
+
         }
     }
 
     private fun loadVolunteerApplications(view: View) {
-        val firebaseHelper = FirebaseHelper(requireContext()) // Initialize your FirebaseHelper
-        val userId = FirebaseAuth.getInstance().currentUser?.uid // Get the current user's ID
+        val firebaseHelper = FirebaseHelper(requireContext())
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
 
         if (userId != null) {
-            firebaseHelper.getVolunteerApplications(userId, { applications ->
-                val listView = view.findViewById<ListView>(R.id.application_status_listView)
-                val adapter = VolunteerApplicationAdapter(requireContext(), applications)
-                listView.adapter = adapter
-            }, { error ->
-                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
-            })
+            // Get the user role first
+            firebaseHelper.checkUserRole(FirebaseAuth.getInstance().currentUser?.email ?: "") { role ->
+                if (role != null) {
+                    firebaseHelper.getVolunteerApplications(userId, role, { applications ->
+                        val listView = view.findViewById<ListView>(R.id.application_status_listView)
+                        val adapter = VolunteerApplicationAdapter(requireContext(), applications, role)
+                        listView.adapter = adapter
+                    }, { error ->
+                        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                    })
+                }
+            }
         } else {
             Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
         }

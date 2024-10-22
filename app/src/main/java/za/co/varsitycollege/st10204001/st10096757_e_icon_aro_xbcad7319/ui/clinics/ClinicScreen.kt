@@ -1,14 +1,14 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics
 
-import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ListView
+import androidx.navigation.fragment.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.MapActivity
 
 class ClinicScreen : Fragment() {
 
@@ -58,20 +58,22 @@ class ClinicScreen : Fragment() {
             "Delft South Clinic" to Pair(-33.972, 18.630)
         )
 
-        // Handle clinic item clicks to open Google Map
+        // In your ClinicScreen fragment
         clinicListView.setOnItemClickListener { _, _, position, _ ->
+            Log.d("ClinicClick", "Item clicked at position: $position")
             val selectedClinic = clinics[position]
             val clinicLocation = latLngMap[selectedClinic.name]
 
-            // Start the MapActivity with the clinic's location
             clinicLocation?.let {
-                val intent = Intent(requireContext(), MapActivity::class.java).apply {
-                    putExtra("LATITUDE", it.first)
-                    putExtra("LONGITUDE", it.second)
+                val bundle = Bundle().apply {
+                    putDouble("latitude", it.first)
+                    putDouble("longitude", it.second)
+                    Log.d("ClinicLocation", "Latitude: ${it.first}, Longitude: ${it.second}")
                 }
-                startActivity(intent)
+                findNavController().navigate(R.id.action_clinicScreen_to_clinicMap, bundle)
             }
         }
+
         // END:added Manneng
 
         return rootView
