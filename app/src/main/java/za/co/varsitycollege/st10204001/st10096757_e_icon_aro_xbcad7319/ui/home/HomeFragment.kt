@@ -13,6 +13,8 @@ import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import android.content.Context
+import android.content.SharedPreferences
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreen
@@ -25,6 +27,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donati
 class HomeFragment : Fragment() {
 
     private lateinit var drawerLayout: DrawerLayout
+    private lateinit var sharedPreferences: SharedPreferences
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -37,7 +40,20 @@ class HomeFragment : Fragment() {
 
         setupClickListeners(view)
 
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        updateBackground(view)
+
+
         return view
+    }
+
+    private fun updateBackground(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        if (isDarkModeOn) {
+            view.setBackgroundResource(R.drawable.dark_home_background)
+        } else {
+            view.setBackgroundResource(R.drawable.home_background)
+        }
     }
 
     private fun setupClickListeners(view : View) {

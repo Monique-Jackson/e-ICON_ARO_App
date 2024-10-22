@@ -30,9 +30,17 @@ class SettingsScreen : Fragment() {
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
         setupClickListeners(view)
         setupDarkModeSwitch(view)
+        updateBackground(view)
         return view
     }
-
+    private fun updateBackground(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        if (isDarkModeOn) {
+            view.setBackgroundColor(resources.getColor(R.color.black, null))
+        } else {
+            view.setBackgroundColor(resources.getColor(R.color.white, null))
+        }
+    }
 
     //Method for onClickListeners for Buttons
     private fun setupClickListeners(view: View) {

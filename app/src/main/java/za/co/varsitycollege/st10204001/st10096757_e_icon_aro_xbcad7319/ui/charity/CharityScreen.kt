@@ -12,6 +12,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import android.content.Context
+import android.content.SharedPreferences
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
@@ -19,6 +21,8 @@ class CharityScreen : Fragment() {
 
     private val database: FirebaseFirestore = Firebase.firestore
     private lateinit var firebaseHelper: FirebaseHelper
+    private lateinit var sharedPreferences: SharedPreferences
+
 
     private lateinit var subscribeBtn: Button
     private lateinit var editBtn: Button
@@ -38,7 +42,19 @@ class CharityScreen : Fragment() {
         // Check user role to set button visibility
         checkUserRole()
 
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        updateBackground(view)
+
         return view
+    }
+
+    private fun updateBackground(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        if (isDarkModeOn) {
+            view.setBackgroundResource(R.drawable.dark_home_background)
+        } else {
+            view.setBackgroundResource(R.drawable.home_background)
+        }
     }
 
     private fun setupClickListeners(view: View) {
