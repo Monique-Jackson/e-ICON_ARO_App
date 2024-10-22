@@ -3,6 +3,7 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DataSnapshot
@@ -15,6 +16,7 @@ import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
@@ -22,6 +24,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+//(private val database: DatabaseReference = FirebaseDatabase.getInstance().getReference("Users"))
+//(private val context: Context)
 class FirebaseHelper (private val context: Context){
 
     private val databaseFire: FirebaseFirestore = Firebase.firestore
@@ -421,6 +425,31 @@ class FirebaseHelper (private val context: Context){
                 onFailure(exception.message ?: "Failed to retrieve profile image URL")
             }
     }
+
+    //---------------------------------------------------- Donation  ---------------------------------------------------------
+    fun saveDonation(userId: String, donationDataModel: DonationDataModel, context: Context, callback: (Boolean) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().reference
+        val donationId = databaseReference.push().key
+        val donationRef = databaseReference.child("Users")
+            .child("clients")
+            .child(userId)
+            .child("donations")
+            .child(donationId ?: "")
+
+        donationRef.setValue(donationDataModel).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                Toast.makeText(context, "Donation saved successfully!", Toast.LENGTH_SHORT).show()
+                callback(true)  // Indicate success
+            } else {
+                Toast.makeText(context, "Failed to save donation.", Toast.LENGTH_SHORT).show()
+                callback(false)  // Indicate failure
+            }
+        }
+    }
+
+
+
+//======================================================== END:Donation=======================================================
 
 
 }
