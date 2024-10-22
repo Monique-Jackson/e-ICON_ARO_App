@@ -16,8 +16,9 @@ import java.util.Locale
 
 class VolunteerApplicationAdapter(
     private val context: Context,
-    private val applications: List<VolunteerApplicationData>
-) : ArrayAdapter<VolunteerApplicationData>(context, 0, applications) {
+    private val applications: List<VolunteerApplicationData>,
+    private val userRole: String // Add user role parameter
+) : ArrayAdapter<VolunteerApplicationData>(context, 0, applications)  {
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val application = getItem(position)
@@ -27,16 +28,25 @@ class VolunteerApplicationAdapter(
 
         // Find views
         val firstNameTextView = view.findViewById<TextView>(R.id.volunteer_name)
-        //val lastNameTextView = view.findViewById<TextView>(R.id.lastNameTextView)
         val statusTextView = view.findViewById<TextView>(R.id.volunteer_status)
         val dateSubmittedTextView = view.findViewById<TextView>(R.id.application_date)
+        val approvedBtn = view.findViewById<ImageButton>(R.id.approved_btn)
+        val deniedBtn = view.findViewById<ImageButton>(R.id.denied_btn)
 
         // Populate views with data
         application?.let {
             firstNameTextView.text = it.firstName
-            //lastNameTextView.text = it.lastName
             statusTextView.text = it.status
             dateSubmittedTextView.text = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it.dateSubmitted))
+        }
+
+        // Show/hide buttons based on user role
+        if (userRole == "employee") {
+            approvedBtn.visibility = View.VISIBLE
+            deniedBtn.visibility = View.VISIBLE
+        } else {
+            approvedBtn.visibility = View.GONE
+            deniedBtn.visibility = View.GONE
         }
 
         return view
