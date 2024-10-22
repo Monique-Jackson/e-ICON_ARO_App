@@ -28,6 +28,7 @@ class SignIn : AppCompatActivity() {
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var rememberMeCheckBox: CheckBox
     private lateinit var firebaseAuth: FirebaseAuth
+    private lateinit var lblForgotPassword: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,13 +45,16 @@ class SignIn : AppCompatActivity() {
         txtPassword = findViewById(R.id.txtPassword)
         btnSignIn = findViewById(R.id.btnSignIn)
         lblSignUp = findViewById(R.id.lblSignUp)
+        lblForgotPassword = findViewById(R.id.lblForgotPassword)
 
         // Load remembered user email
         checkCurrentUser()
 
         // Set up click listeners
         setupClickListeners()
+//------------------------------------------Password Rest
 
+//===========================================END: Password Rest
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -95,6 +99,10 @@ class SignIn : AppCompatActivity() {
         lblSignUp.setOnClickListener {
             val intent = Intent(this, SignUp::class.java)
             startActivity(intent)
+        }
+        lblForgotPassword.setOnClickListener {
+            val intent = Intent(this, ForgotPassword::class.java)
+            startActivity(intent) // Start the ForgotPassword activity
         }
     }
 

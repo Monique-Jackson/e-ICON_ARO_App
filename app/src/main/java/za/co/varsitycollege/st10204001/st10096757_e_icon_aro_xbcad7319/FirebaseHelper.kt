@@ -181,6 +181,22 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+
+    //------------------------------------Password Rest
+    fun passwordReset(email: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        auth.sendPasswordResetEmail(email)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onSuccess() // Password reset email sent
+                } else {
+                    onFailure(task.exception?.message ?: "Failed to send password reset email.")
+                }
+            }
+    }
+
+
+    //=====================================END:Password Rest
+
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
     // Method to subscribe/unsubscribe user
     fun toggleSubscription(userId: String, email: String, context: Context, callback: (Boolean, String) -> Unit) {

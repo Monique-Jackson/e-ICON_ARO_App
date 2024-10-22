@@ -28,6 +28,11 @@ class DonationForm : Fragment() {
 
         setupClickListeners(view)
 
+        backBtn.setOnClickListener {
+            findNavController().popBackStack() // Navigate back in the fragment stack
+        }
+
+
         return view
     }
 

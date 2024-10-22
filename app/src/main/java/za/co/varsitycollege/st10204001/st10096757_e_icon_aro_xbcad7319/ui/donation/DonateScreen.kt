@@ -5,19 +5,18 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.MarkerOptions
-import com.google.type.LatLng
-
+import androidx.navigation.fragment.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
 class DonateScreen : Fragment(), OnMapReadyCallback {
 
     private lateinit var map: GoogleMap
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -28,10 +27,15 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
 
+        // Initialize the Donate button and set the click listener
+        val btnDonate: Button = view.findViewById(R.id.btnDonate)
+        btnDonate.setOnClickListener {
+            findNavController().navigate(R.id.action_donateScreen_to_donationForm)
+        }
+
         return view
-        // Inflate the layout for this fragment
-       //return inflater.inflate(R.layout.fragment_donate_screen, container, false)
     }
+
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
 
@@ -39,11 +43,8 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         val donationCenterLocation = com.google.android.gms.maps.model.LatLng(
             -34.0346,
             18.5285
-            //-34.0,
-            //151.0
-        ) // Replace with your desired location
+        )
         map.addMarker(MarkerOptions().position(donationCenterLocation).title("Donation Center"))
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(donationCenterLocation, 15f)) // Zoom level can be adjusted
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(donationCenterLocation, 15f))
     }
-
 }
