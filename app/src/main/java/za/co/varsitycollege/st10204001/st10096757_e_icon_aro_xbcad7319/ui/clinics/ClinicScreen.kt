@@ -41,7 +41,8 @@ class ClinicScreen : Fragment() {
         // Set up the adapter
         val adapter = ClinicAdapter(requireContext(), clinics)
         clinicListView.adapter = adapter
-    //added Manneng
+
+        // Added Manneng
         val latLngMap = mapOf(
             "Topcor Clinic" to Pair(-33.965, 18.554),
             "Nyanga Mau Mau Clinic" to Pair(-33.983, 18.587),
@@ -71,7 +72,7 @@ class ClinicScreen : Fragment() {
                 startActivity(intent)
             }
         }
-        //END:added Manneng
+        // END:added Manneng
 
         return rootView
     }

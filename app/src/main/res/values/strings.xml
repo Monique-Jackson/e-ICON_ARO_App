@@ -101,6 +101,9 @@
     <string name="criminal_record_information">Criminal Record Information</string>
     <string name="_00_month_00_00_am_00_00_pm">00 Month, 00:00 AM - 00:00 PM</string>
     <string name="event">Event</string>
+    <string name="upload_image">Upload Image</string>
+    <string name="download_image">Download Image</string>
+    <string name="upload_newsletter">Upload Newsletter</string>
 
     //Volunteer Spinners:
     <string-array name="volunteer_options">
