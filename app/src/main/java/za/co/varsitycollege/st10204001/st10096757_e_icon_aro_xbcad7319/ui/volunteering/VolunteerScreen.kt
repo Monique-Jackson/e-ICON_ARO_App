@@ -14,7 +14,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class VolunteerScreen : Fragment() {
     private lateinit var sharedPreferences: SharedPreferences
@@ -31,6 +33,7 @@ class VolunteerScreen : Fragment() {
 
         // Initialize buttons
         setupButtons(view)
+        loadVolunteerApplications(view)
 
         return view
     }
@@ -67,6 +70,23 @@ private fun applyThemeToAllViews(view: View) {
 
         volunteerAppButton.setOnClickListener {
             findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
+        }
+    }
+
+    private fun loadVolunteerApplications(view: View) {
+        val firebaseHelper = FirebaseHelper(requireContext()) // Initialize your FirebaseHelper
+        val userId = FirebaseAuth.getInstance().currentUser?.uid // Get the current user's ID
+
+        if (userId != null) {
+            firebaseHelper.getVolunteerApplications(userId, { applications ->
+                val listView = view.findViewById<ListView>(R.id.application_status_listView)
+                val adapter = VolunteerApplicationAdapter(requireContext(), applications)
+                listView.adapter = adapter
+            }, { error ->
+                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+            })
+        } else {
+            Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
         }
     }
 }

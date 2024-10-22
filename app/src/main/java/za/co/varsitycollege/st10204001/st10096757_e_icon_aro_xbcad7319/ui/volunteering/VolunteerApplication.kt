@@ -150,7 +150,6 @@ class VolunteerApplication : Fragment() {
             return
         }
 
-
         // Get user input
         val firstName = firstNameEditText.text.toString().trim()
         val lastName = lastNameEditText.text.toString().trim()
@@ -169,39 +168,50 @@ class VolunteerApplication : Fragment() {
                 val userId = FirebaseAuth.getInstance().currentUser?.uid
 
                 if (userId != null) {
-                    val volunteerInfo = VolunteerInfo(
-                        firstName = firstName,
-                        lastName = lastName,
-                        email = email,
-                        phoneNumber = phoneEditText.text.toString().trim(),
-                        streetAddress = streetAddressEditText.text.toString().trim(),
-                        suburb = suburbEditText.text.toString().trim(),
-                        whyWork = whyWorkEditText.text.toString().trim(),
-                        howVolunteer = howVolunteer,
-                        communityService = communityService,
-                        communityHours = communityHoursEditText.text.toString().trim(),
-                        startHours = startDateEditText.text.toString().trim(),
-                        endHours = endDateEditText.text.toString().trim(),
-                        referenceName = referenceNameEditText.text.toString().trim(),
-                        referenceNumber = referenceNumberEditText.text.toString().trim(),
-                        emergencyName = emergencyNameEditText.text.toString().trim(),
-                        emergencyRelationship = emergencyRelationshipEditText.text.toString().trim(),
-                        emergencyNumber = emergencyNumberEditText.text.toString().trim(),
-                        criminalRecord = criminalRecord,
-                        driversLicence = driversLicence
-                    )
+                    // Create a unique application ID
+                    val applicationId = FirebaseDatabase.getInstance()
+                        .getReference("Users/clients").child(userId).child("volunteer").push().key
 
-                    // Save to Firebase using the helper
-                    // Save to Firebase using the helper
-                    firebaseHelper.saveVolunteerInfo(userId, volunteerInfo,
-                        onSuccess = {
-                            Toast.makeText(context, "Volunteer information saved!", Toast.LENGTH_SHORT).show()
-                            findNavController().navigate(R.id.action_volunteerApplication_to_volunteerScreen) // Adjust the action ID
-                        },
-                        onFailure = { e ->
-                            Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
-                        }
-                    )
+                    // Check if applicationId is null
+                    if (applicationId != null) {
+                        // Create the VolunteerInfo object
+                        val volunteerInfo = VolunteerInfo(
+                            firstName = firstName,
+                            lastName = lastName,
+                            email = email,
+                            phoneNumber = phoneEditText.text.toString().trim(),
+                            streetAddress = streetAddressEditText.text.toString().trim(),
+                            suburb = suburbEditText.text.toString().trim(),
+                            whyWork = whyWorkEditText.text.toString().trim(),
+                            howVolunteer = howVolunteer,
+                            communityService = communityService,
+                            communityHours = communityHoursEditText.text.toString().trim(),
+                            startHours = startDateEditText.text.toString().trim(),
+                            endHours = endDateEditText.text.toString().trim(),
+                            referenceName = referenceNameEditText.text.toString().trim(),
+                            referenceNumber = referenceNumberEditText.text.toString().trim(),
+                            emergencyName = emergencyNameEditText.text.toString().trim(),
+                            emergencyRelationship = emergencyRelationshipEditText.text.toString().trim(),
+                            emergencyNumber = emergencyNumberEditText.text.toString().trim(),
+                            criminalRecord = criminalRecord,
+                            driversLicence = driversLicence,
+                            dateSubmitted = System.currentTimeMillis(), // Set the current timestamp
+                            status = "pending" // Set default status
+                        )
+
+                        // Save to Firebase using the helper
+                        firebaseHelper.saveVolunteerInfo(userId, volunteerInfo,
+                            onSuccess = {
+                                Toast.makeText(context, "Volunteer information saved!", Toast.LENGTH_SHORT).show()
+                                findNavController().navigate(R.id.action_volunteerApplication_to_volunteerScreen) // Adjust the action ID
+                            },
+                            onFailure = { e ->
+                                Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                    } else {
+                        Toast.makeText(context, "Failed to generate application ID.", Toast.LENGTH_SHORT).show()
+                    }
                 } else {
                     Toast.makeText(context, "User not authenticated", Toast.LENGTH_SHORT).show()
                 }
@@ -230,9 +240,9 @@ class VolunteerApplication : Fragment() {
         val emergencyNumber = emergencyNumberEditText.text.toString().trim()
 
         if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || phoneNumber.isEmpty() ||
-            streetAddress.isEmpty() || suburb.isEmpty() || whyWork.isEmpty() || referenceName.isEmpty() ||
+            streetAddress.isEmpty() || suburb.isEmpty() || whyWork.isEmpty() ||
             communityHours.isEmpty() || startDate.isEmpty() || endDate.isEmpty() ||
-            referenceNumber.isEmpty() || emergencyName.isEmpty() || emergencyRelationship.isEmpty() ||
+            emergencyName.isEmpty() || emergencyRelationship.isEmpty() ||
             emergencyNumber.isEmpty()) {
             return Pair(false, "Please fill in all required fields.")
         }
