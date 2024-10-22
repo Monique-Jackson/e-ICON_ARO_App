@@ -45,7 +45,7 @@ private fun applyThemeToAllViews(view: View) {
         traverseAndApplyTheme(view, R.color.white, R.color.black)
     }
 }
-
+// This changes the linearlayout, text and listview colours to dark mode
     private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
         when (view) {
             is LinearLayout -> view.setBackgroundColor(resources.getColor(bgColorResId, null))
