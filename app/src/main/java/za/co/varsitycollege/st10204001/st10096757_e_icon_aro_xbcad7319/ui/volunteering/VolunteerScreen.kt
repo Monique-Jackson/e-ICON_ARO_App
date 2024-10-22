@@ -35,30 +35,29 @@ class VolunteerScreen : Fragment() {
         return view
     }
 // This forces the text colour to change to white
-    private fun applyThemeToAllViews(view: View) {
-        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+private fun applyThemeToAllViews(view: View) {
+    val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
 
-        // Traverse view hierarchy and update each view accordingly
-        if (isDarkModeOn) {
-            traverseAndApplyTheme(view, R.color.black, R.color.white)
-        } else {
-            traverseAndApplyTheme(view, R.color.white, R.color.black)
-        }
+    // Traverse view hierarchy and update each view accordingly
+    if (isDarkModeOn) {
+        traverseAndApplyTheme(view, R.color.black, R.color.white)
+    } else {
+        traverseAndApplyTheme(view, R.color.white, R.color.black)
     }
+}
 
-    // This forces the background colour of the linearlayout to change to dark mode manually
     private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
-        if (view is LinearLayout) {
-            view.setBackgroundColor(resources.getColor(bgColorResId, null))
-        }
-        if (view is TextView) {
-            view.setTextColor(resources.getColor(textColorResId, null))
+        when (view) {
+            is LinearLayout -> view.setBackgroundColor(resources.getColor(bgColorResId, null))
+            is TextView -> view.setTextColor(resources.getColor(textColorResId, null))
+            is ListView -> view.setBackgroundColor(resources.getColor(bgColorResId, null)) // Update ListView color
         }
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
                 traverseAndApplyTheme(view.getChildAt(i), bgColorResId, textColorResId)
             }
-        }}
+        }
+    }
 
     //Navigation Button Set Up
     private fun setupButtons(view: View) {
