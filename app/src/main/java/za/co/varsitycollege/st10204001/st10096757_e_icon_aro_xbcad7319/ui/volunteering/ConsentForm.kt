@@ -85,13 +85,19 @@ class ConsentForm : Fragment() {
             // Get current user ID
             val currentUser = firebaseHelper.getCurrentUser()
             currentUser?.let {
-                val uid = it.uid
+                val uid = it.uid  // Using the UID to find the correct user node
 
                 // Retrieve full name from the database
                 firebaseHelper.getUserFullName(uid, { fullName ->
                     // Check if entered name matches full name from the database
                     if (enteredName.equals(fullName, ignoreCase = true)) {
-                        findNavController().navigate(R.id.action_consentForm_to_volunteerApplication)
+                        // Update user's consent status in the database
+                        firebaseHelper.updateUserConsent(uid, {
+                            Toast.makeText(requireContext(), "Consent accepted!", Toast.LENGTH_SHORT).show()
+                            findNavController().navigate(R.id.action_consentForm_to_volunteerApplication)
+                        }, { error ->
+                            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                        })
                     } else {
                         // Show error message to the user
                         Toast.makeText(requireContext(), "Name does not match.", Toast.LENGTH_SHORT).show()

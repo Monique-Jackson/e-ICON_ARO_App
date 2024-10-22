@@ -187,6 +187,15 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+    fun updateUserConsent(uid: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        val userConsentData = hashMapOf<String, Any>("acceptedConsent" to true)
+
+        // Update the user's node under clients with the acceptedConsent attribute
+        database.child("clients").child(uid).updateChildren(userConsentData)
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { onFailure(it.message ?: "Failed to update consent") }
+    }
+
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
     // Method to subscribe/unsubscribe user
     fun toggleSubscription(userId: String, email: String, context: Context, callback: (Boolean, String) -> Unit) {
