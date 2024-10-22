@@ -24,7 +24,10 @@ import com.google.firebase.database.FirebaseDatabase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class VolunteerApplication : Fragment() {
 
@@ -45,8 +48,10 @@ class VolunteerApplication : Fragment() {
     private lateinit var suburbEditText: TextInputEditText
     private lateinit var whyWorkEditText: TextInputEditText
     private lateinit var communityHoursEditText: TextInputEditText
+
     private lateinit var startDateEditText: TextInputEditText
     private lateinit var endDateEditText: TextInputEditText
+
     private lateinit var referenceNameEditText: TextInputEditText
     private lateinit var referenceNumberEditText: TextInputEditText
     private lateinit var emergencyNameEditText: TextInputEditText
@@ -69,8 +74,12 @@ class VolunteerApplication : Fragment() {
         suburbEditText = view.findViewById(R.id.suburb_edit_text)
         whyWorkEditText = view.findViewById(R.id.why_work_edit_text)
         communityHoursEditText = view.findViewById(R.id.community_hours_edit_text)
+
         startDateEditText = view.findViewById(R.id.start_date_edit_text)
         endDateEditText = view.findViewById(R.id.end_date_edit_text)
+
+
+
         referenceNameEditText = view.findViewById(R.id.reference_name_edit_text)
         referenceNumberEditText = view.findViewById(R.id.reference_number_edit_text)
         emergencyNameEditText = view.findViewById(R.id.emergency_name_edit_text)
@@ -109,12 +118,13 @@ class VolunteerApplication : Fragment() {
         val datePickerDialog = DatePickerDialog(requireContext(),
             { _, selectedYear, selectedMonth, selectedDay ->
                 // Format the date as needed
-                val date = "$selectedDay/${selectedMonth + 1}/$selectedYear"
+                val date = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
                 editText.setText(date)  // Set the selected date to the EditText
             }, year, month, day)
 
         datePickerDialog.show()
     }
+
 
     private fun saveVolunteerInfo() {
         val (isValid, message) = validateInputs()
@@ -123,6 +133,7 @@ class VolunteerApplication : Fragment() {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             return
         }
+
 
         // Get user input
         val firstName = firstNameEditText.text.toString().trim()
@@ -226,6 +237,21 @@ class VolunteerApplication : Fragment() {
             }
         }
 
+        // Validate date order
+        val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        return try {
+            val start = dateFormat.parse(startDate)
+            val end = dateFormat.parse(endDate)
+
+            if (end.before(start)) {
+                Pair(false, "End date cannot be before start date.")
+            } else {
+                Pair(true, "")
+            }
+        } catch (e: Exception) {
+            Pair(false, "Invalid date format.")
+        }
+
         return Pair(true, "")
     }
 
@@ -310,12 +336,23 @@ class VolunteerApplication : Fragment() {
         communityHoursEditText.isEnabled = isEnabled
         startDateEditText.isEnabled = isEnabled
         endDateEditText.isEnabled = isEnabled
+        referenceNameEditText.isEnabled = isEnabled
+        referenceNumberEditText.isEnabled = isEnabled
 
         // Optionally, you can clear the fields when disabling them
         if (!isEnabled) {
             communityHoursEditText.text?.clear()
             startDateEditText.text?.clear()
             endDateEditText.text?.clear()
+            referenceNameEditText.text?.clear()
+            referenceNumberEditText.text?.clear()
+
+        }
+    }
+
+    private fun setDisabledFieldClickListener(editText: EditText) {
+        editText.setOnClickListener {
+            Toast.makeText(context, "This field is disabled. Please select 'Yes' in the corresponding option.", Toast.LENGTH_SHORT).show()
         }
     }
 }
