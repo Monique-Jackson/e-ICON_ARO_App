@@ -1,60 +1,70 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
+import androidx.navigation.fragment.findNavController
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
+class ClinicMap : Fragment(), OnMapReadyCallback {
 
-/**
- * A simple [Fragment] subclass.
- * Use the [ClinicMap.newInstance] factory method to
- * create an instance of this fragment.
- */
-class ClinicMap : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    private lateinit var googleMap: GoogleMap
+    private lateinit var backButton: ImageButton
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_clinic_map, container, false)
+        val view = inflater.inflate(R.layout.fragment_clinic_map, container, false)
+
+        // Initialize the map fragment
+        val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
+        mapFragment.getMapAsync(this)
+
+        setupClickListeners(view)
+
+        return view
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment ClinicMap.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            ClinicMap().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
+    override fun onMapReady(map: GoogleMap) {
+        googleMap = map
+
+        // Get the location passed via arguments (optional)
+        val lat = arguments?.getDouble("latitude") ?: 0.0
+        val lng = arguments?.getDouble("longitude") ?: 0.0
+        val location = LatLng(lat, lng)
+
+        // Check if the location is valid
+        if (lat != 0.0 && lng != 0.0) {
+            googleMap.addMarker(MarkerOptions().position(location).title("Clinic Location"))
+            googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 15f))
+        } else {
+            Log.d("ClinicMap", "Invalid latitude or longitude.")
+        }
     }
+
+    //Method for onClickListeners for Buttons
+    private fun setupClickListeners(view: View) {
+
+        // Initialize views and Firebase
+        backButton = view.findViewById(R.id.imageBtnBack)
+
+        // Navigate back on clicking the back button
+        backButton.setOnClickListener {
+            findNavController().popBackStack() // Navigate back in the fragment stack
+        }
+
+    }
+
 }

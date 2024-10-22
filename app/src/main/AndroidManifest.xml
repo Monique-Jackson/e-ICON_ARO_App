@@ -19,9 +19,6 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyCf7URyvw7KWyKL94veqsoHvYas044IBkE"/>
-        <activity android:name=".ui.MapActivity" />
-
-
 
         <activity
             android:name=".ui.authentication.SignUp"
