@@ -61,12 +61,12 @@ class NotificationsFragment : Fragment() {
         traverseAndApplyTheme(view, backgroundColor, textColor)
     }
 
+    //This changes the linearlayout, text and listview colours to dark mode
     private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
-        if (view is LinearLayout || view is ListView) {
-            view.setBackgroundColor(resources.getColor(bgColorResId, null))
-        }
-        if (view is TextView) {
-            view.setTextColor(resources.getColor(textColorResId, null))
+        when (view) {
+            is LinearLayout -> view.setBackgroundColor(resources.getColor(bgColorResId, null))
+            is TextView -> view.setTextColor(resources.getColor(textColorResId, null))
+            is ListView -> view.setBackgroundColor(resources.getColor(bgColorResId, null)) // Update ListView color
         }
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
