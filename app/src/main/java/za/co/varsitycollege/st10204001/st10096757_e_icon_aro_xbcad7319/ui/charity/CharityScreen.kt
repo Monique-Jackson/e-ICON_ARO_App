@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CalendarView
 import android.widget.ListView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -12,6 +13,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import com.google.type.Date as GoogleDate
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
@@ -32,6 +34,9 @@ class CharityScreen : Fragment() {
         firebaseHelper = FirebaseHelper(requireContext())
         setupClickListeners(view)
 
+        // Load current events
+        loadEvents(view)
+
         // Load past events
         loadPastEvents()
 
@@ -44,7 +49,7 @@ class CharityScreen : Fragment() {
     private fun setupClickListeners(view: View) {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
         editBtn = view.findViewById(R.id.edit_button)
-        val listView = view.findViewById<ListView>(R.id.calendar_events_listView)
+        //val listView = view.findViewById<ListView>(R.id.calendar_events_listView)
 
         subscribeBtn.setOnClickListener {
             val user = FirebaseAuth.getInstance().currentUser
@@ -72,6 +77,46 @@ class CharityScreen : Fragment() {
 
     private fun loadPastEvents() {
         // Imrah's
+    }
+
+    private fun loadEvents(view: View) {
+        // Initialize ListView
+        val eventListView: ListView = view.findViewById(R.id.calendar_events_listView)
+        val calendar: CalendarView = view.findViewById(R.id.calendarView)
+
+        //--------- hard code to test calender list view
+        // Create a Date object by specifying year, month, and day
+        val hardcodedDate = GoogleDate.newBuilder()
+            .setYear(2024)
+            .setMonth(10)
+            .setDay(23)
+            .build()
+
+        // Sample data for clinics
+        val events = listOf(
+            Event("Pet Shop Pop Up", hardcodedDate)
+        )
+
+        // Set up the calendar date selection listener
+        calendar.setOnDateChangeListener { _, year, month, dayOfMonth ->
+            // Create a GoogleDate object for the selected date
+            val selectedDate = GoogleDate.newBuilder()
+                .setYear(year)
+                .setMonth(month + 1) // Adjust for 1-based month
+                .setDay(dayOfMonth)
+                .build()
+
+            // Compare the selected date with the hardcoded date (use equals method)
+            if (selectedDate == hardcodedDate) {
+                // Set up the adapter
+                val adapter = EventsAdapter(requireContext(), events)
+                eventListView.adapter = adapter
+            } else {
+                // Optional: Clear the ListView if the date does not match
+                eventListView.adapter = null
+            }
+        }
+        //--------- END: hard code
     }
 
     private fun checkUserRole() {

@@ -21,7 +21,6 @@ class AboutScreen : Fragment() {
         // Inflate the layout for this fragment
         val view =  inflater.inflate(R.layout.fragment_about_screen, container, false)
 
-
         setupClickListeners(view)
 
         return view
