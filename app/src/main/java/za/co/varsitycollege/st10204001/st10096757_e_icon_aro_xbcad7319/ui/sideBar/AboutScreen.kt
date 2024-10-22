@@ -34,6 +34,8 @@ class AboutScreen : Fragment() {
         return view
     }
 
+    // Code to force the text colour to change to white
+
     private fun applyThemeToAllViews(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
 
