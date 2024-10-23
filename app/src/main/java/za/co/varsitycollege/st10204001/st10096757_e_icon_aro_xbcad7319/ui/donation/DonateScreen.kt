@@ -22,7 +22,6 @@ import android.widget.Toast
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfoAdapter
 
 class DonateScreen : Fragment(), OnMapReadyCallback {
 
@@ -31,7 +30,7 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
     private lateinit var listView: ListView
     private lateinit var sharedPreferences: SharedPreferences
 
-    private lateinit var adapter: VolunteerInfoAdapter
+    //private lateinit var adapter: VolunteerInfoAdapter
 
     private lateinit var donationFormListView: ListView
 
@@ -57,7 +56,7 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
 
 
-
+/*
         // Retrieve volunteers from Firebase
         FirebaseHelper(requireContext()).getVolunteers({ volunteers ->
             adapter = VolunteerInfoAdapter(requireContext(), volunteers)
@@ -72,6 +71,7 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
         adapter = VolunteerInfoAdapter(requireContext(), dummyVolunteers)
         listView.adapter = adapter
+*/
 
 
         return view
