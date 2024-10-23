@@ -1,12 +1,16 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication
 
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -30,10 +34,17 @@ class SignIn : AppCompatActivity() {
     private lateinit var firebaseAuth: FirebaseAuth
     private lateinit var lblForgotPassword: TextView
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_sign_in)
+        sharedPreferences = getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+
+        val rootView = findViewById<View>(R.id.main)
+        updateBackground(rootView)
+        applyThemeToAllViews(rootView)
+
 
         firebaseAuth = FirebaseAuth.getInstance()
         firebaseHelper = FirebaseHelper(this)
@@ -59,6 +70,41 @@ class SignIn : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+    }
+
+    private fun updateBackground(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        if (isDarkModeOn) {
+            view.setBackgroundColor(resources.getColor(R.color.black, null))
+        } else {
+            view.setBackgroundColor(resources.getColor(R.color.white, null))
+        }
+    }
+
+    private fun applyThemeToAllViews(view: View?) {
+        view?.let {
+            val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+            val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
+            val bgColorResId = if (isDarkModeOn) R.color.dark_grey else R.color.white
+
+            traverseAndApplyTheme(it, textColorResId, bgColorResId)
+        }
+    }
+
+    private fun traverseAndApplyTheme(view: View?, textColorResId: Int, bgColorResId: Int) {
+        view?.let {
+            if (it is TextView) {
+                it.setTextColor(resources.getColor(textColorResId, null))
+            }
+            if (it is LinearLayout) {
+                it.setBackgroundColor(resources.getColor(bgColorResId, null))
+            }
+            if (it is ViewGroup) {
+                for (i in 0 until it.childCount) {
+                    traverseAndApplyTheme(it.getChildAt(i), textColorResId, bgColorResId)
+                }
+            }
         }
     }
 

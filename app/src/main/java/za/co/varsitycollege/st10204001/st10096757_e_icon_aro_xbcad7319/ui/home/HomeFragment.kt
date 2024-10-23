@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import android.content.Context
 import android.content.SharedPreferences
+import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreen
@@ -42,6 +43,7 @@ class HomeFragment : Fragment() {
 
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
         updateBackground(view)
+        applyThemeToAllViews(view)
 
 
         return view
@@ -56,7 +58,32 @@ class HomeFragment : Fragment() {
             view.setBackgroundResource(R.drawable.home_background)
         }
     }
+// method to change block and text colour
+private fun applyThemeToAllViews(view: View?) {
+    view?.let {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
+        val cardBgColorResId = if (isDarkModeOn) R.color.black else R.color.white
 
+        traverseAndApplyTheme(it, textColorResId, cardBgColorResId)
+    }
+}
+
+    private fun traverseAndApplyTheme(view: View?, textColorResId: Int, cardBgColorResId: Int) {
+        view?.let {
+            if (it is TextView) {
+                it.setTextColor(resources.getColor(textColorResId, null))
+            }
+            if (it is androidx.cardview.widget.CardView) {
+                it.setCardBackgroundColor(resources.getColor(cardBgColorResId, null))
+            }
+            if (it is ViewGroup) {
+                for (i in 0 until it.childCount) {
+                    traverseAndApplyTheme(it.getChildAt(i), textColorResId, cardBgColorResId)
+                }
+            }
+        }
+    }
     private fun setupClickListeners(view : View) {
         // Initialize views
         val volunteer = view.findViewById<View>(R.id.volunteerBlock)
