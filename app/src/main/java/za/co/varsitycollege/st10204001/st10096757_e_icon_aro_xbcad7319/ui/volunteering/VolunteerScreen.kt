@@ -84,13 +84,9 @@ class VolunteerScreen : Fragment() {
             } else {
                 Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
             }
-            else{
-                findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
-            }*/
-
         }
 
-        donationListView.setOnClickListener {
+        donationListView.setOnItemClickListener { parent, view, position, id ->
             findNavController().navigate(R.id.action_volunteerScreen_to_volunteerReview)
         }
     }

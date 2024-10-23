@@ -15,6 +15,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
+import kotlinx.coroutines.tasks.await
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
@@ -136,6 +137,17 @@ class FirebaseHelper (private val context: Context){
 
 
     //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
+    // Function to retrieve volunteer info
+    suspend fun getVolunteerInfo(clientId: String, applicationId: String): VolunteerInfo? {
+        return try {
+            val snapshot = database.child("clients/$clientId/volunteer/$applicationId").get().await()
+            snapshot.getValue(VolunteerInfo::class.java)
+        } catch (e: Exception) {
+            Log.e("FirebaseHelper", "Error fetching volunteer info: ${e.message}")
+            null
+        }
+    }
+
     //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
         Log.d("FirebaseHelper", "Fetching full name for client with UID: $uid")
