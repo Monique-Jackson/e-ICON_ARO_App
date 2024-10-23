@@ -14,6 +14,9 @@ import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import android.content.Context
 import android.content.SharedPreferences
+import android.widget.CalendarView
+import android.widget.LinearLayout
+import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
@@ -43,21 +46,43 @@ class CharityScreen : Fragment() {
         checkUserRole()
 
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
-        updateBackground(view)
+        applyThemeToAllViews(view)
 
         return view
     }
     // This will force the background colour to change manually
-    private fun updateBackground(view: View) {
-        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-        if (isDarkModeOn) {
-            view.setBackgroundResource(R.drawable.dark_home_background)
-        } else {
-            view.setBackgroundResource(R.drawable.home_background)
+    private fun applyThemeToAllViews(view: View?) {
+        view?.let {
+            val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+            val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
+            val bgColorResId = if (isDarkModeOn) R.color.dark_grey else R.color.white
+
+            traverseAndApplyTheme(it, textColorResId, bgColorResId)
         }
     }
 
-    private fun setupClickListeners(view: View) {
+    private fun traverseAndApplyTheme(view: View?, textColorResId: Int, bgColorResId: Int) {
+        view?.let {
+            if (it is TextView) {
+                it.setTextColor(resources.getColor(textColorResId, null))
+            }
+            if (it is LinearLayout || it is ListView) {
+                it.setBackgroundColor(resources.getColor(bgColorResId, null))
+            }
+            if (it is CalendarView) {
+                it.setBackgroundColor(resources.getColor(bgColorResId, null))
+            }
+            if (it is ViewGroup) {
+                for (i in 0 until it.childCount) {
+                    traverseAndApplyTheme(it.getChildAt(i), textColorResId, bgColorResId)
+                }
+            }
+        }
+        }
+
+
+
+private fun setupClickListeners(view: View) {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
         editBtn = view.findViewById(R.id.edit_button)
         val listView = view.findViewById<ListView>(R.id.calendar_events_listView)

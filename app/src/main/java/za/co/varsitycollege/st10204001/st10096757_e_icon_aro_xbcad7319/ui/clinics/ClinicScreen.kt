@@ -11,6 +11,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.widget.CalendarView
 import android.widget.LinearLayout
+import android.widget.RelativeLayout
+import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.MapActivity
 
@@ -85,27 +87,30 @@ class ClinicScreen : Fragment() {
     private fun applyThemeToAllViews(view: View?) {
         view?.let {
             val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-            val backgroundColor = if (isDarkModeOn) R.color.black else R.color.white
-            val calendarBackgroundColor = if (isDarkModeOn) R.color.dark_grey else R.color.white
+            val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
+            val bgColorResId = if (isDarkModeOn) R.color.dark_grey else R.color.white
+            val listViewBgColorResId = if (isDarkModeOn) R.color.dark_grey else R.color.black
 
-            traverseAndApplyTheme(it, backgroundColor, calendarBackgroundColor)
+            traverseAndApplyTheme(it, textColorResId, bgColorResId, listViewBgColorResId)
         }
     }
 
-    private fun traverseAndApplyTheme(view: View?, bgColorResId: Int, calendarBgColorResId: Int) {
+    private fun traverseAndApplyTheme(view: View?, textColorResId: Int, bgColorResId: Int, listViewBgColorResId: Int) {
         view?.let {
-            if (it is LinearLayout || it is ListView) {
+            if (it is TextView) {
+                it.setTextColor(resources.getColor(textColorResId, null))
+            }
+            if (it is LinearLayout || it is RelativeLayout) { // Handling RelativeLayout here
                 it.setBackgroundColor(resources.getColor(bgColorResId, null))
             }
-            if (it is CalendarView) {
-                it.setBackgroundColor(resources.getColor(calendarBgColorResId, null))
+            if (it is ListView) {
+                it.setBackgroundColor(resources.getColor(listViewBgColorResId, null))
             }
             if (it is ViewGroup) {
                 for (i in 0 until it.childCount) {
-                    traverseAndApplyTheme(it.getChildAt(i), bgColorResId, calendarBgColorResId)
+                    traverseAndApplyTheme(it.getChildAt(i), textColorResId, bgColorResId, listViewBgColorResId)
                 }
-
             }
+        }
     }
-    }
-}
+        }
