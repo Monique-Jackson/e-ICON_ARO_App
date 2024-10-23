@@ -134,10 +134,26 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+
     //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
     //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
         database.child("clients").child(uid).child("fullName").get()
+            .addOnSuccessListener { dataSnapshot ->
+                if (dataSnapshot.exists()) {
+                    val fullName = dataSnapshot.value as String
+                    onSuccess(fullName)
+                } else {
+                    onFailure("User not found.")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to retrieve user data.")
+            }
+    }
+
+    fun getEmployeeFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        database.child("employees").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
@@ -311,6 +327,21 @@ class FirebaseHelper (private val context: Context){
             }
         }.addOnFailureListener { exception ->
             onFailure(exception.message ?: "Error fetching application data")
+        }
+    }
+
+    fun checkUserConsent(userId: String, callback: (Boolean) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().getReference("Users/clients/$userId")
+
+        databaseReference.child("acceptedConsent").get().addOnSuccessListener { snapshot ->
+            if (snapshot.exists()) {
+                val acceptedConsent = snapshot.getValue(Boolean::class.java) ?: false
+                callback(acceptedConsent)
+            } else {
+                callback(false) // User data doesn't exist
+            }
+        }.addOnFailureListener {
+            callback(false) // Handle errors appropriately, e.g., show a toast or log
         }
     }
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
@@ -634,7 +665,49 @@ class FirebaseHelper (private val context: Context){
         }
     }
 
+//-----------------------------------Picture
+private val storage = FirebaseStorage.getInstance()
 
+    fun uploadDonationImage(userId: String, imageUri: Uri, callback: (String?) -> Unit) {
+        val timestamp = System.currentTimeMillis()
+        val imagePath = "donations/$userId/images/$timestamp.jpg"
+        val storageRef = storage.reference.child(imagePath)
+
+        storageRef.putFile(imageUri)
+            .continueWithTask { task ->
+                if (!task.isSuccessful) {
+                    task.exception?.let { throw it }
+                }
+                storageRef.downloadUrl
+            }
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val downloadUrl = task.result.toString()
+                    callback(downloadUrl)
+                } else {
+                    callback(null)
+                }
+            }
+    }
+
+     fun uploadImageToFirebase(uri: Uri, onSuccess: (String) -> Unit, onFailure: () -> Unit) {
+        val storageReference = FirebaseStorage.getInstance().reference
+        val fileReference = storageReference.child("donation_images/${System.currentTimeMillis()}.jpg")
+
+        fileReference.putFile(uri)
+            .addOnSuccessListener {
+                fileReference.downloadUrl.addOnSuccessListener { downloadUri ->
+                    onSuccess(downloadUri.toString())
+                }.addOnFailureListener {
+                    onFailure()
+                }
+            }.addOnFailureListener {
+                onFailure()
+            }
+    }
+
+
+//====================================END:     Picture
 }
 
 

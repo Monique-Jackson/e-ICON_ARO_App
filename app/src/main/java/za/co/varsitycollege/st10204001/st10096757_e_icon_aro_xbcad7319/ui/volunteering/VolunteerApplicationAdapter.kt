@@ -41,7 +41,7 @@ class VolunteerApplicationAdapter(
         }
 
         // Show/hide buttons based on user role
-      /*  if (userRole == "employee") {
+        /*if (userRole == "employee") {
             approvedBtn.visibility = View.VISIBLE
             deniedBtn.visibility = View.VISIBLE
 
@@ -83,8 +83,8 @@ class VolunteerApplicationAdapter(
         } else {
             approvedBtn.visibility = View.GONE
             deniedBtn.visibility = View.GONE
-        }
-*/
+        }*/
+
         return view
     }
 
@@ -100,6 +100,5 @@ class VolunteerApplicationAdapter(
             }
         )
     }
-    //-----------------------------------------------For ListViewVounteer into donation page
-    //===============================================END:
+
 }
