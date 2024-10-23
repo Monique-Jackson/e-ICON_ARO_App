@@ -258,7 +258,7 @@ class DonationForm : Fragment() {
 
     // Method to set up the donation items spinner
     private fun setupDonationItemsSpinner(view: View) {
-        val items = listOf("Newspaper", "Blankets", "Dog Food", "Cat Food", "Garden Tools", "Cat Litters")
+        val items = listOf("Newspaper", "Blankets", "Dog Food", "Cat Food", "Garden Tools", "Cat Litters","Household Goods")
         val spinner: Spinner = view.findViewById(R.id.what_donate_spinner)
 
         // Create an ArrayAdapter using the string array and a default spinner layout
@@ -307,40 +307,48 @@ class DonationForm : Fragment() {
         val whereDonateSpinner: Spinner = view?.findViewById(R.id.where_donate_spinner) ?: return
         val selectedWhereDonate = whereDonateSpinner.selectedItem.toString()
 
-        // Create a DonationDataModel object including the selected donation item
-        val donation = DonationDataModel(
-            firstName,
-            lastName,
-            email,
-            phoneNumber,
-            streetAddress,
-            suburb,
-            selectedItem,
-            selectedPickUpAssistance,
-            selectedWhereDonate,
-            status = "pending",
-            dateSubmitted = System.currentTimeMillis(),
+        // Check if photoUri is not null
+        if (photoUri != null) {
+            firebaseHelper.uploadImageToFirebase(photoUri!!, { downloadUrl ->
+                // Create a DonationDataModel object including the selected donation item and the photo URL
+                val donation = DonationDataModel(
+                    firstName,
+                    lastName,
+                    email,
+                    phoneNumber,
+                    streetAddress,
+                    suburb,
+                    selectedItem,
+                    selectedPickUpAssistance,
+                    selectedWhereDonate,
+                    System.currentTimeMillis(),
+                    "pending",
+                    downloadUrl
+                    // Save the download URL instead of the Uri
+                )
 
-        )
+                // Save donation to Firebase
+                val userId = FirebaseAuth.getInstance().currentUser?.uid
 
-        // Save donation to Firebase
-        val userId = FirebaseAuth.getInstance().currentUser?.uid
-
-        if (userId != null) {
-            // Save donation to Firebase under the correct user ID
-            firebaseHelper.saveDonation(userId, donation, requireContext()) { success ->
-                if (success) {
-                    // Handle success (e.g., show a message to the user)
+                if (userId != null) {
+                    // Save donation to Firebase under the correct user ID
+                    firebaseHelper.saveDonation(userId, donation, requireContext()) { success ->
+                        if (success) {
+                            Toast.makeText(requireContext(), "Donation submitted successfully!", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(requireContext(), "Failed to submit donation. Please try again.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 } else {
-                    // Handle failure (e.g., show an error message)
+                    Toast.makeText(requireContext(), "User not authenticated. Please log in.", Toast.LENGTH_SHORT).show()
                 }
-            }
+            }, {
+                Toast.makeText(requireContext(), "Failed to upload image. Please try again.", Toast.LENGTH_SHORT).show()
+            })
         } else {
-            // Handle the case where the user is not authenticated
-            // Show an error message to the user
-            Toast.makeText(requireContext(), "User not authenticated. Please log in.", Toast.LENGTH_SHORT).show()
+            // Handle the case where there is no photo selected
+            Toast.makeText(requireContext(), "Please select a photo to upload.", Toast.LENGTH_SHORT).show()
         }
-
-        //User clicks submit, take back to form
     }
+
 }
