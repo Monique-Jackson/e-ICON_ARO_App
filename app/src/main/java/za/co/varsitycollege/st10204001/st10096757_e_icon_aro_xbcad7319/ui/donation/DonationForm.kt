@@ -290,12 +290,33 @@ class DonationForm : Fragment() {
 
     private fun submitDonation() {
         // Collect user input
-        val firstName = view?.findViewById<TextInputEditText>(R.id.firstnameeditText)?.text.toString()
-        val lastName = view?.findViewById<TextInputEditText>(R.id.last_name_editText)?.text.toString()
-        val email = view?.findViewById<TextInputEditText>(R.id.email_editText)?.text.toString()
-        val phoneNumber = view?.findViewById<TextInputEditText>(R.id.phone_number_editText)?.text.toString()
-        val streetAddress = streetAddressEditText.text.toString()
-        val suburb = suburbEditText.text.toString()
+        val firstName = view?.findViewById<TextInputEditText>(R.id.firstnameeditText)?.text.toString().trim()
+        val lastName = view?.findViewById<TextInputEditText>(R.id.last_name_editText)?.text.toString().trim()
+        val email = view?.findViewById<TextInputEditText>(R.id.email_editText)?.text.toString().trim()
+        val phoneNumber = view?.findViewById<TextInputEditText>(R.id.phone_number_editText)?.text.toString().trim()
+        val streetAddress = streetAddressEditText.text.toString().trim()
+        val suburb = suburbEditText.text.toString().trim()
+
+        // Validate input
+        if (!isValidName(firstName)) {
+            Toast.makeText(requireContext(), "Please enter a valid first name (only one word).", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!isValidName(lastName)) {
+            Toast.makeText(requireContext(), "Please enter a valid last name (only one word).", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!isValidEmail(email)) {
+            Toast.makeText(requireContext(), "Please enter a valid email address.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!isValidPhoneNumber(phoneNumber)) {
+            Toast.makeText(requireContext(), "Please enter a valid phone number (10 digits).", Toast.LENGTH_SHORT).show()
+            return
+        }
 
         // Get the selected item from the spinner
         val spinner: Spinner = view?.findViewById(R.id.what_donate_spinner) ?: return
@@ -324,14 +345,12 @@ class DonationForm : Fragment() {
                     System.currentTimeMillis(),
                     "pending",
                     downloadUrl
-                    // Save the download URL instead of the Uri
                 )
 
                 // Save donation to Firebase
                 val userId = FirebaseAuth.getInstance().currentUser?.uid
 
                 if (userId != null) {
-                    // Save donation to Firebase under the correct user ID
                     firebaseHelper.saveDonation(userId, donation, requireContext()) { success ->
                         if (success) {
                             Toast.makeText(requireContext(), "Donation submitted successfully!", Toast.LENGTH_SHORT).show()
@@ -346,9 +365,23 @@ class DonationForm : Fragment() {
                 Toast.makeText(requireContext(), "Failed to upload image. Please try again.", Toast.LENGTH_SHORT).show()
             })
         } else {
-            // Handle the case where there is no photo selected
             Toast.makeText(requireContext(), "Please select a photo to upload.", Toast.LENGTH_SHORT).show()
         }
     }
+
+    // Helper methods for validation
+    private fun isValidName(name: String): Boolean {
+        return name.isNotEmpty() && !name.contains(" ") // Check if there's only one word
+    }
+
+    private fun isValidEmail(email: String): Boolean {
+        val emailPattern = android.util.Patterns.EMAIL_ADDRESS
+        return emailPattern.matcher(email).matches()
+    }
+
+    private fun isValidPhoneNumber(phone: String): Boolean {
+        return phone.length == 10 && phone.all { it.isDigit() }
+    }
+
 
 }
