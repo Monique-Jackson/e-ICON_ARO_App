@@ -100,4 +100,6 @@ class VolunteerApplicationAdapter(
             }
         )
     }
+    //-----------------------------------------------For ListViewVounteer into donation page
+    //===============================================END:
 }

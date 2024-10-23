@@ -16,6 +16,7 @@ import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
@@ -523,20 +524,115 @@ class FirebaseHelper (private val context: Context){
 
 //======================================================== END:Donation=======================================================
     //======================================================== volenteer print =======================================================
-fun getVolunteers(onSuccess: (List<VolunteerInfo>) -> Unit, onFailure: (String) -> Unit) {
-    val dbRef = FirebaseDatabase.getInstance().getReference("volunteers")
+/*fun getVolunteers(onSuccess: (List<DonationDataModel>) -> Unit, onFailure: (String) -> Unit) {
+    val dbRef = FirebaseDatabase.getInstance().getReference("donations")
     dbRef.get().addOnSuccessListener { snapshot ->
-        val volunteers = mutableListOf<VolunteerInfo>()
+        val donors = mutableListOf<DonationDataModel>()
         for (childSnapshot in snapshot.children) {
-            val volunteer = childSnapshot.getValue(VolunteerInfo::class.java)
-            volunteer?.let { volunteers.add(it) } // Ensure you're not adding nulls
+            val volunteer = childSnapshot.getValue(DonationDataModel::class.java)
+            volunteer?.let { donors.add(it) } // Ensure you're not adding nulls
         }
-        Log.d("Firebase", "Volunteers retrieved: ${volunteers.size}") // Add this line
-        onSuccess(volunteers)
+        Log.d("Firebase", "Donors retrieved: ${donors.size}") // Add this line
+        onSuccess(donors)
     }.addOnFailureListener { exception ->
-        onFailure(exception.message ?: "Failed to retrieve volunteers")
+        onFailure(exception.message ?: "Failed to retrieve donors")
     }
-}
+}*/
+
+    fun getDonationApplications(userId: String, role: String, onSuccess: (List<DonationApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        if (role == "employee") {
+            // For employees, fetch all pending applications from all clients
+            val dbRef = database.child("clients")
+
+            dbRef.get().addOnSuccessListener { clientsSnapshot ->
+                val allPendingApplications = mutableListOf<DonationApplicationData>()
+                Log.d("DonationApps", "Clients Snapshot Count: ${clientsSnapshot.childrenCount}")
+
+                for (clientSnapshot in clientsSnapshot.children) {
+                    val clientId = clientSnapshot.key // Get the client ID
+                    Log.d("DonationApps", "Processing client: $clientId")
+
+                    val donationApplications = clientSnapshot.child("donations")
+                    donationApplications.children.mapNotNull { childSnapshot ->
+                        // Get the application ID as key
+                        val applicationId = childSnapshot.key ?: return@mapNotNull null
+                        val applicationData = childSnapshot.getValue(DonationApplicationData::class.java)
+
+                        if (applicationData != null) {
+                            Log.d("DonationApps", "Found application: ID: $applicationId, First Name: ${applicationData.firstName}, Status: ${applicationData.status}")
+                            // Include clientId when creating VolunteerApplicationData
+                            applicationData.copy(applicationId = applicationId, clientId = clientId) // Add clientId
+                        } else {
+                            Log.e("DonationApps", "No application data found for Application ID: $applicationId")
+                            null
+                        }
+                    }.filter { it.status == "pending" }.let {
+                        allPendingApplications.addAll(it)
+                    }
+                }
+
+                Log.d("DonationApps", "Total Pending Applications: ${allPendingApplications.size}")
+                onSuccess(allPendingApplications)
+            }.addOnFailureListener { exception ->
+                Log.e("DonationApps", "Error retrieving applications: ${exception.message}")
+                onFailure(exception.message ?: "Error retrieving applications")
+            }
+        } else {
+            // For clients, fetch only their own pending applications
+            val dbRef = database.child("clients").child(userId).child("donations")
+
+            dbRef.get().addOnSuccessListener { snapshot ->
+                Log.d("DonationApps", "Client's Donation Applications Count: ${snapshot.childrenCount}")
+                val applications = snapshot.children.mapNotNull { childSnapshot ->
+                    val applicationId = childSnapshot.key ?: return@mapNotNull null
+                    val applicationData = childSnapshot.getValue(DonationApplicationData::class.java)
+
+                    Log.d("DonationApps", "Found application: ID: $applicationId, First Name: ${applicationData?.firstName}, Status: ${applicationData?.status}")
+                    applicationData?.copy(applicationId = applicationId, clientId = userId) // Use userId as clientId
+                }
+
+                val pendingApplications = applications.filter { it.status == "pending" }
+                Log.d("DonationApps", "Total Pending Applications for Client: ${pendingApplications.size}")
+                onSuccess(pendingApplications)
+            }.addOnFailureListener { exception ->
+                Log.e("DonationApps", "Error retrieving applications: ${exception.message}")
+                onFailure(exception.message ?: "Error retrieving applications")
+            }
+        }
+    }
+
+    fun updateDonationStatus(clientId: String, applicationId: String, newStatus: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        // Correct reference to the existing application status
+        val dbRef = database.child("clients").child(clientId).child("donations").child(applicationId)
+
+        Log.d("UpdateStatus", "Updating status for Application ID: $applicationId under Client ID: $clientId to Status: $newStatus")
+
+        // Update the status field
+        dbRef.child("status").setValue(newStatus)
+            .addOnSuccessListener {
+                Log.d("UpdateStatus", "Successfully updated status to $newStatus for Application ID: $applicationId")
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                Log.e("UpdateStatus", "Failed to update status: ${exception.message}")
+                onFailure(exception.message ?: "Failed to update status.")
+            }
+    }
+
+    fun getDonationApplicationData(clientId: String, applicationId: String, onSuccess: (VolunteerApplicationData) -> Unit, onFailure: (String) -> Unit) {
+        val dbRef = database.child("clients").child(clientId).child("donations").child(applicationId)
+
+        dbRef.get().addOnSuccessListener { snapshot ->
+            val applicationData = snapshot.getValue(VolunteerApplicationData::class.java)
+            if (applicationData != null) {
+                onSuccess(applicationData)
+            } else {
+                onFailure("Application not found")
+            }
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Error fetching application data")
+        }
+    }
 
 
 }

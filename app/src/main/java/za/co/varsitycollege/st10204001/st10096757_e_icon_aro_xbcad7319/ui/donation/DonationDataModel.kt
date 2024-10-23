@@ -9,7 +9,9 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donat
         val suburb: String = "",
         val donationItem: String,
         val pickUpAssistance: String,
-        val whereDonate: String
+        val whereDonate: String,
+        val dateSubmitted: Long = 0L,
+        val status: String = "pending" // Default status
 
     )
 

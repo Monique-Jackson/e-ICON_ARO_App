@@ -151,7 +151,11 @@ class DonationForm : Fragment() {
             suburb,
             selectedItem,
             selectedPickUpAssistance,
-            selectedWhereDonate
+            selectedWhereDonate,
+            status = "pending",
+            dateSubmitted = System.currentTimeMillis(),
+
+
         )
 
         // Save donation to Firebase
@@ -172,5 +176,6 @@ class DonationForm : Fragment() {
             Toast.makeText(requireContext(), "User not authenticated. Please log in.", Toast.LENGTH_SHORT).show()
         }
 
+        //User clicks submit, take back to form
     }
 }

@@ -105,6 +105,8 @@
     <string name="download_image">Download Image</string>
     <string name="upload_newsletter">Upload Newsletter</string>
 
+    <string name="volunteer_full_name">Full Name: %1$s %2$s</string>
+
     //Volunteer Spinners:
     <string-array name="volunteer_options">
         <item>Events</item>
