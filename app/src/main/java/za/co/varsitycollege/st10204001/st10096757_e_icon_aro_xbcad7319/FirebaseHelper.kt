@@ -201,7 +201,7 @@ class FirebaseHelper (private val context: Context){
             .addOnFailureListener { onFailure(it.message ?: "Failed to update consent") }
     }
 
-    fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+    /*fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
         val dbRef = FirebaseDatabase.getInstance().getReference("Users/clients").child(userId).child("volunteer")
 
         dbRef.get().addOnSuccessListener { snapshot ->
@@ -213,29 +213,102 @@ class FirebaseHelper (private val context: Context){
         }.addOnFailureListener { exception ->
             onFailure(exception.message ?: "Error retrieving applications")
         }
-    }
-
-    /*fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
-        val volunteerRef = database.child("clients").child(userId).child("volunteer")
-
-        volunteerRef.get().addOnSuccessListener { dataSnapshot ->
-            if (dataSnapshot.exists()) {
-                val applications = mutableListOf<VolunteerApplicationData>()
-                for (snapshot in dataSnapshot.children) {
-                    val application = snapshot.getValue(VolunteerApplicationData::class.java)
-                    if (application != null) {
-                        applications.add(application)
-                    }
-                }
-                onSuccess(applications)
-            } else {
-                onFailure("No volunteer applications found.")
-            }
-        }.addOnFailureListener { exception ->
-            onFailure(exception.message ?: "Failed to retrieve volunteer applications.")
-        }
     }*/
 
+    fun getVolunteerApplications(userId: String, role: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        if (role == "employee") {
+            // For employees, fetch all pending applications from all clients
+            val dbRef = database.child("clients")
+
+            dbRef.get().addOnSuccessListener { clientsSnapshot ->
+                val allPendingApplications = mutableListOf<VolunteerApplicationData>()
+                Log.d("VolunteerApps", "Clients Snapshot Count: ${clientsSnapshot.childrenCount}")
+
+                for (clientSnapshot in clientsSnapshot.children) {
+                    val clientId = clientSnapshot.key // Get the client ID
+                    Log.d("VolunteerApps", "Processing client: $clientId")
+
+                    val volunteerApplications = clientSnapshot.child("volunteer")
+                    volunteerApplications.children.mapNotNull { childSnapshot ->
+                        // Get the application ID as key
+                        val applicationId = childSnapshot.key ?: return@mapNotNull null
+                        val applicationData = childSnapshot.getValue(VolunteerApplicationData::class.java)
+
+                        if (applicationData != null) {
+                            Log.d("VolunteerApps", "Found application: ID: $applicationId, First Name: ${applicationData.firstName}, Status: ${applicationData.status}")
+                            // Include clientId when creating VolunteerApplicationData
+                            applicationData.copy(applicationId = applicationId, clientId = clientId) // Add clientId
+                        } else {
+                            Log.e("VolunteerApps", "No application data found for Application ID: $applicationId")
+                            null
+                        }
+                    }.filter { it.status == "pending" }.let {
+                        allPendingApplications.addAll(it)
+                    }
+                }
+
+                Log.d("VolunteerApps", "Total Pending Applications: ${allPendingApplications.size}")
+                onSuccess(allPendingApplications)
+            }.addOnFailureListener { exception ->
+                Log.e("VolunteerApps", "Error retrieving applications: ${exception.message}")
+                onFailure(exception.message ?: "Error retrieving applications")
+            }
+        } else {
+            // For clients, fetch only their own pending applications
+            val dbRef = database.child("clients").child(userId).child("volunteer")
+
+            dbRef.get().addOnSuccessListener { snapshot ->
+                Log.d("VolunteerApps", "Client's Volunteer Applications Count: ${snapshot.childrenCount}")
+                val applications = snapshot.children.mapNotNull { childSnapshot ->
+                    val applicationId = childSnapshot.key ?: return@mapNotNull null
+                    val applicationData = childSnapshot.getValue(VolunteerApplicationData::class.java)
+
+                    Log.d("VolunteerApps", "Found application: ID: $applicationId, First Name: ${applicationData?.firstName}, Status: ${applicationData?.status}")
+                    applicationData?.copy(applicationId = applicationId, clientId = userId) // Use userId as clientId
+                }
+
+                val pendingApplications = applications.filter { it.status == "pending" }
+                Log.d("VolunteerApps", "Total Pending Applications for Client: ${pendingApplications.size}")
+                onSuccess(pendingApplications)
+            }.addOnFailureListener { exception ->
+                Log.e("VolunteerApps", "Error retrieving applications: ${exception.message}")
+                onFailure(exception.message ?: "Error retrieving applications")
+            }
+        }
+    }
+
+    fun updateApplicationStatus(clientId: String, applicationId: String, newStatus: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        // Correct reference to the existing application status
+        val dbRef = database.child("clients").child(clientId).child("volunteer").child(applicationId)
+
+        Log.d("UpdateStatus", "Updating status for Application ID: $applicationId under Client ID: $clientId to Status: $newStatus")
+
+        // Update the status field
+        dbRef.child("status").setValue(newStatus)
+            .addOnSuccessListener {
+                Log.d("UpdateStatus", "Successfully updated status to $newStatus for Application ID: $applicationId")
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                Log.e("UpdateStatus", "Failed to update status: ${exception.message}")
+                onFailure(exception.message ?: "Failed to update status.")
+            }
+    }
+
+    fun getVolunteerApplicationData(clientId: String, applicationId: String, onSuccess: (VolunteerApplicationData) -> Unit, onFailure: (String) -> Unit) {
+        val dbRef = database.child("clients").child(clientId).child("volunteer").child(applicationId)
+
+        dbRef.get().addOnSuccessListener { snapshot ->
+            val applicationData = snapshot.getValue(VolunteerApplicationData::class.java)
+            if (applicationData != null) {
+                onSuccess(applicationData)
+            } else {
+                onFailure("Application not found")
+            }
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Error fetching application data")
+        }
+    }
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
     // Method to subscribe/unsubscribe user
     fun toggleSubscription(userId: String, email: String, context: Context, callback: (Boolean, String) -> Unit) {

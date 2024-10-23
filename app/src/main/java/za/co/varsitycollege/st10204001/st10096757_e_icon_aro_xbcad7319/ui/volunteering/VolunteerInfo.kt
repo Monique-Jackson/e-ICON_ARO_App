@@ -1,7 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering
 
 data class VolunteerInfo(
-    val applicationId: String = "",
     val firstName: String = "",
     val lastName: String = "",
     val email: String = "",
