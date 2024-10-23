@@ -7,17 +7,22 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ListView
+import android.content.Context
+import android.content.SharedPreferences
+import android.widget.CalendarView
+import android.widget.LinearLayout
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.MapActivity
 
 class ClinicScreen : Fragment() {
-
+    private lateinit var sharedPreferences: SharedPreferences
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
 
         // Inflate the layout for this fragment
         val rootView = inflater.inflate(R.layout.fragment_clinic_screen, container, false)
-
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        applyThemeToAllViews(view)
         // Initialize ListView
         val clinicListView: ListView = rootView.findViewById(R.id.listViewClinics)
 
@@ -75,5 +80,32 @@ class ClinicScreen : Fragment() {
         // END:added Manneng
 
         return rootView
+    }
+
+    private fun applyThemeToAllViews(view: View?) {
+        view?.let {
+            val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+            val backgroundColor = if (isDarkModeOn) R.color.black else R.color.white
+            val calendarBackgroundColor = if (isDarkModeOn) R.color.dark_grey else R.color.white
+
+            traverseAndApplyTheme(it, backgroundColor, calendarBackgroundColor)
+        }
+    }
+
+    private fun traverseAndApplyTheme(view: View?, bgColorResId: Int, calendarBgColorResId: Int) {
+        view?.let {
+            if (it is LinearLayout || it is ListView) {
+                it.setBackgroundColor(resources.getColor(bgColorResId, null))
+            }
+            if (it is CalendarView) {
+                it.setBackgroundColor(resources.getColor(calendarBgColorResId, null))
+            }
+            if (it is ViewGroup) {
+                for (i in 0 until it.childCount) {
+                    traverseAndApplyTheme(it.getChildAt(i), bgColorResId, calendarBgColorResId)
+                }
+
+            }
+    }
     }
 }
