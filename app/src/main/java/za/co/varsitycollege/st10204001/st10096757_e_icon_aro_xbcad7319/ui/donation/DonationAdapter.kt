@@ -27,11 +27,11 @@ class DonationAdapter (
             val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.list_item_donation, parent, false)
 
             // Find views
-            val firstNameTextView = view.findViewById<TextView>(R.id.volunteer_name)
-            val statusTextView = view.findViewById<TextView>(R.id.volunteer_status)
+            val firstNameTextView = view.findViewById<TextView>(R.id.donation_name)
+            val statusTextView = view.findViewById<TextView>(R.id.donation_status)
             val dateSubmittedTextView = view.findViewById<TextView>(R.id.application_date)
-            val approvedBtn = view.findViewById<ImageButton>(R.id.approved_btn)
-            val deniedBtn = view.findViewById<ImageButton>(R.id.denied_btn)
+            // val approvedBtn = view.findViewById<ImageButton>(R.id.approved_btn)
+          //  val deniedBtn = view.findViewById<ImageButton>(R.id.denied_btn)
 
             application?.let {
                 firstNameTextView.text = it.firstName
@@ -42,7 +42,7 @@ class DonationAdapter (
             }
 
             // Show/hide buttons based on user role
-            if (userRole == "employee") {
+         /*   if (userRole == "employee") {
                 approvedBtn.visibility = View.VISIBLE
                 deniedBtn.visibility = View.VISIBLE
 
@@ -85,7 +85,7 @@ class DonationAdapter (
                 approvedBtn.visibility = View.GONE
                 deniedBtn.visibility = View.GONE
             }
-
+*/
             return view
         }
 

@@ -67,6 +67,8 @@ class VolunteerScreen : Fragment() {
     // Navigation Button Set Up
     private fun setupButtons(view: View) {
         val volunteerAppButton = view.findViewById<Button>(R.id.volunteer_application_button)
+        val donationListView = view.findViewById<ListView>(R.id.application_status_listView)
+
         val firebaseHelper = FirebaseHelper(requireContext()) // Initialize FirebaseHelper
 
         volunteerAppButton.setOnClickListener {
@@ -82,6 +84,14 @@ class VolunteerScreen : Fragment() {
             } else {
                 Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
             }
+            else{
+                findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
+            }*/
+
+        }
+
+        donationListView.setOnClickListener {
+            findNavController().navigate(R.id.action_volunteerScreen_to_volunteerReview)
         }
     }
 

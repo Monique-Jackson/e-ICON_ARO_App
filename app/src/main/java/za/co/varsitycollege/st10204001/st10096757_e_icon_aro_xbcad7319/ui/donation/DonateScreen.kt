@@ -145,6 +145,10 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         collectionFormButton.setOnClickListener {
             findNavController().navigate(R.id.action_donateScreen_to_donationForm)
         }
+
+        listView.setOnClickListener {
+            findNavController().navigate(R.id.action_donateScreen_to_donationReview)
+        }
     }
 
 }
