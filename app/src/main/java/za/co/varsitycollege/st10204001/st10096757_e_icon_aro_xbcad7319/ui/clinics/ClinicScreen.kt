@@ -1,21 +1,21 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ListView
-import androidx.navigation.fragment.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 
 class ClinicScreen : Fragment() {
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
-
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
         // Inflate the layout for this fragment
         val rootView = inflater.inflate(R.layout.fragment_clinic_screen, container, false)
 
@@ -30,7 +30,6 @@ class ClinicScreen : Fragment() {
             Clinic("Siyahala Clinic", "Emithini Fruit & Veg stand, opposite mechanics", "079 672 6080", "Tuesday 10:00 - 11:00\nThursday 10:00 - 11:00"),
             Clinic("Philippi Clinic", "Sinqolamthi Street\nAt Inzame Zabantu Clinic", "079 672 6080", "Tuesday 11:30 - 12:30\nThursday 11:30 - 12:30"),
             Clinic("Gugulethu", "Cnr NY2 & NY3\nBehind SASSA", "079 672 6080", "Tuesday 14:00 - 15:00\nThursday 14:00 - 15:00"),
-
             Clinic("Samora Clinic", "Oliver Tambo dr\nNext to library, Samora", "060 771 8889", "Monday 10:00 - 11:00\nWednesday 10:00 - 11:00"),
             Clinic("Mfuleni", "O'nqubeloni Str\nNext to the hostel/flat", "060 771 8889", "Monday 11:30 - 12:30\nWednesday 11:30 - 12:30"),
             Clinic("Leiden Clinic", "Corner of Hindle Road & Delft Main Road\nOpposite McDonald's", "060 771 8889", "Monday 14:00 - 15:00\nWednesday 14:00 - 15:00"),
@@ -43,7 +42,7 @@ class ClinicScreen : Fragment() {
         val adapter = ClinicAdapter(requireContext(), clinics)
         clinicListView.adapter = adapter
 
-        // Added Manneng
+        // Map of clinic locations
         val latLngMap = mapOf(
             "Topcor Clinic" to Pair(-33.965, 18.554),
             "Nyanga Mau Mau Clinic" to Pair(-33.983, 18.587),
@@ -59,22 +58,18 @@ class ClinicScreen : Fragment() {
             "Delft South Clinic" to Pair(-33.972, 18.630)
         )
 
-        // In your ClinicScreen fragment
+        // Handle clinic item clicks to open Google Maps
         clinicListView.setOnItemClickListener { _, _, position, _ ->
-            Log.d("ClinicClick", "Item clicked at position: $position")
             val selectedClinic = clinics[position]
             val clinicLocation = latLngMap[selectedClinic.name]
 
             clinicLocation?.let {
-                val bundle = Bundle().apply {
-                    putDouble("latitude", it.first)
-                    putDouble("longitude", it.second)
-                    Log.d("ClinicLocation", "Latitude: ${it.first}, Longitude: ${it.second}")
-                }
-                findNavController().navigate(R.id.action_clinicScreen_to_clinicMap, bundle)
+                val uri = Uri.parse("geo:${it.first},${it.second}?q=${Uri.encode(selectedClinic.name)}")
+                val mapIntent = Intent(Intent.ACTION_VIEW, uri)
+                mapIntent.setPackage("com.google.android.apps.maps")
+                startActivity(mapIntent)
             }
         }
-        // END:added Manneng
 
         return rootView
     }
