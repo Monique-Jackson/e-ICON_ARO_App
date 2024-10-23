@@ -329,6 +329,21 @@ class FirebaseHelper (private val context: Context){
             onFailure(exception.message ?: "Error fetching application data")
         }
     }
+
+    fun checkUserConsent(userId: String, callback: (Boolean) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().getReference("Users/clients/$userId")
+
+        databaseReference.child("acceptedConsent").get().addOnSuccessListener { snapshot ->
+            if (snapshot.exists()) {
+                val acceptedConsent = snapshot.getValue(Boolean::class.java) ?: false
+                callback(acceptedConsent)
+            } else {
+                callback(false) // User data doesn't exist
+            }
+        }.addOnFailureListener {
+            callback(false) // Handle errors appropriately, e.g., show a toast or log
+        }
+    }
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
     // Method to subscribe/unsubscribe user
     fun toggleSubscription(userId: String, email: String, context: Context, callback: (Boolean, String) -> Unit) {

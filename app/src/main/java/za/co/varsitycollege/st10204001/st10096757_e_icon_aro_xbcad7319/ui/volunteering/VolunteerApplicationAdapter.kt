@@ -31,8 +31,8 @@ class VolunteerApplicationAdapter(
         val firstNameTextView = view.findViewById<TextView>(R.id.volunteer_name)
         val statusTextView = view.findViewById<TextView>(R.id.volunteer_status)
         val dateSubmittedTextView = view.findViewById<TextView>(R.id.application_date)
-        val approvedBtn = view.findViewById<ImageButton>(R.id.approved_btn)
-        val deniedBtn = view.findViewById<ImageButton>(R.id.denied_btn)
+        //val approvedBtn = view.findViewById<ImageButton>(R.id.approved_btn)
+        //val deniedBtn = view.findViewById<ImageButton>(R.id.denied_btn)
 
         application?.let {
             firstNameTextView.text = it.firstName
@@ -41,7 +41,7 @@ class VolunteerApplicationAdapter(
         }
 
         // Show/hide buttons based on user role
-        if (userRole == "employee") {
+        /*if (userRole == "employee") {
             approvedBtn.visibility = View.VISIBLE
             deniedBtn.visibility = View.VISIBLE
 
@@ -83,7 +83,7 @@ class VolunteerApplicationAdapter(
         } else {
             approvedBtn.visibility = View.GONE
             deniedBtn.visibility = View.GONE
-        }
+        }*/
 
         return view
     }
@@ -100,6 +100,5 @@ class VolunteerApplicationAdapter(
             }
         )
     }
-    //-----------------------------------------------For ListViewVounteer into donation page
-    //===============================================END:
+
 }
