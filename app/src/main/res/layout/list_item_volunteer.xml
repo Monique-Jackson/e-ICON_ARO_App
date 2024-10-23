@@ -51,23 +51,4 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <ImageButton
-        android:id="@+id/approved_btn"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/transparent"
-        android:contentDescription="@string/volunteer_approved"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_tick_checkbox" />
-
-    <ImageButton
-        android:id="@+id/denied_btn"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/transparent"
-        android:contentDescription="@string/volunteer_denied"
-        android:layout_marginStart="20dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_cross_checkbox" />
-
 </LinearLayout>
