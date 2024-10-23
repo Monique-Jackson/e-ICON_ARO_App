@@ -152,6 +152,30 @@
                     android:hint="@string/suburb" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- New section for adding a photo -->
+            <TextView
+                android:id="@+id/add_photo_textView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Add a photo (optional)"
+                android:textSize="16sp" />
+
+            <ImageView
+                android:id="@+id/photoImageView"
+                android:layout_width="200dp"
+                android:layout_height="200dp"
+                android:layout_marginTop="10dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/selectPhotoButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Select Photo" />
+
             <Button
                 android:id="@+id/submit_button"
                 android:layout_width="330dp"
