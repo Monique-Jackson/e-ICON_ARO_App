@@ -13,31 +13,32 @@
         android:id="@+id/notification_badge_imageView"
         android:layout_width="60dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="20dp"
+        android:layout_marginEnd="30dp"
         android:layout_weight="1"
         app:srcCompat="@drawable/notification_badge" />
 
     <LinearLayout
         android:layout_width="200dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="50dp"
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/volunteer_name"
+            android:id="@+id/donation_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
             android:fontFamily="@font/fredoka"
-            android:text="@string/volunteer_name"
+            android:text="@string/name"
             android:textColor="@color/black"
             android:textSize="18sp" />
 
         <TextView
-            android:id="@+id/volunteer_status"
+            android:id="@+id/donation_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fredoka"
-            android:text="@string/volunteer_status"
+            android:text="@string/status"
             android:textColor="@color/notification_grey"
             android:textSize="15sp" />
 
@@ -50,24 +51,5 @@
             android:textColor="@color/orange"
             android:textSize="12sp" />
     </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/approved_btn"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/transparent"
-        android:contentDescription="@string/volunteer_approved"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_tick_checkbox" />
-
-    <ImageButton
-        android:id="@+id/denied_btn"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/transparent"
-        android:contentDescription="@string/volunteer_denied"
-        android:layout_marginStart="20dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_cross_checkbox" />
 
 </LinearLayout>

@@ -64,6 +64,9 @@
         <action
             android:id="@+id/action_donateScreen_to_donationForm"
             app:destination="@id/donationForm" />
+        <action
+            android:id="@+id/action_donateScreen_to_donationReview"
+            app:destination="@id/donationReview" />
     </fragment>
     <fragment
         android:id="@+id/volunteerScreen"
@@ -79,6 +82,9 @@
         <action
             android:id="@+id/action_volunteerScreen_to_volunteerApplication"
             app:destination="@id/volunteerApplication" />
+        <action
+            android:id="@+id/action_volunteerScreen_to_volunteerReview"
+            app:destination="@id/volunteerReview" />
     </fragment>
     <fragment
         android:id="@+id/donationForm"
@@ -180,5 +186,40 @@
             android:id="@+id/action_clinicMap_to_clinicScreen"
             app:destination="@id/clinicScreen" />
     </fragment>
+
+    <action
+        android:id="@+id/action_global_charityScreen"
+        app:destination="@id/charityScreen" />
+
+    <action
+        android:id="@+id/action_global_donateScreen"
+        app:destination="@id/donateScreen" />
+
+    <action
+        android:id="@+id/action_global_volunteerScreen"
+        app:destination="@id/volunteerScreen" />
+
+    <action
+        android:id="@+id/action_global_clinicScreen"
+        app:destination="@id/clinicScreen" />
+    <fragment
+        android:id="@+id/volunteerReview"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerReview"
+        android:label="fragment_volunteer_review"
+        tools:layout="@layout/fragment_volunteer_review" >
+        <action
+            android:id="@+id/action_volunteerReview_to_volunteerScreen"
+            app:destination="@id/volunteerScreen" />
+    </fragment>
+    <fragment
+        android:id="@+id/donationReview"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationReview"
+        android:label="fragment_donation_review"
+        tools:layout="@layout/fragment_donation_review" >
+        <action
+            android:id="@+id/action_donationReview_to_donateScreen"
+            app:destination="@id/donateScreen" />
+    </fragment>
+
 
 </navigation>
