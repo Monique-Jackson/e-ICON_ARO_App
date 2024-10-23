@@ -2,23 +2,34 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:padding="10dp">
 
     <ImageView
         android:id="@+id/event_image"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:scaleType="fitCenter" />
+        android:layout_width="383dp"
+        android:layout_height="280dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_garden_tools"/>
     <TextView
-        android:id="@+id/title"
+        android:id="@+id/txtEventName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:text="Event Title"
-        android:textSize="16sp"
+        android:layout_marginStart="150dp"
+        android:text="Event Name"
+        android:textSize="20sp"
+        android:textStyle="bold"
         android:textColor="@android:color/black" />
+
+    <TextView
+        android:id="@+id/txtEventDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="150dp"
+        android:text="Event Date"
+        android:textSize="20sp" />
 
     <ImageButton
         android:id="@+id/download_image_button"
