@@ -18,7 +18,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfoAdapter
 
 class DonateScreen : Fragment(), OnMapReadyCallback {
 
@@ -26,6 +30,11 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
     private lateinit var collectionFormButton: Button
     private lateinit var listView: ListView
     private lateinit var sharedPreferences: SharedPreferences
+
+    private lateinit var adapter: VolunteerInfoAdapter
+
+    private lateinit var donationFormListView: ListView
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -39,6 +48,31 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
         // Initialize buttons
         setupButtons(view)
+
+
+        // Reference to the correct ListView using the view parameter
+        //listView = view.findViewById(R.id.donation_form_listView)
+
+        donationFormListView = view.findViewById(R.id.donation_form_listView)
+
+
+
+
+        // Retrieve volunteers from Firebase
+        FirebaseHelper(requireContext()).getVolunteers({ volunteers ->
+            adapter = VolunteerInfoAdapter(requireContext(), volunteers)
+            listView.adapter = adapter
+        }, { error ->
+            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+        })
+        val dummyVolunteers = listOf(
+            VolunteerInfo("John", "Doe", "Approved", System.currentTimeMillis().toString()),
+            VolunteerInfo("Jane", "Smith", "Pending", System.currentTimeMillis().toString())
+        )
+
+        adapter = VolunteerInfoAdapter(requireContext(), dummyVolunteers)
+        listView.adapter = adapter
+
 
         return view
     }

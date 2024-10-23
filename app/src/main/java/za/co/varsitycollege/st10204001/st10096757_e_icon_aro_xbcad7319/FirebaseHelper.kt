@@ -149,7 +149,6 @@ class FirebaseHelper (private val context: Context){
                 onFailure(exception.message ?: "Failed to retrieve user data.")
             }
     }
-
     //Firebase Volunteer Helper Section:
     fun saveVolunteerInfo(userId: String, volunteerInfo: VolunteerInfo, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
         // Create a unique application ID
@@ -523,6 +522,21 @@ class FirebaseHelper (private val context: Context){
 
 
 //======================================================== END:Donation=======================================================
+    //======================================================== volenteer print =======================================================
+fun getVolunteers(onSuccess: (List<VolunteerInfo>) -> Unit, onFailure: (String) -> Unit) {
+    val dbRef = FirebaseDatabase.getInstance().getReference("volunteers")
+    dbRef.get().addOnSuccessListener { snapshot ->
+        val volunteers = mutableListOf<VolunteerInfo>()
+        for (childSnapshot in snapshot.children) {
+            val volunteer = childSnapshot.getValue(VolunteerInfo::class.java)
+            volunteer?.let { volunteers.add(it) } // Ensure you're not adding nulls
+        }
+        Log.d("Firebase", "Volunteers retrieved: ${volunteers.size}") // Add this line
+        onSuccess(volunteers)
+    }.addOnFailureListener { exception ->
+        onFailure(exception.message ?: "Failed to retrieve volunteers")
+    }
+}
 
 
 }
