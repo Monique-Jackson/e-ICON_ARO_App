@@ -299,12 +299,12 @@ class DonationForm : Fragment() {
 
         // Validate input
         if (!isValidName(firstName)) {
-            Toast.makeText(requireContext(), "Please enter a valid first name (only one word).", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Please enter a valid first name (only one First Name word).", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (!isValidName(lastName)) {
-            Toast.makeText(requireContext(), "Please enter a valid last name (only one word).", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Please enter a valid last name (only one Last Name word).", Toast.LENGTH_SHORT).show()
             return
         }
 
