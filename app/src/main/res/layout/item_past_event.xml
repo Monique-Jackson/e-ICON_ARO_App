@@ -9,8 +9,8 @@
         android:id="@+id/event_image"
         android:layout_width="383dp"
         android:layout_height="280dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_garden_tools"/>
+        android:scaleType="fitCenter"/>
+
     <TextView
         android:id="@+id/txtEventName"
         android:layout_width="wrap_content"
