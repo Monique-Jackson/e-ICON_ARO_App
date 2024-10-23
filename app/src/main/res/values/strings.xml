@@ -155,4 +155,5 @@
         vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
     </string>
     <string name="status">Status</string>
+    <string name="upload_event">Upload Event</string>
 </resources>
