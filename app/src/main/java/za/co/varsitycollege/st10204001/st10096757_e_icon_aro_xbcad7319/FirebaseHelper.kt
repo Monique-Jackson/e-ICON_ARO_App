@@ -138,11 +138,13 @@ class FirebaseHelper (private val context: Context){
     //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
     //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        Log.d("FirebaseHelper", "Fetching full name for client with UID: $uid")
         database.child("clients").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
                     onSuccess(fullName)
+                    Log.d("FirebaseHelper", "Full name fetched: $fullName")
                 } else {
                     onFailure("User not found.")
                 }
@@ -153,11 +155,13 @@ class FirebaseHelper (private val context: Context){
     }
 
     fun getEmployeeFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        Log.d("FirebaseHelper", "Fetching full name for employee with UID: $uid")
         database.child("employees").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
                     onSuccess(fullName)
+                    Log.d("FirebaseHelper", "Full name fetched: $fullName")
                 } else {
                     onFailure("User not found.")
                 }

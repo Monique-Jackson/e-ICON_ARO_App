@@ -9,14 +9,13 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationView
 import com.google.firebase.auth.FirebaseAuth
 import androidx.appcompat.app.AppCompatDelegate
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
 
 class MainActivity : AppCompatActivity() {
@@ -58,61 +57,37 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Initialize NavController
-        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-        val navController = navHostFragment.navController
+        // Fetch the user's role after confirming they are logged in
+        currentUser?.let {
+            val email = it.email ?: return@let // Ensure you have an email
+            Log.d("MainActivity", "Checking role for user: $email")
 
-        // Navigate to the appropriate fragment based on user role
-        val userRole = intent.getStringExtra("userRole")
-        when (userRole) {
-            "client" -> navController.navigate(R.id.navigation_home)
-            "employee" -> navController.navigate(R.id.navigation_home) // Adjust for employee home fragment
-            else -> navController.navigate(R.id.navigation_home) // Default to home
+            val firebaseHelper = FirebaseHelper(this)
+            firebaseHelper.checkUserRole(email) { userRole ->
+                if (userRole != null) {
+                    Log.d("MainActivity", "User role found: $userRole")
+                    // Navigate to the appropriate fragment based on user role
+                    navigateToFragment(userRole)
+                    fetchUserName(it.uid, userRole)
+                } else {
+                    Log.d("MainActivity", "User role not recognized, defaulting to guest")
+                    navigateToFragment("guest")
+                    fetchUserName(it.uid, "guest")
+                }
+            }
         }
 
         // Setup Bottom Navigation
         val navView: BottomNavigationView = binding.navView
-        navView.setupWithNavController(navController)
-
-        // Handle Bottom Navigation item selection
-        navView.setOnNavigationItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.navigation_home -> {
-                    navController.navigate(R.id.navigation_home)
-                    true
-                }
-                R.id.donateScreen -> {
-                    navController.navigate(R.id.donateScreen)
-                    true
-                }
-                R.id.volunteerScreen -> {
-                    navController.navigate(R.id.volunteerScreen)
-                    true
-                }
-                R.id.charityScreen -> {
-                    navController.navigate(R.id.charityScreen)
-                    true
-                }
-                R.id.clinicScreen -> {
-                    navController.navigate(R.id.clinicScreen)
-                    true
-                }
-                else -> false
-            }
-        }
+        navView.setupWithNavController((supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController)
 
         // Set up NavigationView (sidebar) to work with the NavController
         val navViewDrawer: NavigationView = findViewById(R.id.nav_view_drawer)
-        navViewDrawer.setupWithNavController(navController)
+        navViewDrawer.setupWithNavController((supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController)
 
         // Find the TextView for the user's name in the sidebar header
         val headerView: View = navViewDrawer.getHeaderView(0) // Get the first header view
         lblUserName = headerView.findViewById(R.id.lblUserName)
-
-        // Update the user's name if logged in
-        currentUser?.let {
-            lblUserName.text = it.displayName ?: "Guest"
-        }
 
         // Handle menu item clicks from the side menu (NavigationView)
         navViewDrawer.setNavigationItemSelectedListener { menuItem ->
@@ -122,15 +97,15 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.lblNotification -> {
-                    navController.navigate(R.id.notificationsFragment)
+                    (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(R.id.notificationsFragment)
                     true
                 }
                 R.id.lblSettings -> {
-                    navController.navigate(R.id.settingsScreen)
+                    (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(R.id.settingsScreen)
                     true
                 }
                 R.id.lblAbout -> {
-                    navController.navigate(R.id.aboutScreen)
+                    (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(R.id.aboutScreen)
                     true
                 }
                 R.id.lblLogOut -> {
@@ -156,11 +131,47 @@ class MainActivity : AppCompatActivity() {
             }
             handled
         }
+    }
 
-        // Load SideBarHeader when the app starts
-        /*if (savedInstanceState == null) {
-            navController.navigate(R.id.sideBarHeader) // Navigate to SideBarHeader
-        }*/
+    private fun fetchUserName(uid: String, userRole: String) {
+        Log.d("MainActivity", "fetchUserName called with UID: $uid and role: $userRole")
+        val firebaseHelper = FirebaseHelper(this)
+
+        if (userRole == "client") {
+            Log.d("MainActivity", "Fetching full name for client with UID: $uid")
+            firebaseHelper.getUserFullName(uid, { fullName ->
+                lblUserName.text = fullName
+                Log.d("MainActivity", "Client name fetched: $fullName")
+            }, { error ->
+                Log.e("MainActivity", "Error fetching client name: $error")
+                lblUserName.text = "Guest"
+                Log.d("MainActivity", "Failed to fetch client name: $error")
+            })
+        } else if (userRole == "employee") {
+            Log.d("MainActivity", "Fetching full name for employee with UID: $uid")
+            firebaseHelper.getEmployeeFullName(uid, { fullName ->
+                lblUserName.text = fullName
+                Log.d("MainActivity", "Employee name fetched: $fullName")
+            }, { error ->
+                Log.e("MainActivity", "Error fetching employee name: $error")
+                lblUserName.text = "Guest"
+                Log.d("MainActivity", "Failed to fetch employee name: $error")
+            })
+        } else {
+            lblUserName.text = "Guest"
+        }
+    }
+
+    // Helper method to navigate based on user role
+    private fun navigateToFragment(userRole: String) {
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+
+        when (userRole) {
+            "client" -> navController.navigate(R.id.navigation_home)
+            "employee" -> navController.navigate(R.id.navigation_home) // Adjust for employee home fragment
+            else -> navController.navigate(R.id.navigation_home) // Default to home
+        }
     }
 
     // Enable or disable the drawer based on the fragment
