@@ -134,10 +134,26 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+
     //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
     //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
         database.child("clients").child(uid).child("fullName").get()
+            .addOnSuccessListener { dataSnapshot ->
+                if (dataSnapshot.exists()) {
+                    val fullName = dataSnapshot.value as String
+                    onSuccess(fullName)
+                } else {
+                    onFailure("User not found.")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to retrieve user data.")
+            }
+    }
+
+    fun getEmployeeFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        database.child("employees").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
