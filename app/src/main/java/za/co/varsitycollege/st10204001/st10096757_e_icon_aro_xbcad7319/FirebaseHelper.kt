@@ -650,7 +650,49 @@ class FirebaseHelper (private val context: Context){
         }
     }
 
+//-----------------------------------Picture
+private val storage = FirebaseStorage.getInstance()
 
+    fun uploadDonationImage(userId: String, imageUri: Uri, callback: (String?) -> Unit) {
+        val timestamp = System.currentTimeMillis()
+        val imagePath = "donations/$userId/images/$timestamp.jpg"
+        val storageRef = storage.reference.child(imagePath)
+
+        storageRef.putFile(imageUri)
+            .continueWithTask { task ->
+                if (!task.isSuccessful) {
+                    task.exception?.let { throw it }
+                }
+                storageRef.downloadUrl
+            }
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val downloadUrl = task.result.toString()
+                    callback(downloadUrl)
+                } else {
+                    callback(null)
+                }
+            }
+    }
+
+     fun uploadImageToFirebase(uri: Uri, onSuccess: (String) -> Unit, onFailure: () -> Unit) {
+        val storageReference = FirebaseStorage.getInstance().reference
+        val fileReference = storageReference.child("donation_images/${System.currentTimeMillis()}.jpg")
+
+        fileReference.putFile(uri)
+            .addOnSuccessListener {
+                fileReference.downloadUrl.addOnSuccessListener { downloadUri ->
+                    onSuccess(downloadUri.toString())
+                }.addOnFailureListener {
+                    onFailure()
+                }
+            }.addOnFailureListener {
+                onFailure()
+            }
+    }
+
+
+//====================================END:     Picture
 }
 
 
