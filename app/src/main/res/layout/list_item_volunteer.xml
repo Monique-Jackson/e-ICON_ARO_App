@@ -13,12 +13,13 @@
         android:id="@+id/notification_badge_imageView"
         android:layout_width="60dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="20dp"
+        android:layout_marginEnd="30dp"
         android:layout_weight="1"
         app:srcCompat="@drawable/notification_badge" />
 
     <LinearLayout
         android:layout_width="200dp"
+        android:layout_marginEnd="50dp"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
@@ -50,24 +51,5 @@
             android:textColor="@color/orange"
             android:textSize="12sp" />
     </LinearLayout>
-
-    <ImageButton
-        android:id="@+id/approved_btn"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/transparent"
-        android:contentDescription="@string/volunteer_approved"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_tick_checkbox" />
-
-    <ImageButton
-        android:id="@+id/denied_btn"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/transparent"
-        android:contentDescription="@string/volunteer_denied"
-        android:layout_marginStart="20dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_cross_checkbox" />
 
 </LinearLayout>

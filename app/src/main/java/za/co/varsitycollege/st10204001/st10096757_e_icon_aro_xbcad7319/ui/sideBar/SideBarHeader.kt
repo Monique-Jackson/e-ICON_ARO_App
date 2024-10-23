@@ -14,6 +14,8 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContentProviderCompat
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.navigation.fragment.findNavController
@@ -27,9 +29,6 @@ class SideBarHeader : Fragment() {
     private lateinit var firebaseHelper: FirebaseHelper
     private lateinit var auth: FirebaseAuth
     private lateinit var userNameTextView: TextView
-    private lateinit var imageProfile: ImageView
-    private val PICK_IMAGE_REQUEST = 1
-    private lateinit var imageUri: Uri
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -38,91 +37,80 @@ class SideBarHeader : Fragment() {
         // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_side_bar_header, container, false)
 
-        // Set up click listeners
-        setupClickListeners(view)
+        // Initialize FirebaseAuth and FirebaseHelper
+        auth = FirebaseAuth.getInstance()
+        firebaseHelper = FirebaseHelper(requireContext())
 
-        // Load user name and profile image
+        // Initialize userNameTextView
+        userNameTextView = view.findViewById(R.id.lblUserName)
+
+        // Load user info
         loadUserInfo()
 
         return view
     }
 
-    //Method for onClickListeners for Buttons
-    private fun setupClickListeners(view: View) {
-        // Initialize FirebaseAuth
-        auth = FirebaseAuth.getInstance()
-        firebaseHelper = FirebaseHelper(requireContext())
-
-        userNameTextView = view.findViewById(R.id.lblUserName)
-        imageProfile = view.findViewById(R.id.imageProfile)
-
-        imageProfile.setOnClickListener {
-            openFileChooser()
-        }
-
-    }
-
     private fun loadUserInfo() {
-        val uid = auth.currentUser?.uid
-        if (uid != null) {
-            // Load user full name
-            firebaseHelper.getUserFullName(uid, { fullName ->
-                userNameTextView.text = fullName
-            }, { errorMessage ->
-                userNameTextView.text = "Error loading name: $errorMessage"
-                Log.e("SideBarHeader", "Error loading name: $errorMessage")
-            })
+        val user = auth.currentUser
+        if (user != null) {
+            Log.d("SideBarHeader", "User is authenticated: ${user.email}")
 
-            // Load profile image
-            firebaseHelper.getProfileImageUrl(uid, { imageUrl ->
-                if (imageUrl != null) {
-                    // Use Glide or Picasso to load the image
-                    Glide.with(this).load(imageUrl).into(imageProfile)
-                } else {
-                    imageProfile.setImageResource(R.drawable.ic_profile)
+            // Load user email
+            val email = user.email
+            if (email != null) {
+                Log.d("SideBarHeader", "Loading role for email: $email")
+                // Load user role
+                firebaseHelper.checkUserRole(email) { role ->
+                    Log.d("SideBarHeader", "Role found: $role")
+                    when (role) {
+                        "client" -> {
+                            Log.d("SideBarHeader", "Loading client info for UID: ${user.uid}")
+                            loadClientInfo(user.uid)
+                        }
+                        "employee" -> {
+                            Log.d("SideBarHeader", "Loading employee info for UID: ${user.uid}")
+                            loadEmployeeInfo(user.uid)
+                        }
+                        else -> {
+                            Log.e("SideBarHeader", "Unknown role: $role")
+                            handleError("Unknown role: $role")
+                        }
+                    }
                 }
-            }, { errorMessage ->
-                imageProfile.setImageResource(R.drawable.ic_profile) // Show a default image
-                Toast.makeText(requireContext(), "Error loading profile image: $errorMessage", Toast.LENGTH_SHORT).show()
-                Log.e("SideBarHeader", "Error loading profile image: $errorMessage")
-            })
+            } else {
+                Log.e("SideBarHeader", "User email is null")
+                handleError("User email is null")
+            }
         } else {
             userNameTextView.text = "User not authenticated"
             Log.e("SideBarHeader", "User not authenticated")
         }
     }
 
-    private fun openFileChooser() {
-        val intent = Intent()
-        intent.type = "image/*"
-        intent.action = Intent.ACTION_GET_CONTENT
-        startActivityForResult(intent, PICK_IMAGE_REQUEST)
+    private fun loadClientInfo(clientId: String) {
+        Log.d("SideBarHeader", "Fetching client full name for client ID: $clientId")
+        firebaseHelper.getUserFullName(clientId, { fullName ->
+            Log.d("SideBarHeader", "Client full name retrieved: $fullName")
+            userNameTextView.text = fullName
+        }, { errorMessage ->
+            Log.e("SideBarHeader", "Error loading client name: $errorMessage")
+            handleError("Error loading client name: $errorMessage")
+        })
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
+    private fun loadEmployeeInfo(employeeId: String) {
+        Log.d("SideBarHeader", "Fetching employee full name for employee ID: $employeeId")
+        firebaseHelper.getEmployeeFullName(employeeId, { fullName ->
+            Log.d("SideBarHeader", "Employee full name retrieved: $fullName")
+            userNameTextView.text = fullName
+        }, { errorMessage ->
+            Log.e("SideBarHeader", "Error loading employee name: $errorMessage")
+            handleError("Error loading employee name: $errorMessage")
+        })
+    }
 
-        if (requestCode == PICK_IMAGE_REQUEST && resultCode == Activity.RESULT_OK && data != null && data.data != null) {
-            imageUri = data.data!!
-            imageProfile.setImageURI(imageUri)
-
-            // Upload image and save URL
-            val uid = auth.currentUser?.uid
-            if (uid != null) {
-                firebaseHelper.uploadProfileImageToFirebaseStorage(uid, imageUri, { imageUrl ->
-                    firebaseHelper.saveProfileImageUrl(uid, imageUrl, {
-                        Toast.makeText(requireContext(), "Profile image uploaded successfully!", Toast.LENGTH_SHORT).show()
-                    }, { errorMessage ->
-                        Toast.makeText(requireContext(), "Failed to save image URL: $errorMessage", Toast.LENGTH_SHORT).show()
-                        Log.e("SideBarHeader", "Failed to save image URL: $errorMessage")
-                    })
-                }, { errorMessage ->
-                    Toast.makeText(requireContext(), "Failed to upload image: $errorMessage", Toast.LENGTH_SHORT).show()
-                    Log.e("SideBarHeader", "Failed to upload image: $errorMessage")
-                })
-            } else {
-                Toast.makeText(requireContext(), "User not authenticated. Cannot upload image.", Toast.LENGTH_SHORT).show()
-            }
-        }
+    private fun handleError(message: String) {
+        userNameTextView.text = message
+        Log.e("SideBarHeader", message)
     }
 }

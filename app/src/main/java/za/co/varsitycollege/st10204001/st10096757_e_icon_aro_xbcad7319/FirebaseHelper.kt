@@ -3,6 +3,7 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.database.DataSnapshot
@@ -14,7 +15,10 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
+import kotlinx.coroutines.tasks.await
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
@@ -22,6 +26,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+//(private val database: DatabaseReference = FirebaseDatabase.getInstance().getReference("Users"))
+//(private val context: Context)
 class FirebaseHelper (private val context: Context){
 
     private val databaseFire: FirebaseFirestore = Firebase.firestore
@@ -129,14 +135,28 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+
     //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
+    // Function to retrieve volunteer info
+    suspend fun getVolunteerInfo(clientId: String, applicationId: String): VolunteerInfo? {
+        return try {
+            val snapshot = database.child("clients/$clientId/volunteer/$applicationId").get().await()
+            snapshot.getValue(VolunteerInfo::class.java)
+        } catch (e: Exception) {
+            Log.e("FirebaseHelper", "Error fetching volunteer info: ${e.message}")
+            null
+        }
+    }
+
     //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        Log.d("FirebaseHelper", "Fetching full name for client with UID: $uid")
         database.child("clients").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
                     onSuccess(fullName)
+                    Log.d("FirebaseHelper", "Full name fetched: $fullName")
                 } else {
                     onFailure("User not found.")
                 }
@@ -146,6 +166,22 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+    fun getEmployeeFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        Log.d("FirebaseHelper", "Fetching full name for employee with UID: $uid")
+        database.child("employees").child(uid).child("fullName").get()
+            .addOnSuccessListener { dataSnapshot ->
+                if (dataSnapshot.exists()) {
+                    val fullName = dataSnapshot.value as String
+                    onSuccess(fullName)
+                    Log.d("FirebaseHelper", "Full name fetched: $fullName")
+                } else {
+                    onFailure("User not found.")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to retrieve user data.")
+            }
+    }
     //Firebase Volunteer Helper Section:
     fun saveVolunteerInfo(userId: String, volunteerInfo: VolunteerInfo, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
         // Create a unique application ID
@@ -307,6 +343,21 @@ class FirebaseHelper (private val context: Context){
             }
         }.addOnFailureListener { exception ->
             onFailure(exception.message ?: "Error fetching application data")
+        }
+    }
+
+    fun checkUserConsent(userId: String, callback: (Boolean) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().getReference("Users/clients/$userId")
+
+        databaseReference.child("acceptedConsent").get().addOnSuccessListener { snapshot ->
+            if (snapshot.exists()) {
+                val acceptedConsent = snapshot.getValue(Boolean::class.java) ?: false
+                callback(acceptedConsent)
+            } else {
+                callback(false) // User data doesn't exist
+            }
+        }.addOnFailureListener {
+            callback(false) // Handle errors appropriately, e.g., show a toast or log
         }
     }
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------
@@ -495,7 +546,184 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+    //---------------------------------------------------- Donation  ---------------------------------------------------------
+    fun saveDonation(userId: String, donationDataModel: DonationDataModel, context: Context, callback: (Boolean) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().reference
+        val donationId = databaseReference.push().key
+        val donationRef = databaseReference.child("Users")
+            .child("clients")
+            .child(userId)
+            .child("donations")
+            .child(donationId ?: "")
 
+        donationRef.setValue(donationDataModel).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                Toast.makeText(context, "Donation saved successfully!", Toast.LENGTH_SHORT).show()
+                callback(true)  // Indicate success
+            } else {
+                Toast.makeText(context, "Failed to save donation.", Toast.LENGTH_SHORT).show()
+                callback(false)  // Indicate failure
+            }
+        }
+    }
+
+
+
+//======================================================== END:Donation=======================================================
+    //======================================================== volenteer print =======================================================
+/*fun getVolunteers(onSuccess: (List<DonationDataModel>) -> Unit, onFailure: (String) -> Unit) {
+    val dbRef = FirebaseDatabase.getInstance().getReference("donations")
+    dbRef.get().addOnSuccessListener { snapshot ->
+        val donors = mutableListOf<DonationDataModel>()
+        for (childSnapshot in snapshot.children) {
+            val volunteer = childSnapshot.getValue(DonationDataModel::class.java)
+            volunteer?.let { donors.add(it) } // Ensure you're not adding nulls
+        }
+        Log.d("Firebase", "Donors retrieved: ${donors.size}") // Add this line
+        onSuccess(donors)
+    }.addOnFailureListener { exception ->
+        onFailure(exception.message ?: "Failed to retrieve donors")
+    }
+}*/
+
+    fun getDonationApplications(userId: String, role: String, onSuccess: (List<DonationApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        if (role == "employee") {
+            // For employees, fetch all pending applications from all clients
+            val dbRef = database.child("clients")
+
+            dbRef.get().addOnSuccessListener { clientsSnapshot ->
+                val allPendingApplications = mutableListOf<DonationApplicationData>()
+                Log.d("DonationApps", "Clients Snapshot Count: ${clientsSnapshot.childrenCount}")
+
+                for (clientSnapshot in clientsSnapshot.children) {
+                    val clientId = clientSnapshot.key // Get the client ID
+                    Log.d("DonationApps", "Processing client: $clientId")
+
+                    val donationApplications = clientSnapshot.child("donations")
+                    donationApplications.children.mapNotNull { childSnapshot ->
+                        // Get the application ID as key
+                        val applicationId = childSnapshot.key ?: return@mapNotNull null
+                        val applicationData = childSnapshot.getValue(DonationApplicationData::class.java)
+
+                        if (applicationData != null) {
+                            Log.d("DonationApps", "Found application: ID: $applicationId, First Name: ${applicationData.firstName}, Status: ${applicationData.status}")
+                            // Include clientId when creating VolunteerApplicationData
+                            applicationData.copy(applicationId = applicationId, clientId = clientId) // Add clientId
+                        } else {
+                            Log.e("DonationApps", "No application data found for Application ID: $applicationId")
+                            null
+                        }
+                    }.filter { it.status == "pending" }.let {
+                        allPendingApplications.addAll(it)
+                    }
+                }
+
+                Log.d("DonationApps", "Total Pending Applications: ${allPendingApplications.size}")
+                onSuccess(allPendingApplications)
+            }.addOnFailureListener { exception ->
+                Log.e("DonationApps", "Error retrieving applications: ${exception.message}")
+                onFailure(exception.message ?: "Error retrieving applications")
+            }
+        } else {
+            // For clients, fetch only their own pending applications
+            val dbRef = database.child("clients").child(userId).child("donations")
+
+            dbRef.get().addOnSuccessListener { snapshot ->
+                Log.d("DonationApps", "Client's Donation Applications Count: ${snapshot.childrenCount}")
+                val applications = snapshot.children.mapNotNull { childSnapshot ->
+                    val applicationId = childSnapshot.key ?: return@mapNotNull null
+                    val applicationData = childSnapshot.getValue(DonationApplicationData::class.java)
+
+                    Log.d("DonationApps", "Found application: ID: $applicationId, First Name: ${applicationData?.firstName}, Status: ${applicationData?.status}")
+                    applicationData?.copy(applicationId = applicationId, clientId = userId) // Use userId as clientId
+                }
+
+                val pendingApplications = applications.filter { it.status == "pending" }
+                Log.d("DonationApps", "Total Pending Applications for Client: ${pendingApplications.size}")
+                onSuccess(pendingApplications)
+            }.addOnFailureListener { exception ->
+                Log.e("DonationApps", "Error retrieving applications: ${exception.message}")
+                onFailure(exception.message ?: "Error retrieving applications")
+            }
+        }
+    }
+
+    fun updateDonationStatus(clientId: String, applicationId: String, newStatus: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        // Correct reference to the existing application status
+        val dbRef = database.child("clients").child(clientId).child("donations").child(applicationId)
+
+        Log.d("UpdateStatus", "Updating status for Application ID: $applicationId under Client ID: $clientId to Status: $newStatus")
+
+        // Update the status field
+        dbRef.child("status").setValue(newStatus)
+            .addOnSuccessListener {
+                Log.d("UpdateStatus", "Successfully updated status to $newStatus for Application ID: $applicationId")
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                Log.e("UpdateStatus", "Failed to update status: ${exception.message}")
+                onFailure(exception.message ?: "Failed to update status.")
+            }
+    }
+
+    fun getDonationApplicationData(clientId: String, applicationId: String, onSuccess: (VolunteerApplicationData) -> Unit, onFailure: (String) -> Unit) {
+        val dbRef = database.child("clients").child(clientId).child("donations").child(applicationId)
+
+        dbRef.get().addOnSuccessListener { snapshot ->
+            val applicationData = snapshot.getValue(VolunteerApplicationData::class.java)
+            if (applicationData != null) {
+                onSuccess(applicationData)
+            } else {
+                onFailure("Application not found")
+            }
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Error fetching application data")
+        }
+    }
+
+//-----------------------------------Picture
+private val storage = FirebaseStorage.getInstance()
+
+    fun uploadDonationImage(userId: String, imageUri: Uri, callback: (String?) -> Unit) {
+        val timestamp = System.currentTimeMillis()
+        val imagePath = "donations/$userId/images/$timestamp.jpg"
+        val storageRef = storage.reference.child(imagePath)
+
+        storageRef.putFile(imageUri)
+            .continueWithTask { task ->
+                if (!task.isSuccessful) {
+                    task.exception?.let { throw it }
+                }
+                storageRef.downloadUrl
+            }
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val downloadUrl = task.result.toString()
+                    callback(downloadUrl)
+                } else {
+                    callback(null)
+                }
+            }
+    }
+
+     fun uploadImageToFirebase(uri: Uri, onSuccess: (String) -> Unit, onFailure: () -> Unit) {
+        val storageReference = FirebaseStorage.getInstance().reference
+        val fileReference = storageReference.child("donation_images/${System.currentTimeMillis()}.jpg")
+
+        fileReference.putFile(uri)
+            .addOnSuccessListener {
+                fileReference.downloadUrl.addOnSuccessListener { downloadUri ->
+                    onSuccess(downloadUri.toString())
+                }.addOnFailureListener {
+                    onFailure()
+                }
+            }.addOnFailureListener {
+                onFailure()
+            }
+    }
+
+
+//====================================END:     Picture
 }
 
 

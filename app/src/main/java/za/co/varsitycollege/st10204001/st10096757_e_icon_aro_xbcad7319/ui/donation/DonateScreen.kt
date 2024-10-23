@@ -18,7 +18,13 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationAdapter
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
+
 
 class DonateScreen : Fragment(), OnMapReadyCallback {
 
@@ -26,6 +32,10 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
     private lateinit var collectionFormButton: Button
     private lateinit var listView: ListView
     private lateinit var sharedPreferences: SharedPreferences
+
+
+    private lateinit var donationFormListView: ListView
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -39,8 +49,55 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
         // Initialize buttons
         setupButtons(view)
+        loadDonationApplications(view)
+
+        // Reference to the correct ListView using the view parameter
+        //listView = view.findViewById(R.id.donation_form_listView)
+
+        donationFormListView = view.findViewById(R.id.donation_form_listView)
+
+
+
+
+        // Retrieve volunteers from Firebase
+        /*FirebaseHelper(requireContext()).getVolunteers({ volunteers ->
+            adapter = DonationAdapter(requireContext(), volunteers)
+            listView.adapter = adapter
+        }, { error ->
+            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+        })
+        val dummyVolunteers = listOf(
+            VolunteerInfo("John", "Doe", "Approved", System.currentTimeMillis().toString()),
+            VolunteerInfo("Jane", "Smith", "Pending", System.currentTimeMillis().toString())
+        )
+
+        adapter = VolunteerInfoAdapter(requireContext(), dummyVolunteers)
+        listView.adapter = adapter*/
+
 
         return view
+    }
+
+    private fun loadDonationApplications(view: View) {
+        val firebaseHelper = FirebaseHelper(requireContext())
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+        if (userId != null) {
+            // Get the user role first
+            firebaseHelper.checkUserRole(FirebaseAuth.getInstance().currentUser?.email ?: "") { role ->
+                if (role != null) {
+                    firebaseHelper.getDonationApplications(userId, role, { applications ->
+                        val listView = view.findViewById<ListView>(R.id.donation_form_listView)
+                        val adapter = DonationAdapter(requireContext(), applications, role)
+                        listView.adapter = adapter
+                    }, { error ->
+                        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                    })
+                }
+            }
+        } else {
+            Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
+        }
     }
 
 // Method to change the background and text colour
@@ -87,6 +144,10 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
         collectionFormButton.setOnClickListener {
             findNavController().navigate(R.id.action_donateScreen_to_donationForm)
+        }
+
+        listView.setOnClickListener {
+            findNavController().navigate(R.id.action_donateScreen_to_donationReview)
         }
     }
 
