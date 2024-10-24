@@ -15,6 +15,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
+import kotlinx.coroutines.tasks.await
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
@@ -134,14 +135,45 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+
     //---------------------------------------------------- VOLUNTEER METHODS ---------------------------------------------------------
+    // Function to retrieve volunteer info
+    suspend fun getVolunteerInfo(clientId: String, applicationId: String): VolunteerInfo? {
+        return try {
+            val snapshot = database.child("clients/$clientId/volunteer/$applicationId").get().await()
+            snapshot.getValue(VolunteerInfo::class.java)
+        } catch (e: Exception) {
+            Log.e("FirebaseHelper", "Error fetching volunteer info: ${e.message}")
+            null
+        }
+    }
+
     //Gets user's full name for consent form
     fun getUserFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        Log.d("FirebaseHelper", "Fetching full name for client with UID: $uid")
         database.child("clients").child(uid).child("fullName").get()
             .addOnSuccessListener { dataSnapshot ->
                 if (dataSnapshot.exists()) {
                     val fullName = dataSnapshot.value as String
                     onSuccess(fullName)
+                    Log.d("FirebaseHelper", "Full name fetched: $fullName")
+                } else {
+                    onFailure("User not found.")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to retrieve user data.")
+            }
+    }
+
+    fun getEmployeeFullName(uid: String, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        Log.d("FirebaseHelper", "Fetching full name for employee with UID: $uid")
+        database.child("employees").child(uid).child("fullName").get()
+            .addOnSuccessListener { dataSnapshot ->
+                if (dataSnapshot.exists()) {
+                    val fullName = dataSnapshot.value as String
+                    onSuccess(fullName)
+                    Log.d("FirebaseHelper", "Full name fetched: $fullName")
                 } else {
                     onFailure("User not found.")
                 }
@@ -311,6 +343,21 @@ class FirebaseHelper (private val context: Context){
             }
         }.addOnFailureListener { exception ->
             onFailure(exception.message ?: "Error fetching application data")
+        }
+    }
+
+    fun checkUserConsent(userId: String, callback: (Boolean) -> Unit) {
+        val databaseReference = FirebaseDatabase.getInstance().getReference("Users/clients/$userId")
+
+        databaseReference.child("acceptedConsent").get().addOnSuccessListener { snapshot ->
+            if (snapshot.exists()) {
+                val acceptedConsent = snapshot.getValue(Boolean::class.java) ?: false
+                callback(acceptedConsent)
+            } else {
+                callback(false) // User data doesn't exist
+            }
+        }.addOnFailureListener {
+            callback(false) // Handle errors appropriately, e.g., show a toast or log
         }
     }
     // ------------------------------------------ NEWSLETTER SUBSCRIPTION -----------------------------------------------

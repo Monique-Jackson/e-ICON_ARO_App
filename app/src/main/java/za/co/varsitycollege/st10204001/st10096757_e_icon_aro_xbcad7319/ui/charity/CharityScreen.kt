@@ -19,6 +19,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.Clinic
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicAdapter
+import java.time.LocalDate
 
 class CharityScreen : Fragment() {
 
@@ -39,8 +42,20 @@ class CharityScreen : Fragment() {
         firebaseHelper = FirebaseHelper(requireContext())
         setupClickListeners(view)
 
-        // Load past events
-        loadPastEvents()
+        // Initialize ListView
+        val pastListView = view?.findViewById<ListView>(R.id.past_events_listView)
+
+        // Sample data for clinics
+        val events = listOf(
+            Event("World Animal Day Breakfast", LocalDate.of(2024, 10, 4), R.drawable.past_event_breakfast),
+            Event("Annual ARO Golf Day", LocalDate.of(2024, 10, 25), R.drawable.past_event_golf_day)
+        )
+
+        // Set up the adapter
+        val adapter = PastEventsAdapter(requireContext(), events)
+        if (pastListView != null) {
+            pastListView.adapter = adapter
+        }
 
         // Check user role to set button visibility
         checkUserRole()
@@ -50,6 +65,7 @@ class CharityScreen : Fragment() {
 
         return view
     }
+
     // This will force the background colour to change manually
     private fun applyThemeToAllViews(view: View?) {
         view?.let {
@@ -108,10 +124,6 @@ private fun setupClickListeners(view: View) {
     }
 
     private fun toggleVisibility() {
-        // Imrah's
-    }
-
-    private fun loadPastEvents() {
         // Imrah's
     }
 

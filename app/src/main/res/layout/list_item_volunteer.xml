@@ -13,12 +13,13 @@
         android:id="@+id/notification_badge_imageView"
         android:layout_width="60dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="20dp"
+        android:layout_marginEnd="30dp"
         android:layout_weight="1"
         app:srcCompat="@drawable/notification_badge" />
 
     <LinearLayout
         android:layout_width="200dp"
+        android:layout_marginEnd="50dp"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 

@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
@@ -15,6 +14,7 @@ import android.content.SharedPreferences
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
@@ -37,18 +37,20 @@ class VolunteerScreen : Fragment() {
 
         return view
     }
-// This forces the text colour to change to white
-private fun applyThemeToAllViews(view: View) {
-    val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
 
-    // Traverse view hierarchy and update each view accordingly
-    if (isDarkModeOn) {
-        traverseAndApplyTheme(view, R.color.black, R.color.white)
-    } else {
-        traverseAndApplyTheme(view, R.color.white, R.color.black)
+    // This forces the text colour to change to white
+    private fun applyThemeToAllViews(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+
+        // Traverse view hierarchy and update each view accordingly
+        if (isDarkModeOn) {
+            traverseAndApplyTheme(view, R.color.black, R.color.white)
+        } else {
+            traverseAndApplyTheme(view, R.color.white, R.color.black)
+        }
     }
-}
-// This changes the linearlayout, text and listview colours to dark mode
+
+    // This changes the linearlayout, text and listview colours to dark mode
     private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
         when (view) {
             is LinearLayout -> view.setBackgroundColor(resources.getColor(bgColorResId, null))
@@ -62,23 +64,30 @@ private fun applyThemeToAllViews(view: View) {
         }
     }
 
-    //Navigation Button Set Up
+    // Navigation Button Set Up
     private fun setupButtons(view: View) {
         val volunteerAppButton = view.findViewById<Button>(R.id.volunteer_application_button)
-        val listView = view.findViewById<ListView>(R.id.application_status_listView)
+        val donationListView = view.findViewById<ListView>(R.id.application_status_listView)
 
+        val firebaseHelper = FirebaseHelper(requireContext()) // Initialize FirebaseHelper
 
         volunteerAppButton.setOnClickListener {
-            findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
-
-           /* if()
-            {
-                findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
+            val userId = FirebaseAuth.getInstance().currentUser?.uid
+            if (userId != null) {
+                firebaseHelper.checkUserConsent(userId) { hasAcceptedConsent ->
+                    if (hasAcceptedConsent) {
+                        findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
+                    } else {
+                        findNavController().navigate(R.id.action_volunteerScreen_to_consentForm)
+                    }
+                }
+            } else {
+                Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
             }
-            else{
-                findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
-            }*/
+        }
 
+        donationListView.setOnItemClickListener { parent, view, position, id ->
+            findNavController().navigate(R.id.action_volunteerScreen_to_volunteerReview)
         }
     }
 

@@ -241,10 +241,31 @@ class VolunteerApplication : Fragment() {
 
         if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || phoneNumber.isEmpty() ||
             streetAddress.isEmpty() || suburb.isEmpty() || whyWork.isEmpty() ||
-            communityHours.isEmpty() || startDate.isEmpty() || endDate.isEmpty() ||
             emergencyName.isEmpty() || emergencyRelationship.isEmpty() ||
             emergencyNumber.isEmpty()) {
             return Pair(false, "Please fill in all required fields.")
+        }
+
+        // Validate visible fields
+        if (communityHoursEditText.visibility == View.VISIBLE && communityHours.isEmpty()) {
+            return Pair(false, "Community hours must be filled when visible.")
+        }
+        if (startDateEditText.visibility == View.VISIBLE && startDate.isEmpty()) {
+            return Pair(false, "Start date must be filled when visible.")
+        }
+        if (endDateEditText.visibility == View.VISIBLE && endDate.isEmpty()) {
+            return Pair(false, "End date must be filled when visible.")
+        }
+        if (referenceNameEditText.visibility == View.VISIBLE && referenceName.isEmpty()) {
+            return Pair(false, "Reference name must be filled when visible.")
+        }
+        if (referenceNumberEditText.visibility == View.VISIBLE) {
+            if (referenceNumber.isEmpty()) {
+                return Pair(false, "Reference number must be filled when visible.")
+            }
+            if (referenceNumber.length != 10 || !referenceNumber.all { it.isDigit() }) {
+                return Pair(false, "Reference number must be 10 digits long and contain only digits.")
+            }
         }
 
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
@@ -252,7 +273,7 @@ class VolunteerApplication : Fragment() {
         }
 
         // Validate phone number, reference number, and emergency number
-        val numbers = listOf(phoneNumber, referenceNumber, emergencyNumber)
+        val numbers = listOf(phoneNumber, emergencyNumber)
 
         for (number in numbers) {
             if (!number.all { it.isDigit() }) {
@@ -263,22 +284,24 @@ class VolunteerApplication : Fragment() {
             }
         }
 
-        // Validate date order
-        val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-        return try {
-            val start = dateFormat.parse(startDate)
-            val end = dateFormat.parse(endDate)
+        // Validate date order if both dates are visible
+        if (startDateEditText.visibility == View.VISIBLE && endDateEditText.visibility == View.VISIBLE) {
+            val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            return try {
+                val start = dateFormat.parse(startDate)
+                val end = dateFormat.parse(endDate)
 
-            if (end.before(start)) {
-                Pair(false, "End date cannot be before start date.")
-            } else {
-                Pair(true, "")
+                if (end.before(start)) {
+                    Pair(false, "End date cannot be before start date.")
+                } else {
+                    Pair(true, "")
+                }
+            } catch (e: Exception) {
+                Pair(false, "Invalid date format.")
             }
-        } catch (e: Exception) {
-            Pair(false, "Invalid date format.")
         }
 
-        return Pair(true, "")
+        return Pair(true, "") // All validations passed
     }
 
     //Method for onClickListeners for Buttons
@@ -358,21 +381,18 @@ class VolunteerApplication : Fragment() {
         }
     }
 
-    private fun enableCommunityFields(isEnabled: Boolean) {
-        communityHoursEditText.isEnabled = isEnabled
-        startDateEditText.isEnabled = isEnabled
-        endDateEditText.isEnabled = isEnabled
-        referenceNameEditText.isEnabled = isEnabled
-        referenceNumberEditText.isEnabled = isEnabled
+    private fun enableCommunityFields(isVisible: Boolean) {
+        val fields = listOf(
+            communityHoursEditText,
+            startDateEditText,
+            endDateEditText,
+            referenceNameEditText,
+            referenceNumberEditText
+        )
 
-        // Optionally, you can clear the fields when disabling them
-        if (!isEnabled) {
-            communityHoursEditText.text?.clear()
-            startDateEditText.text?.clear()
-            endDateEditText.text?.clear()
-            referenceNameEditText.text?.clear()
-            referenceNumberEditText.text?.clear()
-
+        fields.forEach { field ->
+            field.visibility = if (isVisible) View.VISIBLE else View.GONE
+            if (!isVisible) field.text?.clear() // Clear text when hiding
         }
     }
 

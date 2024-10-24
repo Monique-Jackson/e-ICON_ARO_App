@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -23,16 +24,21 @@ import android.content.Context
 import android.content.Context.NOTIFICATION_SERVICE
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.getSystemService
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import java.util.jar.Manifest
 
 class CreateNotification : Fragment() {
 
@@ -43,7 +49,7 @@ class CreateNotification : Fragment() {
 
     private lateinit var sharedPreferences: SharedPreferences
 
-    override fun onCreateView(
+     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
@@ -93,7 +99,7 @@ class CreateNotification : Fragment() {
             val description = editTextNotificationDescription.text.toString()
 
             if (description.isNotBlank()) {
-               // createFloatNotification(title, description)
+                createNotification()
             } else {
                 Toast.makeText(requireContext(), "Please enter a description", Toast.LENGTH_SHORT).show()
             }
@@ -137,6 +143,8 @@ class CreateNotification : Fragment() {
                         description,
                         clientUserIds,
                         onSuccess = {
+                            // Call the floating notification after successfully sending notification
+                            createFloatNotification(title, description)
                             findNavController().popBackStack()
                             Toast.makeText(requireContext(), "Notification sent successfully", Toast.LENGTH_SHORT).show()
                         },
@@ -154,8 +162,9 @@ class CreateNotification : Fragment() {
         }
     }
 
-   /* private fun createFloatNotification(title: String, description: String) {
-        val id = "your_channel_id"  // Set a unique channel ID
+    @SuppressLint("MissingPermission")
+    private fun createFloatNotification(title: String, des: String) {
+       val id = "your_channel_id"  // Set a unique channel ID
 
         // Retrieve NotificationManager service
         val manager = requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -166,10 +175,10 @@ class CreateNotification : Fragment() {
             if (channel == null) {
                 channel = NotificationChannel(
                     id,
-                    "Channel Title",
+                    "Channel Name",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = "[Channel description]"
+                    description = des
                     enableVibration(true)
                     vibrationPattern = longArrayOf(100, 1000, 200, 340)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -178,25 +187,21 @@ class CreateNotification : Fragment() {
             }
         }
 
-        // Intent for handling notification click action
-        val notificationIntent = Intent(requireContext(), NotificationActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        // Create an Intent for the notification click action
+        val notificationIntent = Intent("ACTION_NOTIFICATION_CLICK").apply {
+            putExtra("fragment_title", title)
         }
-        val contentIntent = PendingIntent.getActivity(
-            requireContext(), 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT
+
+        val contentIntent = PendingIntent.getBroadcast(
+            requireContext(), 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         // Build the notification using user inputs (title and description)
         val builder = NotificationCompat.Builder(requireContext(), id)
             .setSmallIcon(R.drawable.ic_notifications)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.ic_notifications))
-            .setStyle(
-                NotificationCompat.BigPictureStyle()
-                    .bigPicture(BitmapFactory.decodeResource(resources, R.drawable.ic_notifications))
-                    .bigLargeIcon(null)
-            )
-            .setContentTitle(title)  // Use the title from the Spinner
-            .setContentText(description)  // Use the description from the EditText
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.ic_logo_black))
+            .setContentTitle(title)
+            .setContentText(des)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVibrate(longArrayOf(100, 1000, 200, 340))
             .setAutoCancel(true)  // Set true to close notification on tap
@@ -206,6 +211,5 @@ class CreateNotification : Fragment() {
         // Show the notification
         NotificationManagerCompat.from(requireContext()).notify(1, builder.build())
     }
-*/
 
 }
