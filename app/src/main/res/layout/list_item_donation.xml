@@ -37,11 +37,18 @@
             android:id="@+id/donation_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/fredoka"
+            android:fontFamily="@font/fredoka_medium"
             android:text="@string/status"
             android:textColor="@color/notification_grey"
             android:textSize="15sp" />
-
+        <TextView
+            android:id="@+id/donation_reason"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/fredoka"
+            android:text="@string/reason"
+            android:textColor="@color/notification_grey"
+            android:textSize="15sp" />
         <TextView
             android:id="@+id/application_date"
             android:layout_width="wrap_content"

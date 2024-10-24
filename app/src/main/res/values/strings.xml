@@ -157,4 +157,5 @@
     <string name="status">Status</string>
     <string name="upload_event">Upload Event</string>
     <string name="delete_member">Delete Member</string>
+    <string name="reason">Reason</string>
 </resources>
