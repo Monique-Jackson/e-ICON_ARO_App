@@ -38,6 +38,15 @@ class VolunteerReview : Fragment() {
     private lateinit var startDateTextView: TextView
     private lateinit var endDateTextView: TextView
 
+    private lateinit var referenceNameTextView: TextView
+    private lateinit var referenceNumberTextView: TextView
+    private lateinit var emergencyNameTextView: TextView
+    private lateinit var emergencyRelationshipTextView: TextView
+    private lateinit var emergencyNumberTextView: TextView
+    private lateinit var criminalRecordTextView: TextView
+    private lateinit var driverLicenseTextView: TextView
+
+
     private lateinit var firebaseHelper: FirebaseHelper
 
     override fun onCreateView(
@@ -63,6 +72,14 @@ class VolunteerReview : Fragment() {
         communityHoursTextView = view.findViewById(R.id.community_hours_text_view)
         startDateTextView = view.findViewById(R.id.start_date_text_view)
         endDateTextView = view.findViewById(R.id.end_date_text_view)
+
+        referenceNameTextView = view.findViewById(R.id.reference_name_text_view)
+        referenceNumberTextView = view.findViewById(R.id.reference_number_text_view)
+        emergencyNameTextView = view.findViewById(R.id.emergency_name_text_view)
+        emergencyRelationshipTextView = view.findViewById(R.id.emergency_relationship_text_view)
+        emergencyNumberTextView = view.findViewById(R.id.emergency_Number_text_view)
+        criminalRecordTextView = view.findViewById(R.id.criminal_record_text_view)
+        driverLicenseTextView = view.findViewById(R.id.drivers_license_text_view)
 
         setupButtons(view)
 
@@ -124,6 +141,14 @@ class VolunteerReview : Fragment() {
                     communityHoursTextView.text = volunteerInfo.communityHours
                     startDateTextView.text = volunteerInfo.startHours
                     endDateTextView.text = volunteerInfo.endHours
+
+                    referenceNameTextView.text = volunteerInfo.referenceName
+                    referenceNumberTextView.text = volunteerInfo.referenceNumber
+                    emergencyNameTextView.text = volunteerInfo.emergencyName
+                    emergencyRelationshipTextView.text = volunteerInfo.emergencyRelationship
+                    emergencyNumberTextView.text = volunteerInfo.emergencyNumber
+                    criminalRecordTextView.text = volunteerInfo.criminalRecord
+                    driverLicenseTextView.text = volunteerInfo.driversLicence
                     // Continue populating other fields as needed
                 } else {
                     // Handle the case where no data is found
