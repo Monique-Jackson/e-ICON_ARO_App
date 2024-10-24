@@ -92,8 +92,8 @@ class SignUp : AppCompatActivity() {
         password: String,
         confirmPassword: String
     ): Boolean {
-        if (name.isEmpty()) {
-            Toast.makeText(this, "Name is required", Toast.LENGTH_SHORT).show()
+        if (!isValidFullName(name)) {
+            Toast.makeText(this, "Full name is required (first and last name)", Toast.LENGTH_SHORT).show()
             return false
         }
         if (email.isEmpty() || !isValidEmail(email)) {
@@ -110,6 +110,13 @@ class SignUp : AppCompatActivity() {
         }
         return true
     }
+
+    private fun isValidFullName(name: String): Boolean {
+        // Check if the name contains at least two words
+        val nameParts = name.split(" ")
+        return nameParts.size >= 2
+    }
+
 
     private fun isValidPassword(password: String): Boolean {
         val passwordRegex = """^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&+=!]).{8,}$""".toRegex()
