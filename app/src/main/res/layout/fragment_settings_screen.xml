@@ -104,7 +104,19 @@
             android:padding="10dp"
             android:textSize="14sp"
             android:inputType="textEmailAddress" /> -->
+
     </androidx.cardview.widget.CardView>
+    <Button
+        android:id="@+id/btnSaveChanges"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:backgroundTint="@color/red"
+        android:padding="10dp"
+        android:text="Save Changes"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
 
     <androidx.cardview.widget.CardView
         android:layout_width="372dp"

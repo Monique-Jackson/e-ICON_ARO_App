@@ -42,50 +42,15 @@ class DonationAdapter (
             }
 
             // Show/hide buttons based on user role
-         /*   if (userRole == "employee") {
-                approvedBtn.visibility = View.VISIBLE
-                deniedBtn.visibility = View.VISIBLE
+           if (userRole == "employee") {
 
-                approvedBtn.setOnClickListener {
-                    application?.let { app ->
-                        Log.d("UpdateStatus", "Attempting to approve application for Client ID: ${app.clientId}, Application ID: ${app.applicationId}")
-                        app.clientId?.let { clientId ->
-                            FirebaseHelper(context).updateDonationStatus(clientId, app.applicationId, "approved",
-                                onSuccess = {
-                                    // Retrieve the updated application data from the database
-                                    fetchUpdatedApplicationData(clientId, app.applicationId, statusTextView, dateSubmittedTextView)
-                                    Toast.makeText(context, "Application approved", Toast.LENGTH_SHORT).show()
-                                },
-                                onFailure = { error ->
-                                    Toast.makeText(context, "Error: $error", Toast.LENGTH_SHORT).show()
-                                }
-                            )
-                        }
-                    } ?: Log.e("UpdateStatus", "Application data is null")
-                }
 
-                deniedBtn.setOnClickListener {
-                    application?.let { app ->
-                        Log.d("UpdateStatus", "Attempting to deny application for Client ID: ${app.clientId}, Application ID: ${app.applicationId}")
-                        app.clientId?.let { clientId ->
-                            FirebaseHelper(context).updateDonationStatus(clientId, app.applicationId, "denied",
-                                onSuccess = {
-                                    // Retrieve the updated application data from the database
-                                    fetchUpdatedApplicationData(clientId, app.applicationId, statusTextView, dateSubmittedTextView)
-                                    Toast.makeText(context, "Application denied", Toast.LENGTH_SHORT).show()
-                                },
-                                onFailure = { error ->
-                                    Toast.makeText(context, "Error: $error", Toast.LENGTH_SHORT).show()
-                                }
-                            )
-                        }
-                    } ?: Log.e("UpdateStatus", "Application data is null")
-                }
+
             } else {
-                approvedBtn.visibility = View.GONE
-                deniedBtn.visibility = View.GONE
+                //approvedBtn.visibility = View.GONE
+                //deniedBtn.visibility = View.GONE
             }
-*/
+
             return view
         }
 
