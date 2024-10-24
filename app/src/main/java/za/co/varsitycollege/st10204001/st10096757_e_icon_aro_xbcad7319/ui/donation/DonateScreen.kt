@@ -47,15 +47,15 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
 
+        donationFormListView = view.findViewById(R.id.donation_form_listView)
+
+
         // Initialize buttons
         setupButtons(view)
         loadDonationApplications(view)
 
         // Reference to the correct ListView using the view parameter
         //listView = view.findViewById(R.id.donation_form_listView)
-
-        donationFormListView = view.findViewById(R.id.donation_form_listView)
-
 
 
 
@@ -146,7 +146,7 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
             findNavController().navigate(R.id.action_donateScreen_to_donationForm)
         }
 
-        listView.setOnClickListener {
+        donationFormListView.setOnItemClickListener { parent, view, position, id ->
             findNavController().navigate(R.id.action_donateScreen_to_donationReview)
         }
     }
