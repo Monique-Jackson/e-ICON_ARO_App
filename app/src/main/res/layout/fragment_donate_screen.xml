@@ -78,15 +78,15 @@
                 android:src="@drawable/img_donation" />
 
             <!-- The image is too big will fix soon-->
-           <!-- <ImageView
-                android:id="@+id/house_clearance_imageView"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_marginStart="10dp"
-                android:layout_marginTop="30dp"
-                android:layout_marginEnd="10dp"
-                android:contentDescription="TODO"
-                android:src="@drawable/img_house_clearance" /> -->
+            <!-- <ImageView
+                 android:id="@+id/house_clearance_imageView"
+                 android:layout_width="match_parent"
+                 android:layout_height="200dp"
+                 android:layout_marginStart="10dp"
+                 android:layout_marginTop="30dp"
+                 android:layout_marginEnd="10dp"
+                 android:contentDescription="TODO"
+                 android:src="@drawable/img_house_clearance" /> -->
 
             <!-- Add Google API here -->
             <fragment
@@ -117,6 +117,13 @@
                 android:text="Donation Status"
                 android:textColor="@color/black"
                 android:textSize="20sp" />
+            <TextView
+                android:id="@+id/empty_state_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No donations found"
+                android:visibility="gone"
+                android:layout_gravity="center"/>
 
             <ListView
                 android:id="@+id/donation_form_listView"

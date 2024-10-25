@@ -5,6 +5,13 @@ data class DonationApplicationData(
     val applicationId: String = "",
     val firstName: String = "",
     val lastName: String = "",
+    val email: String = "",
+    val phoneNumber: String = "",
+    //val donationItem: String,
+    //val pickUpAssistance: String,
+    //val whereDonate: String,
+    val streetAddress: String = "",
+    val suburb: String = "",
     val status: String = "pending",
     val dateSubmitted: Long = System.currentTimeMillis()
 )

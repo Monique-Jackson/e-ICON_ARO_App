@@ -35,7 +35,7 @@ class DonationForm : Fragment() {
     private lateinit var firebaseHelper: FirebaseHelper
     private lateinit var streetAddressEditText: TextInputEditText
     private lateinit var suburbEditText: TextInputEditText
-//------------------------------------------------------------------------ADD Photo
+    //------------------------------------------------------------------------ADD Photo
     private lateinit var photoImageView: ImageView
     private lateinit var selectPhotoButton: Button
     private var photoUri: Uri? = null
@@ -126,7 +126,7 @@ class DonationForm : Fragment() {
 
         return view
     }
-//------------------------------------------------Photo added------------------------
+    //------------------------------------------------Photo added------------------------
     private fun setupPhotoSelection() {
         selectPhotoButton.setOnClickListener {
             showImagePickerDialog()
