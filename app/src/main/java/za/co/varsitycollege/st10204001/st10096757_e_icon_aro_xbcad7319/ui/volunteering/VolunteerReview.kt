@@ -49,6 +49,7 @@ class VolunteerReview : Fragment() {
     private lateinit var approveButton: ImageButton
     private lateinit var denyButton: ImageButton
 
+    private lateinit var clientId: String
     private var applicationId: String? = null // Store the application ID
 
     override fun onCreateView(
@@ -72,11 +73,14 @@ class VolunteerReview : Fragment() {
             checkUserRole(userId)
         }
 
-        // Retrieve application ID from arguments
-        arguments?.getString("applicationId")?.let { id ->
-            Log.d("VolunteerReview", "Application ID: $id")
-            loadVolunteerInfo(userId ?: "", id)
+        // Get arguments directly from the Bundle
+        arguments?.let { bundle ->
+            clientId = bundle.getString("clientId") ?: ""
+            applicationId = bundle.getString("applicationId") ?: ""
         }
+
+        // Load the volunteer info
+        applicationId?.let { loadVolunteerInfo(clientId, it) }
 
         return view
     }
@@ -156,16 +160,22 @@ class VolunteerReview : Fragment() {
             firebaseHelper?.checkUserRole(email) { role ->
                 when (role) {
                     "employee" -> {
+                        Log.d("UserRole", "Employee logged in: $email")
                         approveButton.visibility = View.VISIBLE
                         denyButton.visibility = View.VISIBLE
+
+                        // Optionally, you can print out volunteer info here if needed
+                        applicationId?.let { loadVolunteerInfo(userId, it) }
                     }
 
                     "client" -> {
+                        Log.d("UserRole", "Client logged in: $email")
                         approveButton.visibility = View.GONE
                         denyButton.visibility = View.GONE
                     }
 
                     else -> {
+                        Log.d("UserRole", "Unknown role for user: $email")
                         approveButton.visibility = View.GONE
                         denyButton.visibility = View.GONE
                     }

@@ -87,6 +87,9 @@
             android:id="@+id/action_volunteerScreen_to_volunteerReview"
             app:destination="@id/volunteerReview">
             <argument
+                android:name="clientId"
+                app:argType="string" />
+            <argument
                 android:name="applicationId"
                 app:argType="string" />
         </action>

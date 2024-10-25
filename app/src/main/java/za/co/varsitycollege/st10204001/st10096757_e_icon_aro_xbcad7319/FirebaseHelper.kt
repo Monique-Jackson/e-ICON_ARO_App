@@ -237,19 +237,7 @@ class FirebaseHelper (private val context: Context){
             .addOnFailureListener { onFailure(it.message ?: "Failed to update consent") }
     }
 
-    /*fun getVolunteerApplications(userId: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
-        val dbRef = FirebaseDatabase.getInstance().getReference("Users/clients").child(userId).child("volunteer")
 
-        dbRef.get().addOnSuccessListener { snapshot ->
-            // Here we're mapping each child to VolunteerApplicationData
-            val applications = snapshot.children.mapNotNull { childSnapshot ->
-                childSnapshot.getValue(VolunteerApplicationData::class.java)
-            }
-            onSuccess(applications)
-        }.addOnFailureListener { exception ->
-            onFailure(exception.message ?: "Error retrieving applications")
-        }
-    }*/
 
     fun getVolunteerApplications(userId: String, role: String, onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
         if (role == "employee") {
@@ -331,18 +319,17 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
-    fun getVolunteerApplicationData(clientId: String, applicationId: String, onSuccess: (VolunteerApplicationData) -> Unit, onFailure: (String) -> Unit) {
+    fun getVolunteerApplicationDetails(clientId: String, applicationId: String, onSuccess: (VolunteerApplicationData) -> Unit, onFailure: (String) -> Unit) {
         val dbRef = database.child("clients").child(clientId).child("volunteer").child(applicationId)
-
         dbRef.get().addOnSuccessListener { snapshot ->
             val applicationData = snapshot.getValue(VolunteerApplicationData::class.java)
             if (applicationData != null) {
                 onSuccess(applicationData)
             } else {
-                onFailure("Application not found")
+                onFailure("No application data found.")
             }
         }.addOnFailureListener { exception ->
-            onFailure(exception.message ?: "Error fetching application data")
+            onFailure(exception.message ?: "Error retrieving application details.")
         }
     }
 
