@@ -29,6 +29,8 @@ class SignIn : AppCompatActivity() {
     private lateinit var rememberMeCheckBox: CheckBox
     private lateinit var firebaseAuth: FirebaseAuth
 
+    private lateinit var lblForgotPassword: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -44,6 +46,12 @@ class SignIn : AppCompatActivity() {
         txtPassword = findViewById(R.id.txtPassword)
         btnSignIn = findViewById(R.id.btnSignIn)
         lblSignUp = findViewById(R.id.lblSignUp)
+        lblForgotPassword = findViewById(R.id.lblForgotPassword)
+
+        lblForgotPassword.setOnClickListener {
+            val intent = Intent(this, ForgotPassword::class.java)
+            startActivity(intent)
+        }
 
         // Load remembered user email
         checkCurrentUser()

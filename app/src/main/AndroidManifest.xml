@@ -25,6 +25,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ST10096757_eICON_ARO_XBCAD7319"
         tools:targetApi="31">
+        <activity android:name=".ui.authentication.ForgotPassword" />
 
         <receiver android:name=".ui.sideBar.notifications.NotificationReceiver"
             android:exported="true">
@@ -36,6 +37,7 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyCf7URyvw7KWyKL94veqsoHvYas044IBkE"/>
+
 
         <activity
             android:name=".ui.authentication.SignUp"

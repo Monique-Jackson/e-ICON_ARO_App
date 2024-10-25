@@ -37,8 +37,17 @@
             android:id="@+id/volunteer_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/fredoka"
+            android:fontFamily="@font/fredoka_medium"
             android:text="@string/volunteer_status"
+            android:textColor="@color/notification_grey"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/volunteer_reason"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/fredoka"
+            android:text="@string/reason"
             android:textColor="@color/notification_grey"
             android:textSize="15sp" />
 

@@ -28,7 +28,7 @@ class DonationReview : Fragment() {
         backButton = view.findViewById(R.id.back_btn_imageView)
 
         backButton.setOnClickListener {
-            findNavController().navigate(R.id.action_donateScreen_to_donationForm)
+            findNavController().navigate(R.id.action_donationReview_to_donateScreen)
         }
     }
 }

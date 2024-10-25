@@ -1,4 +1,4 @@
-package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar
+package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.about
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -11,14 +11,17 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
-import androidx.appcompat.widget.SwitchCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.Event
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.PastEventsAdapter
+import java.time.LocalDate
 
 
 class AboutScreen : Fragment() {
@@ -45,6 +48,21 @@ class AboutScreen : Fragment() {
 
         // Check user role to set button visibility
         checkUserRole()
+
+        // Initialize ListView
+        val teamListView = view?.findViewById<ListView>(R.id.team_members_listView)
+
+        // Sample data for clinics
+        val members = listOf(
+            Team(R.drawable.member_1, "TEAGAN SCHWERIN", "Executive Director"),
+            Team(R.drawable.member_2, "DR NATASHA CLARK", "Head Veterinarian")
+        )
+
+        // Set up the adapter
+        val adapter = TeamMembersAdapter(requireContext(), members)
+        if (teamListView != null) {
+            teamListView.adapter = adapter
+        }
 
         return view
     }
