@@ -1,22 +1,18 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,7 +22,6 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.
 class VolunteerReview : Fragment() {
 
     private lateinit var backButton: ImageView
-
     private lateinit var firstNameTextView: TextView
     private lateinit var lastNameTextView: TextView
     private lateinit var emailTextView: TextView
@@ -48,24 +43,46 @@ class VolunteerReview : Fragment() {
     private lateinit var criminalRecordTextView: TextView
     private lateinit var driverLicenseTextView: TextView
 
-
-    private lateinit var firebaseHelper: FirebaseHelper
-
+    private var firebaseHelper: FirebaseHelper? = null
     private lateinit var approveButton: ImageButton
     private lateinit var denyButton: ImageButton
-    private var applicationId: String? = null
+
+    private var applicationId: String? = null // Store the application ID
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_volunteer_review, container, false)
 
         // Initialize firebaseHelper
         firebaseHelper = FirebaseHelper(requireContext())
+        Log.d("VolunteerReview", "FirebaseHelper initialized: $firebaseHelper")
 
         // Initialize views by ID
+        initializeViews(view)
+
+        setupButtons(view)
+
+        // Load user role
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            checkUserRole(userId)
+        }
+
+        // Retrieve application ID from arguments
+        arguments?.let {
+            applicationId = VolunteerReviewArgs.fromBundle(it).applicationId
+            applicationId?.let { id ->
+                Log.d("VolunteerReview", "Application ID: $id")
+                loadVolunteerInfo(userId ?: "", id)
+            }
+        }
+
+        return view
+    }
+
+    private fun initializeViews(view: View) {
         firstNameTextView = view.findViewById(R.id.first_name_text_view)
         lastNameTextView = view.findViewById(R.id.last_name_text_view)
         emailTextView = view.findViewById(R.id.email_text_view)
@@ -89,115 +106,97 @@ class VolunteerReview : Fragment() {
 
         approveButton = view.findViewById(R.id.confirmation_button)
         denyButton = view.findViewById(R.id.denied_button)
-
-        setupButtons(view)
-
-        // Get the current user's ID from Firebase Authentication
-        val userId = FirebaseAuth.getInstance().currentUser?.uid
-
-        if (userId != null) {
-            // Load volunteer info based on the userId
-            loadVolunteerIds(userId)
-        } else {
-            // Handle the case when user is not authenticated
-        }
-
-        return view
-    }
-
-    private fun loadVolunteerIds(userId: String) {
-        val databaseReference = FirebaseDatabase.getInstance().reference
-        databaseReference.child("Users/clients").child(userId).child("volunteer")
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    if (snapshot.exists()) {
-                        val applicationIds = mutableListOf<String>()
-                        for (applicationSnapshot in snapshot.children) {
-                            applicationIds.add(applicationSnapshot.key.toString())
-                        }
-
-                        if (applicationIds.isNotEmpty()) {
-                            val applicationId = applicationIds[0] // Get the first application ID
-                            loadVolunteerInfo(userId, applicationId)
-                        } else {
-                            // Handle the case when no application IDs are found
-                        }
-                    }
-                }
-
-                override fun onCancelled(error: DatabaseError) {
-                    // Handle any potential errors
-                }
-            })
+        backButton = view.findViewById(R.id.back_btn_imageView)
     }
 
     private fun loadVolunteerInfo(clientId: String, applicationId: String) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val volunteerInfo = firebaseHelper.getVolunteerInfo(clientId, applicationId)
+        Log.d("LoadVolunteerInfo", "Loading volunteer info for Client ID: $clientId, Application ID: $applicationId")
 
-            withContext(Dispatchers.Main) {
-                if (volunteerInfo != null) {
-                    // Populate the UI with data
-                    firstNameTextView.text = volunteerInfo.firstName
-                    lastNameTextView.text = volunteerInfo.lastName
-                    emailTextView.text = volunteerInfo.email
-                    phoneNumberTextView.text = volunteerInfo.phoneNumber
-                    streetAddressTextView.text = volunteerInfo.streetAddress
-                    suburbTextView.text = volunteerInfo.suburb
-                    whyWorkTextView.text = volunteerInfo.whyWork
-                    howVolunteerAnswer.text = volunteerInfo.howVolunteer
-                    comServeAnswer.text = volunteerInfo.communityService
-                    communityHoursTextView.text = volunteerInfo.communityHours
-                    startDateTextView.text = volunteerInfo.startHours
-                    endDateTextView.text = volunteerInfo.endHours
+        firebaseHelper?.let { helper ->
+            lifecycleScope.launch(Dispatchers.IO) {
+                val volunteerInfo = helper.getVolunteerInfo(clientId, applicationId)
 
-                    referenceNameTextView.text = volunteerInfo.referenceName
-                    referenceNumberTextView.text = volunteerInfo.referenceNumber
-                    emergencyNameTextView.text = volunteerInfo.emergencyName
-                    emergencyRelationshipTextView.text = volunteerInfo.emergencyRelationship
-                    emergencyNumberTextView.text = volunteerInfo.emergencyNumber
-                    criminalRecordTextView.text = volunteerInfo.criminalRecord
-                    driverLicenseTextView.text = volunteerInfo.driversLicence
-                    // Continue populating other fields as needed
-                } else {
-                    // Handle the case where no data is found
+                withContext(Dispatchers.Main) {
+                    if (volunteerInfo != null) {
+                        populateUI(volunteerInfo)
+                    } else {
+                        Log.d("LoadVolunteerInfo", "No volunteer info found for Client ID: $clientId, Application ID: $applicationId")
+                        Toast.makeText(context, "No volunteer information found.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        } ?: Log.e("VolunteerReview", "FirebaseHelper is not initialized")
+    }
+
+    private fun populateUI(volunteerInfo: VolunteerInfo) {
+        firstNameTextView.text = volunteerInfo.firstName
+        lastNameTextView.text = volunteerInfo.lastName
+        emailTextView.text = volunteerInfo.email
+        phoneNumberTextView.text = volunteerInfo.phoneNumber
+        streetAddressTextView.text = volunteerInfo.streetAddress
+        suburbTextView.text = volunteerInfo.suburb
+        whyWorkTextView.text = volunteerInfo.whyWork
+        howVolunteerAnswer.text = volunteerInfo.howVolunteer
+        comServeAnswer.text = volunteerInfo.communityService
+        communityHoursTextView.text = volunteerInfo.communityHours
+        startDateTextView.text = volunteerInfo.startHours
+        endDateTextView.text = volunteerInfo.endHours
+
+        referenceNameTextView.text = volunteerInfo.referenceName
+        referenceNumberTextView.text = volunteerInfo.referenceNumber
+        emergencyNameTextView.text = volunteerInfo.emergencyName
+        emergencyRelationshipTextView.text = volunteerInfo.emergencyRelationship
+        emergencyNumberTextView.text = volunteerInfo.emergencyNumber
+        criminalRecordTextView.text = volunteerInfo.criminalRecord
+        driverLicenseTextView.text = volunteerInfo.driversLicence
+    }
+
+    private fun checkUserRole(userId: String) {
+        val email = FirebaseAuth.getInstance().currentUser?.email
+        if (email != null) {
+            firebaseHelper?.checkUserRole(email) { role ->
+                when (role) {
+                    "employee" -> {
+                        approveButton.visibility = View.VISIBLE
+                        denyButton.visibility = View.VISIBLE
+                    }
+
+                    "client" -> {
+                        approveButton.visibility = View.GONE
+                        denyButton.visibility = View.GONE
+                    }
+
+                    else -> {
+                        approveButton.visibility = View.GONE
+                        denyButton.visibility = View.GONE
+                    }
                 }
             }
         }
     }
+
     private fun setupButtons(view: View) {
-
-        backButton = view.findViewById(R.id.back_btn_imageView)
-
         backButton.setOnClickListener {
-            findNavController().navigate(R.id.action_donateScreen_to_donationForm)
+            findNavController().navigate(R.id.action_volunteerReview_to_volunteerScreen)
         }
 
         approveButton.setOnClickListener {
-            applicationId?.let { appId ->
-                updateApplicationStatus(appId, "approved")
-            }
+            updateApplicationStatus("approved")
         }
 
         denyButton.setOnClickListener {
-            applicationId?.let { appId ->
-                updateApplicationStatus(appId, "denied")
-            }
+            updateApplicationStatus("denied")
         }
     }
 
-    private fun updateApplicationStatus(applicationId: String, status: String) {
+    private fun updateApplicationStatus(status: String) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid
-        if (userId != null) {
-            FirebaseHelper(requireContext()).updateApplicationStatus(userId, applicationId, status,
-                onSuccess = {
-                    Toast.makeText(requireContext(), "Application $status", Toast.LENGTH_SHORT).show()
-                    // Optionally navigate back or update UI
-                },
-                onFailure = { error ->
-                    Toast.makeText(requireContext(), "Error: $error", Toast.LENGTH_SHORT).show()
-                }
-            )
+        if (userId != null && applicationId != null) {
+            firebaseHelper?.updateApplicationStatus(userId, applicationId!!, status, {
+                Toast.makeText(requireContext(), "Application $status", Toast.LENGTH_SHORT).show()
+            }, { error ->
+                Toast.makeText(requireContext(), "Failed to $status application: $error", Toast.LENGTH_SHORT).show()
+            })
         }
     }
 }

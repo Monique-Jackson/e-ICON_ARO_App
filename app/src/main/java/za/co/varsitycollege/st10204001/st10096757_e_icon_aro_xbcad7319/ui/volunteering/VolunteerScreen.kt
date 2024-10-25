@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.firebase.auth.FirebaseAuth
@@ -20,6 +21,8 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.
 
 class VolunteerScreen : Fragment() {
     private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var volunteerReview: VolunteerReview
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -73,8 +76,11 @@ class VolunteerScreen : Fragment() {
 
         volunteerAppButton.setOnClickListener {
             val userId = FirebaseAuth.getInstance().currentUser?.uid
+            Log.d("VolunteerScreen", "Volunteer Application Button Clicked")
+
             if (userId != null) {
                 firebaseHelper.checkUserConsent(userId) { hasAcceptedConsent ->
+                    Log.d("VolunteerScreen", "User consent status: $hasAcceptedConsent")
                     if (hasAcceptedConsent) {
                         findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
                     } else {
@@ -82,12 +88,24 @@ class VolunteerScreen : Fragment() {
                     }
                 }
             } else {
+                Log.d("VolunteerScreen", "User not logged in")
                 Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
             }
         }
 
         donationListView.setOnItemClickListener { parent, view, position, id ->
-            findNavController().navigate(R.id.action_volunteerScreen_to_volunteerReview)
+            val selectedApplication = parent.getItemAtPosition(position) as VolunteerApplicationData
+            Log.d("VolunteerScreen", "Selected Application: ${selectedApplication.firstName} ${selectedApplication.lastName} (ID: ${selectedApplication.applicationId})")
+
+            // Store the application ID in a shared ViewModel or a Singleton if needed
+            val applicationId = selectedApplication.applicationId
+
+            // Log the application ID being passed
+            Log.d("VolunteerScreen", "Passing Application ID: $applicationId")
+
+            // Navigate to VolunteerReview Fragment
+            val action = VolunteerScreenDirections.actionVolunteerScreenToVolunteerReview(applicationId)
+            findNavController().navigate(action)
         }
     }
 
@@ -100,9 +118,15 @@ class VolunteerScreen : Fragment() {
             firebaseHelper.checkUserRole(FirebaseAuth.getInstance().currentUser?.email ?: "") { role ->
                 if (role != null) {
                     firebaseHelper.getVolunteerApplications(userId, role, { applications ->
+
+                        // Get the logged-in client's ID
+                        val loggedInClientId = userId // Assuming the logged-in user is a client
+
+                        // Create the adapter with the correct clientId
+                        val adapter = VolunteerApplicationAdapter(requireContext(), applications, role, loggedInClientId)
                         val listView = view.findViewById<ListView>(R.id.application_status_listView)
-                        val adapter = VolunteerApplicationAdapter(requireContext(), applications, role)
                         listView.adapter = adapter
+
                     }, { error ->
                         Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
                     })
