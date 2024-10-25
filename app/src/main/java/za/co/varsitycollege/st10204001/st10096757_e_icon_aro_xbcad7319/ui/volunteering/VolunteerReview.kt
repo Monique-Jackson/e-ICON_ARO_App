@@ -80,7 +80,7 @@ class VolunteerReview : Fragment() {
         }
 
         // Load the volunteer info
-        applicationId?.let { loadVolunteerInfo(clientId, it) }
+        loadVolunteerInfo()
 
         return view
     }
@@ -112,19 +112,20 @@ class VolunteerReview : Fragment() {
         backButton = view.findViewById(R.id.back_btn_imageView)
     }
 
-    private fun loadVolunteerInfo(clientId: String, applicationId: String) {
+    private fun loadVolunteerInfo() {
+        // Assuming clientId and applicationId are instance variables
         Log.d("LoadVolunteerInfo", "Loading volunteer info for Client ID: $clientId, Application ID: $applicationId")
 
         firebaseHelper?.let { helper ->
             lifecycleScope.launch(Dispatchers.IO) {
-                val volunteerInfo = helper.getVolunteerInfo(clientId, applicationId)
+                val volunteerInfo = applicationId?.let { helper.getVolunteerInfo(clientId, it) }
 
                 withContext(Dispatchers.Main) {
                     if (volunteerInfo != null) {
                         populateUI(volunteerInfo)
                     } else {
                         Log.d("LoadVolunteerInfo", "No volunteer info found for Client ID: $clientId, Application ID: $applicationId")
-                        Toast.makeText(context, "No volunteer information found.", Toast.LENGTH_SHORT).show()
+                        // Toast.makeText(context, "No volunteer information found.", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -165,7 +166,7 @@ class VolunteerReview : Fragment() {
                         denyButton.visibility = View.VISIBLE
 
                         // Optionally, you can print out volunteer info here if needed
-                        applicationId?.let { loadVolunteerInfo(userId, it) }
+                        applicationId?.let { loadVolunteerInfo() }
                     }
 
                     "client" -> {
@@ -198,13 +199,18 @@ class VolunteerReview : Fragment() {
         }
     }
 
-    private fun updateApplicationStatus(status: String) {
-        val userId = FirebaseAuth.getInstance().currentUser?.uid
-        if (userId != null && applicationId != null) {
-            firebaseHelper?.updateApplicationStatus(userId, applicationId!!, status, {
-                Toast.makeText(requireContext(), "Application $status", Toast.LENGTH_SHORT).show()
+    private fun updateApplicationStatus(newStatus: String) {
+        Log.d("UpdateStatus", "Preparing to update application status for Client ID: $clientId, Application ID: $applicationId to $newStatus")
+
+        applicationId?.let {
+            firebaseHelper?.updateApplicationStatus(clientId, it, newStatus, {
+                Log.d("UpdateStatus", "Status updated successfully.")
+                Toast.makeText(requireContext(), "Application status updated to $newStatus", Toast.LENGTH_SHORT).show()
+
+                findNavController().navigate(R.id.action_volunteerReview_to_volunteerScreen)
             }, { error ->
-                Toast.makeText(requireContext(), "Failed to $status application: $error", Toast.LENGTH_SHORT).show()
+                Log.e("UpdateStatus", "Failed to update application status: $error")
+                Toast.makeText(requireContext(), "Error updating status: $error", Toast.LENGTH_SHORT).show()
             })
         }
     }

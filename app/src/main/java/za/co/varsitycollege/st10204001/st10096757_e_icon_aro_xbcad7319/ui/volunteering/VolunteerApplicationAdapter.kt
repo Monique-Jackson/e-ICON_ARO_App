@@ -36,10 +36,11 @@ class VolunteerApplicationAdapter(
                 pendingApplications
             }
             userRole == "client" && clientId != null -> {
-                // For clients, show only applications under their client ID
+                // For clients, show all applications under their client ID regardless of status
                 val clientApplications = applications.filter { it.clientId == clientId }
                 Log.d("VolunteerApplicationAdapter", "Filtered applications for client $clientId: ${clientApplications.size} found")
                 clientApplications
+            
             }
             else -> {
                 Log.w("VolunteerApplicationAdapter", "No valid role or clientId provided. Returning empty list.")

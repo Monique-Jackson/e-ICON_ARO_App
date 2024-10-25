@@ -278,7 +278,7 @@ class FirebaseHelper (private val context: Context){
                 onFailure(exception.message ?: "Error retrieving applications")
             }
         } else {
-            // For clients, fetch only their own pending applications
+            // For clients, fetch all their applications
             val dbRef = database.child("clients").child(userId).child("volunteer")
 
             dbRef.get().addOnSuccessListener { snapshot ->
@@ -291,9 +291,9 @@ class FirebaseHelper (private val context: Context){
                     applicationData?.copy(applicationId = applicationId, clientId = userId) // Use userId as clientId
                 }
 
-                val pendingApplications = applications.filter { it.status == "pending" }
-                Log.d("VolunteerApps", "Total Pending Applications for Client: ${pendingApplications.size}")
-                onSuccess(pendingApplications)
+                // Remove the pending filter
+                Log.d("VolunteerApps", "Total Applications for Client: ${applications.size}")
+                onSuccess(applications) // Return all applications for the client
             }.addOnFailureListener { exception ->
                 Log.e("VolunteerApps", "Error retrieving applications: ${exception.message}")
                 onFailure(exception.message ?: "Error retrieving applications")

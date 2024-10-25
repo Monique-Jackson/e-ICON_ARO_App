@@ -101,13 +101,20 @@ class VolunteerScreen : Fragment() {
 
             // Store the application ID in a shared ViewModel or a Singleton if needed
             val applicationId = selectedApplication.applicationId
+            // Get the client ID from the selected application
+            val clientId = selectedApplication.clientId
 
             // Log the application ID being passed
             Log.d("VolunteerScreen", "Passing Application ID: $applicationId")
 
             // Navigate to VolunteerReview Fragment
-            //val action = za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreenDirections.actionVolunteerScreenToVolunteerReview(clientId, applicationId)
-            //findNavController().navigate(action)
+            val action = clientId?.let {
+                za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreenDirections.actionVolunteerScreenToVolunteerReview(
+                    it, applicationId)
+            }
+            if (action != null) {
+                findNavController().navigate(action)
+            }
         }
     }
 
