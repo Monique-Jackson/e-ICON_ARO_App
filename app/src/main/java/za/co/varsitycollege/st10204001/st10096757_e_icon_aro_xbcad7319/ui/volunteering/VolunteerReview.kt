@@ -5,9 +5,11 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.auth.FirebaseAuth
@@ -49,6 +51,10 @@ class VolunteerReview : Fragment() {
 
     private lateinit var firebaseHelper: FirebaseHelper
 
+    private lateinit var approveButton: ImageButton
+    private lateinit var denyButton: ImageButton
+    private var applicationId: String? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -80,6 +86,9 @@ class VolunteerReview : Fragment() {
         emergencyNumberTextView = view.findViewById(R.id.emergency_Number_text_view)
         criminalRecordTextView = view.findViewById(R.id.criminal_record_text_view)
         driverLicenseTextView = view.findViewById(R.id.drivers_license_text_view)
+
+        approveButton = view.findViewById(R.id.confirmation_button)
+        denyButton = view.findViewById(R.id.denied_button)
 
         setupButtons(view)
 
@@ -162,6 +171,33 @@ class VolunteerReview : Fragment() {
 
         backButton.setOnClickListener {
             findNavController().navigate(R.id.action_donateScreen_to_donationForm)
+        }
+
+        approveButton.setOnClickListener {
+            applicationId?.let { appId ->
+                updateApplicationStatus(appId, "approved")
+            }
+        }
+
+        denyButton.setOnClickListener {
+            applicationId?.let { appId ->
+                updateApplicationStatus(appId, "denied")
+            }
+        }
+    }
+
+    private fun updateApplicationStatus(applicationId: String, status: String) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            FirebaseHelper(requireContext()).updateApplicationStatus(userId, applicationId, status,
+                onSuccess = {
+                    Toast.makeText(requireContext(), "Application $status", Toast.LENGTH_SHORT).show()
+                    // Optionally navigate back or update UI
+                },
+                onFailure = { error ->
+                    Toast.makeText(requireContext(), "Error: $error", Toast.LENGTH_SHORT).show()
+                }
+            )
         }
     }
 }
