@@ -19,6 +19,8 @@ import kotlinx.coroutines.withContext
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
+
+
 class VolunteerReview : Fragment() {
 
     private lateinit var backButton: ImageView
@@ -71,12 +73,9 @@ class VolunteerReview : Fragment() {
         }
 
         // Retrieve application ID from arguments
-        arguments?.let {
-            applicationId = VolunteerReviewArgs.fromBundle(it).applicationId
-            applicationId?.let { id ->
-                Log.d("VolunteerReview", "Application ID: $id")
-                loadVolunteerInfo(userId ?: "", id)
-            }
+        arguments?.getString("applicationId")?.let { id ->
+            Log.d("VolunteerReview", "Application ID: $id")
+            loadVolunteerInfo(userId ?: "", id)
         }
 
         return view

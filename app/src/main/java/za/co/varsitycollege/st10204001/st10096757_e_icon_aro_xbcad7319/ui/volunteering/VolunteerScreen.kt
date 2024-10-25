@@ -18,6 +18,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreenDirections
+
 
 class VolunteerScreen : Fragment() {
     private lateinit var sharedPreferences: SharedPreferences
@@ -104,7 +106,7 @@ class VolunteerScreen : Fragment() {
             Log.d("VolunteerScreen", "Passing Application ID: $applicationId")
 
             // Navigate to VolunteerReview Fragment
-            val action = VolunteerScreenDirections.actionVolunteerScreenToVolunteerReview(applicationId)
+            val action = za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreenDirections.actionVolunteerScreenToVolunteerReview(applicationId)
             findNavController().navigate(action)
         }
     }
