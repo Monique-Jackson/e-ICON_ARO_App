@@ -10,12 +10,16 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class DonationReview : Fragment() {
 
     private lateinit var backButton: ImageView
+
+    private lateinit var confirmationButton: ImageButton
+    private lateinit var deniedButton: ImageButton
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -27,13 +31,30 @@ class DonationReview : Fragment() {
 
         displayDonationDetails(view)
         setupActionButtons(view)
+        checkUserRoleAndUpdateUI()
 
         return view
     }
 
+    private fun checkUserRoleAndUpdateUI() {
+        val userEmail = "user@example.com" // Replace this with the actual user's email
+        FirebaseHelper(requireContext()).checkUserRole(userEmail) { role ->
+            when (role) {
+                "employee" -> {
+                    confirmationButton.visibility = View.VISIBLE
+                    deniedButton.visibility = View.VISIBLE
+                }
+                else -> {
+                    confirmationButton.visibility = View.GONE
+                    deniedButton.visibility = View.GONE
+                }
+            }
+        }
+    }
+
     private fun setupActionButtons(view: View?) {
-        val confirmationButton = view?.findViewById<ImageButton>(R.id.confirmation_button)
-        val deniedButton = view?.findViewById<ImageButton>(R.id.denied_button)
+        confirmationButton = view?.findViewById(R.id.confirmation_button) ?: return
+        deniedButton = view?.findViewById(R.id.denied_button) ?: return
 
         confirmationButton?.setOnClickListener {
             updateApplicationStatus("approved")
@@ -68,11 +89,19 @@ class DonationReview : Fragment() {
             view?.findViewById<TextView>(R.id.lastname_text_view)?.text = args.getString("lastName", "")
             view?.findViewById<TextView>(R.id.email_text_view)?.text = args.getString("email", "")
             view?.findViewById<TextView>(R.id.phone_number_text_view)?.text = args.getString("phoneNumber", "")
-            //view?.findViewById<TextView>(R.id.what_donate_static_text)?.text = args.getString("whatDonate", "")
-            //view?.findViewById<TextView>(R.id.pick_up_static_text)?.text = args.getString("needPickup", "")
-            //view?.findViewById<TextView>(R.id.where_donate_static_text)?.text = args.getString("whereDonate", "")
+            view?.findViewById<TextView>(R.id.what_donate_static_text)?.text = args.getString("whatDonate", "")
+            view?.findViewById<TextView>(R.id.pick_up_static_text)?.text = args.getString("needPickup", "")
+            view?.findViewById<TextView>(R.id.where_donate_static_text)?.text = args.getString("whereDonate", "")
             view?.findViewById<TextView>(R.id.street_address_text_view)?.text = args.getString("streetAddress", "")
             view?.findViewById<TextView>(R.id.suburb_text_view)?.text = args.getString("suburb", "")
+
+            val imageUrl = args.getString("imageUrl", "") // Assuming you have a key for the image URL in args
+            val donationImageView = view?.findViewById<ImageView>(R.id.donation_image_view)
+            donationImageView?.let {
+                Glide.with(it.context)
+                    .load(imageUrl)// Error image if loading fails
+                    .into(it)
+            }
         }
     }
 

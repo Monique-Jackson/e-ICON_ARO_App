@@ -769,9 +769,20 @@ class FirebaseHelper (private val context: Context){
         clientId: String,
         applicationId: String,
         newStatus: String,
-        onFailure: (String) -> Unit
+        onComplete: (String) -> Unit
     ) {
-        TODO("Not yet implemented")
+        val donationRef = database.child("clients")
+            .child(clientId)
+            .child("donations")
+            .child(applicationId)
+            .child("status")
+        donationRef.setValue(newStatus)
+            .addOnSuccessListener {
+                onComplete("true")
+            }
+            .addOnFailureListener {
+                onComplete("false")
+            }
     }
 
 
