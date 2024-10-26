@@ -19,6 +19,7 @@ import kotlinx.coroutines.tasks.await
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
@@ -480,6 +481,58 @@ class FirebaseHelper (private val context: Context){
                     onFailure(error.message) // Handle the cancellation error
                 }
             })
+    }
+
+
+    fun saveFloatingNotificationToFirebase(title: String, description: String) {
+        // Get a reference to the root of the database
+        val database = FirebaseDatabase.getInstance().reference
+
+        // Generate a unique notification ID
+        val notificationId = database.child("floating_notifications").push().key ?: return
+
+        // Create a map with notification data
+        val notificationData = mapOf(
+            "title" to title,
+            "description" to description,
+            "timestamp" to System.currentTimeMillis()
+        )
+
+        // Save the notification under the 'floating_notifications' branch at the root level
+        database.child("floating_notifications").child(notificationId)
+            .setValue(notificationData)
+            .addOnSuccessListener {
+                Toast.makeText(context, "Notification saved to Firebase", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { error ->
+                val errorMessage = error.message ?: "Unknown error"
+                Toast.makeText(context, "Failed to save notification: $errorMessage", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    fun displayRelevantNotificationsForUser(userId: String) {
+        val createNotification = CreateNotification() // Create an instance
+        // Reference the user's notifications node
+        database.child("floating_notifications").child(userId).addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                if (snapshot.exists()) {
+                    for (notificationSnapshot in snapshot.children) {
+                        val notification = notificationSnapshot.getValue(NotificationItem::class.java)
+                        if (notification != null) {
+                            // Pass the notification data to CreateNotification for display
+                            createNotification.createFloatNotification(notification.title, notification.description)
+                        }
+                    }
+                } else {
+                    // Optionally handle the case where there are no notifications for the user
+                    Log.d("Notifications", "No notifications found for user $userId.")
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Toast.makeText(context, "Failed to retrieve notifications: ${error.message}", Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 
     fun getAllClientUserIds(onSuccess: (List<String>) -> Unit, onFailure: (String) -> Unit) {

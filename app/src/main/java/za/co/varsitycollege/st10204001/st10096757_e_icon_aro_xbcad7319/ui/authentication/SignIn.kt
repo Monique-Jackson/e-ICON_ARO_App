@@ -123,10 +123,16 @@ class SignIn : AppCompatActivity() {
                     sharedPreferences.edit().clear().apply()
                 }
 
+                // Fetch the logged-in user's ID
+                val loggedInUserId = getCurrentUserId() // Ensure this method returns the current user's ID
+
                 // Check user role
                 firebaseHelper.checkUserRole(email) { role ->
                     when (role) {
                         "client" -> {
+                            // Call method to display notifications for the client
+                            firebaseHelper.displayRelevantNotificationsForUser(loggedInUserId)
+
                             // Start MainActivity with userRole
                             val intent = Intent(this, MainActivity::class.java)
                             intent.putExtra("userRole", "client")
@@ -134,6 +140,9 @@ class SignIn : AppCompatActivity() {
                             finish()
                         }
                         "employee" -> {
+                            // Call method to display notifications for the employee
+                            firebaseHelper.displayRelevantNotificationsForUser(loggedInUserId)
+
                             // Start MainActivity with userRole
                             val intent = Intent(this, MainActivity::class.java)
                             intent.putExtra("userRole", "employee")
@@ -166,4 +175,9 @@ class SignIn : AppCompatActivity() {
         // Additional validation can be added here (e.g., email format, password strength)
         return true
     }
+
+    private fun getCurrentUserId(): String {
+        return FirebaseAuth.getInstance().currentUser!!.uid
+    }
+
 }
