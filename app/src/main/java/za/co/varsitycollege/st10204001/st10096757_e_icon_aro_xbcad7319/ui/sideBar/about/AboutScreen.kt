@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import androidx.navigation.fragment.findNavController
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.widget.Button
 import android.widget.LinearLayout
@@ -19,6 +20,7 @@ import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignUp
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.Event
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.PastEventsAdapter
 import java.time.LocalDate
@@ -30,6 +32,7 @@ class AboutScreen : Fragment() {
     private lateinit var firebaseHelper: FirebaseHelper
 
     private lateinit var editBtn: Button
+    private lateinit var addEmployeeBtn: ImageButton
 
     private lateinit var backBtn: ImageButton
     private lateinit var sharedPreferences: SharedPreferences
@@ -63,6 +66,8 @@ class AboutScreen : Fragment() {
         if (teamListView != null) {
             teamListView.adapter = adapter
         }
+
+
 
         return view
     }
@@ -110,6 +115,7 @@ class AboutScreen : Fragment() {
         // Initialize views and Firebase
         backBtn = view.findViewById(R.id.imageBtnBack)
         editBtn = view.findViewById(R.id.edit_button)
+        addEmployeeBtn = view.findViewById(R.id.upload_member_button)
 
         // Navigate back on clicking the back button
         backBtn.setOnClickListener {
@@ -117,6 +123,9 @@ class AboutScreen : Fragment() {
         }
         editBtn.setOnClickListener {
             toggleVisibility()
+        }
+        addEmployeeBtn.setOnClickListener {
+
         }
 
     }

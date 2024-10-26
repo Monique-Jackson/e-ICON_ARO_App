@@ -6,21 +6,60 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.ImageButton
 import android.widget.TextView
-import android.widget.Toast
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-
 class VolunteerApplicationAdapter(
-    private val context: Context,
+    context: Context,
     private var applications: List<VolunteerApplicationData>,
-    private val userRole: String
+    private val userRole: String,
+    private val clientId: String? = null // Pass clientId for filtering client applications
 ) : ArrayAdapter<VolunteerApplicationData>(context, 0, applications) {
+
+    private var filteredApplications: List<VolunteerApplicationData> = applications
+
+
+    init {
+        Log.d("VolunteerApplicationAdapter", "Initializing with userRole: $userRole, clientId: $clientId")
+        filterApplicationsByRole()
+    }
+
+    private fun filterApplicationsByRole() {
+        filteredApplications = when {
+            userRole == "employee" -> {
+                // For employees, show only applications with status "pending"
+                val pendingApplications = applications.filter { it.status == "pending" }
+                Log.d("VolunteerApplicationAdapter", "Filtered applications for employee: ${pendingApplications.size} found")
+                pendingApplications
+            }
+            userRole == "client" && clientId != null -> {
+                // For clients, show all applications under their client ID regardless of status
+                val clientApplications = applications.filter { it.clientId == clientId }
+                Log.d("VolunteerApplicationAdapter", "Filtered applications for client $clientId: ${clientApplications.size} found")
+                clientApplications
+            
+            }
+            else -> {
+                Log.w("VolunteerApplicationAdapter", "No valid role or clientId provided. Returning empty list.")
+                emptyList()
+            }
+        }
+    }
+
+    override fun getCount(): Int {
+        val count = filteredApplications.size
+        Log.d("VolunteerApplicationAdapter", "getCount called: $count applications available")
+        return count
+    }
+
+    override fun getItem(position: Int): VolunteerApplicationData? {
+        val application = filteredApplications.getOrNull(position)
+        Log.d("VolunteerApplicationAdapter", "getItem called for position $position: ${application?.firstName} found")
+        return application
+    }
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val application = getItem(position)
@@ -31,74 +70,16 @@ class VolunteerApplicationAdapter(
         val firstNameTextView = view.findViewById<TextView>(R.id.volunteer_name)
         val statusTextView = view.findViewById<TextView>(R.id.volunteer_status)
         val dateSubmittedTextView = view.findViewById<TextView>(R.id.application_date)
-        //val approvedBtn = view.findViewById<ImageButton>(R.id.approved_btn)
-        //val deniedBtn = view.findViewById<ImageButton>(R.id.denied_btn)
 
         application?.let {
             firstNameTextView.text = it.firstName
             statusTextView.text = it.status
             dateSubmittedTextView.text = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it.dateSubmitted))
+            Log.d("VolunteerApplicationAdapter", "Displaying application for ${it.firstName}, status: ${it.status}")
+        } ?: run {
+            Log.w("VolunteerApplicationAdapter", "No application found for position $position")
         }
-
-        // Show/hide buttons based on user role
-        /*if (userRole == "employee") {
-            approvedBtn.visibility = View.VISIBLE
-            deniedBtn.visibility = View.VISIBLE
-
-            approvedBtn.setOnClickListener {
-                application?.let { app ->
-                    Log.d("UpdateStatus", "Attempting to approve application for Client ID: ${app.clientId}, Application ID: ${app.applicationId}")
-                    app.clientId?.let { clientId ->
-                        FirebaseHelper(context).updateApplicationStatus(clientId, app.applicationId, "approved",
-                            onSuccess = {
-                                // Retrieve the updated application data from the database
-                                fetchUpdatedApplicationData(clientId, app.applicationId, statusTextView, dateSubmittedTextView)
-                                Toast.makeText(context, "Application approved", Toast.LENGTH_SHORT).show()
-                            },
-                            onFailure = { error ->
-                                Toast.makeText(context, "Error: $error", Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    }
-                } ?: Log.e("UpdateStatus", "Application data is null")
-            }
-
-            deniedBtn.setOnClickListener {
-                application?.let { app ->
-                    Log.d("UpdateStatus", "Attempting to deny application for Client ID: ${app.clientId}, Application ID: ${app.applicationId}")
-                    app.clientId?.let { clientId ->
-                        FirebaseHelper(context).updateApplicationStatus(clientId, app.applicationId, "denied",
-                            onSuccess = {
-                                // Retrieve the updated application data from the database
-                                fetchUpdatedApplicationData(clientId, app.applicationId, statusTextView, dateSubmittedTextView)
-                                Toast.makeText(context, "Application denied", Toast.LENGTH_SHORT).show()
-                            },
-                            onFailure = { error ->
-                                Toast.makeText(context, "Error: $error", Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    }
-                } ?: Log.e("UpdateStatus", "Application data is null")
-            }
-        } else {
-            approvedBtn.visibility = View.GONE
-            deniedBtn.visibility = View.GONE
-        }*/
 
         return view
     }
-
-    private fun fetchUpdatedApplicationData(clientId: String, applicationId: String, statusTextView: TextView, dateSubmittedTextView: TextView) {
-        FirebaseHelper(context).getVolunteerApplicationData(clientId, applicationId,
-            onSuccess = { updatedApplication ->
-                // Update the UI with the latest status and date
-                statusTextView.text = updatedApplication.status
-                dateSubmittedTextView.text = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(updatedApplication.dateSubmitted))
-            },
-            onFailure = { error ->
-                Log.e("FetchUpdate", "Failed to fetch updated application data: $error")
-            }
-        )
-    }
-
 }

@@ -16,6 +16,7 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.type.LatLng
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -80,27 +81,60 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
     private fun loadDonationApplications(view: View) {
         val firebaseHelper = FirebaseHelper(requireContext())
-        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        val currentUser = FirebaseAuth.getInstance().currentUser
 
-        if (userId != null) {
-            // Get the user role first
-            firebaseHelper.checkUserRole(FirebaseAuth.getInstance().currentUser?.email ?: "") { role ->
-                if (role != null) {
-                    firebaseHelper.getDonationApplications(userId, role, { applications ->
-                        val listView = view.findViewById<ListView>(R.id.donation_form_listView)
-                        val adapter = DonationAdapter(requireContext(), applications, role)
-                        listView.adapter = adapter
-                    }, { error ->
-                        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
-                    })
+        if (currentUser != null) {
+            val email = currentUser.email
+            Log.d("DonateScreen", "Current user email: $email")
+
+            if (email != null) {
+                firebaseHelper.checkUserRole(email) { role ->
+                    Log.d("DonateScreen", "Received role: $role")
+
+                    if (role == null) {
+                        // If role is not found, automatically add as client
+                        firebaseHelper.addUserRole(email, "client") { success ->
+                            if (success) {
+                                // Retry loading donations after adding role
+                                loadDonationApplications(view)
+                            } else {
+                                Toast.makeText(requireContext(),
+                                    "Error: Could not set user role",
+                                    Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } else {
+                        // Continue with existing logic for loading donations
+                        firebaseHelper.getDonationApplications(currentUser.uid, role, { applications ->
+                            if (applications.isEmpty()) {
+                                view.findViewById<TextView>(R.id.empty_state_text)?.apply {
+                                    visibility = View.VISIBLE
+                                    text = "No donations found. Create a new donation using the button below."
+                                }
+                                view.findViewById<ListView>(R.id.donation_form_listView)?.visibility = View.GONE
+                            } else {
+                                view.findViewById<TextView>(R.id.empty_state_text)?.visibility = View.GONE
+                                val listView = view.findViewById<ListView>(R.id.donation_form_listView)
+                                listView?.visibility = View.VISIBLE
+                                val adapter = DonationAdapter(requireContext(), applications, role)
+                                listView?.adapter = adapter
+                            }
+                        }, { error ->
+                            Toast.makeText(requireContext(), "Error: $error", Toast.LENGTH_SHORT).show()
+                        })
+                    }
                 }
+            } else {
+                Toast.makeText(requireContext(),
+                    "Error: User email not found",
+                    Toast.LENGTH_SHORT).show()
             }
         } else {
             Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
         }
     }
 
-// Method to change the background and text colour
+    // Method to change the background and text colour
     private fun applyThemeToAllViews(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
         val backgroundColor = if (isDarkModeOn) R.color.black else R.color.white
@@ -147,7 +181,25 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         }
 
         donationFormListView.setOnItemClickListener { parent, view, position, id ->
-            findNavController().navigate(R.id.action_donateScreen_to_donationReview)
+            val donation = donationFormListView.adapter.getItem(position) as DonationApplicationData
+            val bundle = Bundle().apply {
+                putString("firstName", donation.firstName)
+                putString("lastName", donation.lastName)
+                putString("email", donation.email)
+                putString("phoneNumber", donation.phoneNumber)
+                putString("whatDonate", donation.donationItem)
+                putString("needPickup", donation.pickUpAssistance)
+                putString("whereDonate", donation.whereDonate)
+                putString("streetAddress", donation.streetAddress)
+                putString("suburb", donation.suburb)
+                putString("applicationId", donation.applicationId)
+                putString("status", donation.status)
+                putString("clientId", donation.clientId)
+                putString("imageUrl", donation.imageUrl)
+
+            }
+            findNavController().navigate(R.id.action_donateScreen_to_donationReview, bundle)
+            //findNavController().navigate(R.id.action_donateScreen_to_donationReview)
         }
     }
 

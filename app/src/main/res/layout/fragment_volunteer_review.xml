@@ -65,8 +65,7 @@
             <TextView
                 android:id="@+id/last_name_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Smith" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -77,8 +76,7 @@
             <TextView
                 android:id="@+id/email_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="john.smith@example.com" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -89,8 +87,7 @@
             <TextView
                 android:id="@+id/phone_number_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="123-456-7890" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -101,8 +98,7 @@
             <TextView
                 android:id="@+id/street_address_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="123 Main St" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -113,8 +109,7 @@
             <TextView
                 android:id="@+id/suburb_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Downtown" />
+                android:layout_height="wrap_content" />
 
             <!-- Volunteer Information Section -->
             <TextView
@@ -134,8 +129,7 @@
             <TextView
                 android:id="@+id/why_work_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="I want to help my community." />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/how_volunteer_textView"
@@ -147,8 +141,7 @@
             <TextView
                 android:id="@+id/how_volunteer_answer"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Helping with events." />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/com_serve_textView"
@@ -160,8 +153,7 @@
             <TextView
                 android:id="@+id/com_serve_answer"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Yes" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -173,7 +165,7 @@
                 android:id="@+id/community_hours_text_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="5" />
+                android:text="This was optional"  />
 
             <TextView
                 android:layout_width="match_parent"
@@ -185,7 +177,7 @@
                 android:id="@+id/start_date_text_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="01/01/2024" />
+                android:text="This was optional"  />
 
             <TextView
                 android:layout_width="match_parent"
@@ -197,7 +189,7 @@
                 android:id="@+id/end_date_text_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="12/31/2024" />
+                android:text="This was optional"  />
 
             <!-- Reference Section -->
             <TextView
@@ -218,7 +210,7 @@
                 android:id="@+id/reference_name_text_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Jane Doe" />
+                android:text="This was optional"  />
 
             <TextView
                 android:layout_width="match_parent"
@@ -230,43 +222,62 @@
                 android:id="@+id/reference_number_text_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="987-654-3210" />
+                android:text="This was optional"  />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Reference Email"
+                android:text="Emergency Contact Name"
                 android:textStyle="bold" />
             <TextView
-                android:id="@+id/reference_email_text_view"
+                android:id="@+id/emergency_name_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="jane.doe@example.com" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Previous Volunteering"
+                android:text="Emergency Contact Relationship"
                 android:textStyle="bold" />
             <TextView
-                android:id="@+id/previous_volunteering_text_view"
+                android:id="@+id/emergency_relationship_text_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Food bank, animal shelter" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Skills and interests"
+                android:text="Emergency Contact"
                 android:textStyle="bold" />
             <TextView
-                android:id="@+id/skills_interests_text_view"
+                android:id="@+id/emergency_Number_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Teamwork, communication" />
+                android:layout_marginTop="10dp"
+                android:text="Criminal Record"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/criminal_record_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Driver's License"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/drivers_license_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
     </ScrollView>

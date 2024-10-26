@@ -11,15 +11,20 @@ import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreenDirections
+
 
 class VolunteerScreen : Fragment() {
     private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var volunteerReview: VolunteerReview
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -73,8 +78,11 @@ class VolunteerScreen : Fragment() {
 
         volunteerAppButton.setOnClickListener {
             val userId = FirebaseAuth.getInstance().currentUser?.uid
+            Log.d("VolunteerScreen", "Volunteer Application Button Clicked")
+
             if (userId != null) {
                 firebaseHelper.checkUserConsent(userId) { hasAcceptedConsent ->
+                    Log.d("VolunteerScreen", "User consent status: $hasAcceptedConsent")
                     if (hasAcceptedConsent) {
                         findNavController().navigate(R.id.action_volunteerScreen_to_volunteerApplication)
                     } else {
@@ -82,12 +90,31 @@ class VolunteerScreen : Fragment() {
                     }
                 }
             } else {
+                Log.d("VolunteerScreen", "User not logged in")
                 Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
             }
         }
 
         donationListView.setOnItemClickListener { parent, view, position, id ->
-            findNavController().navigate(R.id.action_volunteerScreen_to_volunteerReview)
+            val selectedApplication = parent.getItemAtPosition(position) as VolunteerApplicationData
+            Log.d("VolunteerScreen", "Selected Application: ${selectedApplication.firstName} ${selectedApplication.lastName} (ID: ${selectedApplication.applicationId})")
+
+            // Store the application ID in a shared ViewModel or a Singleton if needed
+            val applicationId = selectedApplication.applicationId
+            // Get the client ID from the selected application
+            val clientId = selectedApplication.clientId
+
+            // Log the application ID being passed
+            Log.d("VolunteerScreen", "Passing Application ID: $applicationId")
+
+            // Navigate to VolunteerReview Fragment
+            val action = clientId?.let {
+                za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreenDirections.actionVolunteerScreenToVolunteerReview(
+                    it, applicationId)
+            }
+            if (action != null) {
+                findNavController().navigate(action)
+            }
         }
     }
 
@@ -95,21 +122,75 @@ class VolunteerScreen : Fragment() {
         val firebaseHelper = FirebaseHelper(requireContext())
         val userId = FirebaseAuth.getInstance().currentUser?.uid
 
+        Log.d("VolunteerScreen", "User ID: $userId")
+
         if (userId != null) {
             // Get the user role first
             firebaseHelper.checkUserRole(FirebaseAuth.getInstance().currentUser?.email ?: "") { role ->
+                Log.d("VolunteerScreen", "User role: $role")
+
                 if (role != null) {
-                    firebaseHelper.getVolunteerApplications(userId, role, { applications ->
-                        val listView = view.findViewById<ListView>(R.id.application_status_listView)
-                        val adapter = VolunteerApplicationAdapter(requireContext(), applications, role)
-                        listView.adapter = adapter
-                    }, { error ->
-                        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
-                    })
+                    if (role == "client") {
+                        Log.d("VolunteerScreen", "Loading applications for client: $userId")
+                        // Load applications specific to the client
+                        firebaseHelper.getVolunteerApplications(userId, role, { applications ->
+                            Log.d("VolunteerScreen", "Client applications loaded: ${applications.size} applications found")
+                            val adapter = VolunteerApplicationAdapter(requireContext(), applications, role, userId)
+                            val listView = view.findViewById<ListView>(R.id.application_status_listView)
+                            listView.adapter = adapter
+                        }, { error ->
+                            Log.e("VolunteerScreen", "Error loading client applications: $error")
+                            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                        })
+                    } else if (role == "employee") {
+                        Log.d("VolunteerScreen", "Loading all applications for employee: $userId")
+                        // Load all applications for the employee
+                        firebaseHelper.getVolunteerApplications(userId, role, { applications ->
+                            Log.d("VolunteerScreen", "Employee applications loaded: ${applications.size} applications found")
+                            // Create the adapter with all applications
+                            val adapter = VolunteerApplicationAdapter(requireContext(), applications, role, null)
+                            val listView = view.findViewById<ListView>(R.id.application_status_listView)
+                            listView.adapter = adapter
+
+                            // Set up item click listener to fetch specific client data
+                            listView.setOnItemClickListener { parent, view, position, id ->
+                                val selectedApplication = parent.getItemAtPosition(position) as VolunteerApplicationData
+                                val clientId = selectedApplication.clientId
+                                val applicationId = selectedApplication.applicationId
+                                Log.d("VolunteerScreen", "Selected Application ID: $applicationId for Client ID: $clientId")
+
+                                // Fetch the specific application details for the selected client
+                                if (clientId != null) {
+                                    fetchApplicationDetails(clientId, applicationId)
+                                }
+                            }
+                        }, { error ->
+                            Log.e("VolunteerScreen", "Error loading employee applications: $error")
+                            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                        })
+                    }
+                } else {
+                    Log.e("VolunteerScreen", "Role is null for user: $userId")
                 }
             }
         } else {
+            Log.e("VolunteerScreen", "User not logged in")
             Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun fetchApplicationDetails(clientId: String, applicationId: String) {
+        val firebaseHelper = FirebaseHelper(requireContext())
+        firebaseHelper.getVolunteerApplicationDetails(clientId, applicationId, { applicationDetails ->
+            Log.d("VolunteerScreen", "Application Details for Client ID: $clientId, Application ID: $applicationId - $applicationDetails")
+            // Navigate to VolunteerReview or update UI with applicationDetails
+
+            // Now navigate to the VolunteerReview fragment
+            val action = za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreenDirections.actionVolunteerScreenToVolunteerReview(clientId, applicationId)
+            findNavController().navigate(action)
+        }, { error ->
+            Log.e("VolunteerScreen", "Error fetching application details: $error")
+            Toast.makeText(requireContext(), "Error fetching application details", Toast.LENGTH_SHORT).show()
+        })
     }
 }

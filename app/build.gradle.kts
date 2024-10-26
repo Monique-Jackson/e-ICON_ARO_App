@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinAndroid)
     id("com.google.gms.google-services") // Ensure this is included
     id("kotlin-kapt")
+    id("androidx.navigation.safeargs.kotlin") // Make sure this is here
 }
 
 android {
@@ -86,5 +87,7 @@ dependencies {
     implementation ("com.google.android.gms:play-services-location:21.0.1")
 
 
+    implementation ("androidx.navigation:navigation-fragment-ktx:2.5.3")
+    implementation ("androidx.navigation:navigation-ui-ktx:2.5.3")
 
 }

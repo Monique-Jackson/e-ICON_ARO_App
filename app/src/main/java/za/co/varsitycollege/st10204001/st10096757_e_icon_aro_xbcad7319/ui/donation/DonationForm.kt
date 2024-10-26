@@ -35,7 +35,7 @@ class DonationForm : Fragment() {
     private lateinit var firebaseHelper: FirebaseHelper
     private lateinit var streetAddressEditText: TextInputEditText
     private lateinit var suburbEditText: TextInputEditText
-//------------------------------------------------------------------------ADD Photo
+    //------------------------------------------------------------------------ADD Photo
     private lateinit var photoImageView: ImageView
     private lateinit var selectPhotoButton: Button
     private var photoUri: Uri? = null
@@ -126,7 +126,7 @@ class DonationForm : Fragment() {
 
         return view
     }
-//------------------------------------------------Photo added------------------------
+    //------------------------------------------------Photo added------------------------
     private fun setupPhotoSelection() {
         selectPhotoButton.setOnClickListener {
             showImagePickerDialog()
@@ -136,10 +136,9 @@ class DonationForm : Fragment() {
     private fun showImagePickerDialog() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Select Image Source")
-            .setItems(arrayOf("Take Photo", "Choose from Gallery")) { _, which ->
+            .setItems(arrayOf("Take Photo")) { _, which ->
                 when (which) {
                     0 -> checkCameraPermission()
-                    1 -> checkGalleryPermission()
                 }
             }
             .setNegativeButton("Cancel") { dialog, _ ->
@@ -147,6 +146,7 @@ class DonationForm : Fragment() {
             }
             .show()
     }
+
 
     private fun checkGalleryPermission() {
         when {
@@ -302,17 +302,14 @@ class DonationForm : Fragment() {
             Toast.makeText(requireContext(), "Please enter a valid first name (only one First Name word).", Toast.LENGTH_SHORT).show()
             return
         }
-
         if (!isValidName(lastName)) {
             Toast.makeText(requireContext(), "Please enter a valid last name (only one Last Name word).", Toast.LENGTH_SHORT).show()
             return
         }
-
         if (!isValidEmail(email)) {
             Toast.makeText(requireContext(), "Please enter a valid email address.", Toast.LENGTH_SHORT).show()
             return
         }
-
         if (!isValidPhoneNumber(phoneNumber)) {
             Toast.makeText(requireContext(), "Please enter a valid phone number (10 digits).", Toast.LENGTH_SHORT).show()
             return
@@ -321,53 +318,60 @@ class DonationForm : Fragment() {
         // Get the selected item from the spinner
         val spinner: Spinner = view?.findViewById(R.id.what_donate_spinner) ?: return
         val selectedItem = spinner.selectedItem.toString()
-
         val pickUpSpinner: Spinner = view?.findViewById(R.id.pick_up_spinner) ?: return
         val selectedPickUpAssistance = pickUpSpinner.selectedItem.toString()
-
         val whereDonateSpinner: Spinner = view?.findViewById(R.id.where_donate_spinner) ?: return
         val selectedWhereDonate = whereDonateSpinner.selectedItem.toString()
 
-        // Check if photoUri is not null
+        val donation = DonationDataModel(
+            firstName,
+            lastName,
+            email,
+            phoneNumber,
+            streetAddress,
+            suburb,
+            selectedItem,
+            selectedPickUpAssistance,
+            selectedWhereDonate,
+            System.currentTimeMillis(),
+            "pending",
+            photoUrl = null
+        )
+
+        // Check if a photo is selected
         if (photoUri != null) {
+            // If a photo is selected, upload it
             firebaseHelper.uploadImageToFirebase(photoUri!!, { downloadUrl ->
-                // Create a DonationDataModel object including the selected donation item and the photo URL
-                val donation = DonationDataModel(
-                    firstName,
-                    lastName,
-                    email,
-                    phoneNumber,
-                    streetAddress,
-                    suburb,
-                    selectedItem,
-                    selectedPickUpAssistance,
-                    selectedWhereDonate,
-                    System.currentTimeMillis(),
-                    "pending",
-                    downloadUrl
-                )
-
-                // Save donation to Firebase
-                val userId = FirebaseAuth.getInstance().currentUser?.uid
-
-                if (userId != null) {
-                    firebaseHelper.saveDonation(userId, donation, requireContext()) { success ->
-                        if (success) {
-                            Toast.makeText(requireContext(), "Donation submitted successfully!", Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(requireContext(), "Failed to submit donation. Please try again.", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                } else {
-                    Toast.makeText(requireContext(), "User not authenticated. Please log in.", Toast.LENGTH_SHORT).show()
-                }
+                donation.photoUrl = downloadUrl
+                saveDonation(donation)
             }, {
                 Toast.makeText(requireContext(), "Failed to upload image. Please try again.", Toast.LENGTH_SHORT).show()
             })
         } else {
-            Toast.makeText(requireContext(), "Please select a photo to upload.", Toast.LENGTH_SHORT).show()
+            // Save the donation without a photo URL
+            saveDonation(donation)
         }
     }
+
+    // Helper function to save the donation data and navigate back
+    private fun saveDonation(donation: DonationDataModel) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+        if (userId != null) {
+            firebaseHelper.saveDonation(userId, donation, requireContext()) { success ->
+                if (success) {
+                    Toast.makeText(requireContext(), "Donation submitted successfully!", Toast.LENGTH_SHORT).show()
+                    findNavController().navigateUp() // Navigates back to the DonateScreen
+                } else {
+                    Toast.makeText(requireContext(), "Failed to submit donation. Please try again.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } else {
+            Toast.makeText(requireContext(), "User not authenticated. Please log in.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+
 
     // Helper methods for validation
     private fun isValidName(name: String): Boolean {

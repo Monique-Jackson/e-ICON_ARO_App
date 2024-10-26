@@ -107,6 +107,9 @@
 
     <string name="volunteer_full_name">Full Name: %1$s %2$s</string>
 
+    <string name="donation_image_desc">Description of the donation image</string>
+    <string name="other_string">Other string resource</string>
+
     //Volunteer Spinners:
     <string-array name="volunteer_options">
         <item>Events</item>

@@ -5,6 +5,7 @@ buildscript {
     }
     dependencies {
         classpath(libs.google.services) // Ensure this is correct
+        classpath ("androidx.navigation:navigation-safe-args-gradle-plugin:2.5.3") // Match your navigation version
     }
 }
 
