@@ -58,12 +58,12 @@ class SettingsScreen : Fragment() {
     private fun loadUserFullName() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid != null) {
-            database.child("clients").child(uid).child("fullName").get()
+            database.child("Users").child("clients").child(uid).child("fullName").get()
                 .addOnSuccessListener { dataSnapshot ->
                     val fullName = dataSnapshot.getValue(String::class.java)
                     txtFullName.setText(fullName)
                 }.addOnFailureListener {
-                    // Handle failure (e.g., show a Toast)
+                    // Handle failure
                     Toast.makeText(context, "Failed to load full name", Toast.LENGTH_SHORT).show()
                 }
         }
@@ -105,12 +105,12 @@ class SettingsScreen : Fragment() {
     private fun updateUserFullName(newFullName: String) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid != null) {
-            database.child("clients").child(uid).child("fullName").setValue(newFullName)
+            database.child("Users").child("clients").child(uid).child("fullName").setValue(newFullName)
                 .addOnSuccessListener {
                     // Notify user of success
                     Toast.makeText(context, "Full name updated successfully", Toast.LENGTH_SHORT).show()
                 }.addOnFailureListener { exception ->
-                    // Handle failure (e.g., show a Toast)
+                    // Handle failure
                     Toast.makeText(context, "Failed to update full name: ${exception.message}", Toast.LENGTH_SHORT).show()
                 }
         }

@@ -67,6 +67,8 @@ class AboutScreen : Fragment() {
             teamListView.adapter = adapter
         }
 
+
+
         return view
     }
 
