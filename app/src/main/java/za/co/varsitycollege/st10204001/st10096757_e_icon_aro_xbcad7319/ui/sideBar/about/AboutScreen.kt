@@ -125,7 +125,7 @@ class AboutScreen : Fragment() {
             toggleVisibility()
         }
         addEmployeeBtn.setOnClickListener {
-
+            findNavController().navigate(R.id.action_aboutScreen_to_employee)
         }
 
     }
