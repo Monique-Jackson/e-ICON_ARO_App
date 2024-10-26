@@ -21,12 +21,15 @@ class DonationReview : Fragment() {
     private lateinit var confirmationButton: ImageButton
     private lateinit var deniedButton: ImageButton
 
+    private lateinit var firebaseHelper: FirebaseHelper
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_donation_review, container, false)
+        firebaseHelper = FirebaseHelper(requireContext())
         setupButtons(view)
 
         displayDonationDetails(view)
@@ -37,16 +40,21 @@ class DonationReview : Fragment() {
     }
 
     private fun checkUserRoleAndUpdateUI() {
-        val userEmail = "user@example.com" // Replace this with the actual user's email
-        FirebaseHelper(requireContext()).checkUserRole(userEmail) { role ->
-            when (role) {
-                "employee" -> {
-                    confirmationButton.visibility = View.VISIBLE
-                    deniedButton.visibility = View.VISIBLE
-                }
-                else -> {
-                    confirmationButton.visibility = View.GONE
-                    deniedButton.visibility = View.GONE
+        val currentUser = firebaseHelper.getCurrentUser()
+        currentUser?.email?.let { email ->
+            firebaseHelper.checkUserRole(email) { role ->
+                // Update UI on the main thread
+                activity?.runOnUiThread {
+                    when (role) {
+                        "employee" -> {
+                            confirmationButton.visibility = View.VISIBLE
+                            deniedButton.visibility = View.VISIBLE
+                        }
+                        else -> {
+                            confirmationButton.visibility = View.GONE
+                            deniedButton.visibility = View.GONE
+                        }
+                    }
                 }
             }
         }

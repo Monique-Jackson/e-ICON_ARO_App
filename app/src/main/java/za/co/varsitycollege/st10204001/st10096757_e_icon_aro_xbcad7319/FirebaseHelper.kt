@@ -615,20 +615,7 @@ class FirebaseHelper (private val context: Context){
 
 //======================================================== END:Donation=======================================================
     //======================================================== volenteer print =======================================================
-    /*fun getVolunteers(onSuccess: (List<DonationDataModel>) -> Unit, onFailure: (String) -> Unit) {
-        val dbRef = FirebaseDatabase.getInstance().getReference("donations")
-        dbRef.get().addOnSuccessListener { snapshot ->
-            val donors = mutableListOf<DonationDataModel>()
-            for (childSnapshot in snapshot.children) {
-                val volunteer = childSnapshot.getValue(DonationDataModel::class.java)
-                volunteer?.let { donors.add(it) } // Ensure you're not adding nulls
-            }
-            Log.d("Firebase", "Donors retrieved: ${donors.size}") // Add this line
-            onSuccess(donors)
-        }.addOnFailureListener { exception ->
-            onFailure(exception.message ?: "Failed to retrieve donors")
-        }
-    }*/
+
 
     fun getDonationApplications(userId: String, role: String, onSuccess: (List<DonationApplicationData>) -> Unit, onFailure: (String) -> Unit) {
         if (role == "employee") {
