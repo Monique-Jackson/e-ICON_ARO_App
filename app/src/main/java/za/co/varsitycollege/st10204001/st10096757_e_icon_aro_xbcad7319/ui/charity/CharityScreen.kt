@@ -15,8 +15,10 @@ import com.google.firebase.ktx.Firebase
 import android.content.Context
 import android.content.SharedPreferences
 import android.widget.CalendarView
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.navigation.fragment.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.Clinic
@@ -32,6 +34,7 @@ class CharityScreen : Fragment() {
 
     private lateinit var subscribeBtn: Button
     private lateinit var editBtn: Button
+    private lateinit var uploadEventBtn: ImageButton
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -101,6 +104,7 @@ class CharityScreen : Fragment() {
 private fun setupClickListeners(view: View) {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
         editBtn = view.findViewById(R.id.edit_button)
+        uploadEventBtn = view.findViewById(R.id.upload_event_button)
         val listView = view.findViewById<ListView>(R.id.calendar_events_listView)
 
         subscribeBtn.setOnClickListener {
@@ -121,6 +125,11 @@ private fun setupClickListeners(view: View) {
         editBtn.setOnClickListener {
             toggleVisibility()
         }
+
+        uploadEventBtn.setOnClickListener {
+        findNavController().navigate(R.id.action_charityScreen_to_eventAdd)
+    }
+
     }
 
     private fun toggleVisibility() {
