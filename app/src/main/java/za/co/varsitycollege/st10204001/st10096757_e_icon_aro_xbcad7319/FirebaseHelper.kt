@@ -17,6 +17,7 @@ import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.tasks.await
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.Event
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification
@@ -667,7 +668,6 @@ class FirebaseHelper (private val context: Context){
 
 
 //======================================================== END:Donation=======================================================
-    //======================================================== volenteer print =======================================================
 
 
     fun getDonationApplications(userId: String, role: String, onSuccess: (List<DonationApplicationData>) -> Unit, onFailure: (String) -> Unit) {
@@ -830,6 +830,25 @@ class FirebaseHelper (private val context: Context){
 //--------------------------------------------Reset Password --------------------------------------------
 
 //============================================END: Reset Password  ============================================
+
+    // ------------------------------------------ EVENTS STUFFS-----------------------------------------------
+
+    private val databaseEvents: DatabaseReference = FirebaseDatabase.getInstance().getReference("Events")
+    fun addEvent(event: Event, onComplete: (Boolean) -> Unit) {
+
+        val eventId = databaseEvents.push().key // Generate a unique key for the event
+        eventId?.let { id ->
+            databaseEvents.child(id).setValue(event).addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Log.d("FirebaseHelper", "Event added successfully: $event")
+                    onComplete(true)
+                } else {
+                    Log.e("FirebaseHelper", "Failed to add event: ${task.exception?.message}")
+                    onComplete(false)
+                }
+            }
+        } ?: onComplete(false) // Handle case where ID generation fails
+    }
 }
 
 

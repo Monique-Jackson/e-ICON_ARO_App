@@ -27,8 +27,8 @@ class PastEventsAdapter (private val context: Context, private var events: List<
         val eventDate: TextView = view.findViewById(R.id.txtEventDate)
 
         // Set event title
-        eventImage.setImageResource(event.imageResId)
-        eventName.text = event.title
+        //eventImage.setImageResource(event.imageUrl)
+        eventName.text = event.name
         eventDate.text = event.date.toString()
 
         return view

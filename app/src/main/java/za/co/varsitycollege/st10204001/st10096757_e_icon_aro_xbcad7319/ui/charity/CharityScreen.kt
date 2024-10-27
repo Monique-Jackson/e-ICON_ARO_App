@@ -14,6 +14,7 @@ import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import android.widget.CalendarView
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -21,8 +22,6 @@ import android.widget.TextView
 import androidx.navigation.fragment.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.Clinic
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicAdapter
 import java.time.LocalDate
 
 class CharityScreen : Fragment() {
@@ -49,21 +48,22 @@ class CharityScreen : Fragment() {
         val pastListView = view?.findViewById<ListView>(R.id.past_events_listView)
 
         // Sample data for charity
-        val events = listOf(
-            Event("World Animal Day Breakfast", LocalDate.of(2024, 10, 4), R.drawable.past_event_breakfast),
-            Event("Annual ARO Golf Day", LocalDate.of(2024, 10, 25), R.drawable.past_event_golf_day)
-        )
+        /*val events = listOf(
+            //Event("World Animal Day Breakfast", LocalDate.of(2024, 10, 4), R.drawable.past_event_breakfast),
+            //Event("Annual ARO Golf Day", LocalDate.of(2024, 10, 25), R.drawable.past_event_golf_day)
+        )*/
 
         // Set up the adapter
-        val adapter = PastEventsAdapter(requireContext(), events)
+        /*val adapter = PastEventsAdapter(requireContext(), events)
         if (pastListView != null) {
             pastListView.adapter = adapter
-        }
+        }*/
 
         // Check user role to set button visibility
         checkUserRole()
 
-        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        sharedPreferences =
+            requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
         applyThemeToAllViews(view)
 
         return view
@@ -97,11 +97,10 @@ class CharityScreen : Fragment() {
                 }
             }
         }
-        }
+    }
 
 
-
-private fun setupClickListeners(view: View) {
+    private fun setupClickListeners(view: View) {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
         editBtn = view.findViewById(R.id.edit_button)
         uploadEventBtn = view.findViewById(R.id.upload_event_button)
@@ -114,8 +113,26 @@ private fun setupClickListeners(view: View) {
                 val email = user.email ?: "default@example.com" // User email
 
                 // Call the toggleSubscription method
-                firebaseHelper.toggleSubscription(userId, email, requireContext()) { success, message ->
+                firebaseHelper.toggleSubscription(
+                    userId,
+                    email,
+                    requireContext()
+                ) { success, message ->
                     Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        uploadEventBtn.setOnClickListener {
+            val user = FirebaseAuth.getInstance().currentUser
+            if (user != null) {
+                firebaseHelper.checkUserRole(user.email ?: "default@example.com") { role ->
+                    if (role == "employee") {
+                        // Navigate to AddEvents fragment if the user is an employee
+                        findNavController().navigate(R.id.action_charityScreen_to_eventAdd)
+                    }
                 }
             } else {
                 Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
@@ -125,11 +142,6 @@ private fun setupClickListeners(view: View) {
         editBtn.setOnClickListener {
             toggleVisibility()
         }
-
-        uploadEventBtn.setOnClickListener {
-        findNavController().navigate(R.id.action_charityScreen_to_eventAdd)
-    }
-
     }
 
     private fun toggleVisibility() {
@@ -140,17 +152,28 @@ private fun setupClickListeners(view: View) {
         val user = FirebaseAuth.getInstance().currentUser
         if (user != null) {
             val email = user.email ?: return
+            Log.d("UserRoleCheck", "Checking role for email: $email")
+
             firebaseHelper.checkUserRole(email) { role ->
+                Log.d("UserRoleCheck", "User role retrieved: $role")
                 when (role) {
                     "employee" -> {
-                        editBtn.visibility = View.GONE // Hide the edit button for employees
-                        subscribeBtn.visibility = View.GONE // Hide the subscribe button for employees
+                        Log.d("UserRoleCheck", "User is an employee.")
+                        editBtn.visibility = View.VISIBLE // Hide the edit button for employees
+                        uploadEventBtn.visibility = View.VISIBLE
+                        subscribeBtn.visibility =
+                            View.GONE // Hide the subscribe button for employees
                     }
+
                     "client" -> {
+                        Log.d("UserRoleCheck", "User is a client.")
                         editBtn.visibility = View.GONE // Hide the edit button for clients
-                        subscribeBtn.visibility = View.VISIBLE // Show the subscribe button for clients
+                        subscribeBtn.visibility =
+                            View.VISIBLE // Show the subscribe button for clients
                     }
+
                     else -> {
+                        Log.d("UserRoleCheck", "User role is unrecognized.")
                         editBtn.visibility = View.GONE // Hide for unrecognized role
                         subscribeBtn.visibility = View.GONE // Hide for unrecognized role
                     }
@@ -158,6 +181,7 @@ private fun setupClickListeners(view: View) {
             }
         } else {
             // User not logged in
+            Log.d("UserRoleCheck", "No user is logged in.")
             editBtn.visibility = View.GONE
             subscribeBtn.visibility = View.GONE
         }
