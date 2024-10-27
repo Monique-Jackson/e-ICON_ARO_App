@@ -31,7 +31,6 @@ class AboutScreen : Fragment() {
     private val database: FirebaseFirestore = Firebase.firestore
     private lateinit var firebaseHelper: FirebaseHelper
 
-    private lateinit var editBtn: Button
     private lateinit var addEmployeeBtn: ImageButton
 
     private lateinit var backBtn: ImageButton
@@ -50,7 +49,7 @@ class AboutScreen : Fragment() {
         applyThemeToAllViews(view)
 
         // Check user role to set button visibility
-        checkUserRole()
+        //checkUserRole()
 
         // Initialize ListView
         val teamListView = view?.findViewById<ListView>(R.id.team_members_listView)
@@ -66,9 +65,6 @@ class AboutScreen : Fragment() {
         if (teamListView != null) {
             teamListView.adapter = adapter
         }
-
-
-
         return view
     }
 
@@ -84,7 +80,8 @@ class AboutScreen : Fragment() {
             traverseAndApplyTheme(view, R.color.white, R.color.black)
         }
     }
-// this will change the linearlayout background colour
+
+    // this will change the linearlayout background colour
     private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
         if (view is LinearLayout) {
             view.setBackgroundColor(resources.getColor(bgColorResId, null))
@@ -99,7 +96,6 @@ class AboutScreen : Fragment() {
         }
     }
 
-
     // This will force the background colour to change manually
     private fun updateBackground(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
@@ -109,20 +105,17 @@ class AboutScreen : Fragment() {
             view.setBackgroundColor(resources.getColor(R.color.white, null))
         }
     }
+
     //Method for onClickListeners for Buttons
     private fun setupClickListeners(view: View) {
 
         // Initialize views and Firebase
         backBtn = view.findViewById(R.id.imageBtnBack)
-        editBtn = view.findViewById(R.id.edit_button)
         addEmployeeBtn = view.findViewById(R.id.upload_member_button)
 
         // Navigate back on clicking the back button
         backBtn.setOnClickListener {
             findNavController().popBackStack() // Navigate back in the fragment stack
-        }
-        editBtn.setOnClickListener {
-            toggleVisibility()
         }
         addEmployeeBtn.setOnClickListener {
             findNavController().navigate(R.id.action_aboutScreen_to_employee)
@@ -134,7 +127,7 @@ class AboutScreen : Fragment() {
         // Imrah's
     }
 
-    private fun checkUserRole() {
+    /*private fun checkUserRole() {
         val user = FirebaseAuth.getInstance().currentUser
         if (user != null) {
             val email = user.email ?: return
@@ -155,6 +148,6 @@ class AboutScreen : Fragment() {
             // User not logged in
             editBtn.visibility = View.GONE
         }
-    }
+    }*/
 
 }

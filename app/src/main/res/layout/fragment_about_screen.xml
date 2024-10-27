@@ -45,16 +45,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <Button
-                android:id="@+id/edit_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="140dp"
-                android:backgroundTint="@color/btn_blue"
-                android:fontFamily="@font/verdana"
-                android:text="@string/edit_data"
-                android:textSize="14sp" />
-
             <androidx.cardview.widget.CardView
                 android:layout_width="350dp"
                 android:layout_height="300dp"
@@ -259,7 +249,7 @@
                     android:layout_height="50dp"
                     android:layout_marginStart="350dp"
                     android:layout_marginTop="5dp"
-                    android:contentDescription=""
+                    android:contentDescription="New member"
                     android:background="@android:color/transparent"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_add" />

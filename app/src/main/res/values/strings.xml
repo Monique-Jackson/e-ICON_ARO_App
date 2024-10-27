@@ -161,4 +161,11 @@
     <string name="upload_event">Upload Event</string>
     <string name="delete_member">Delete Member</string>
     <string name="reason">Reason</string>
+
+    <string name="address">5 Olieboom Road, \nSchaapkraal, Ottery, \nWestern Cape</string>
+    <string name="contact">aro@animalrescue.org.za \n021 - 396 5511 | 078 - 777 0406</string>
+    <string name="opening_hours">Monday to Thursday 08h30 – 16h00 \nFriday 11h00 – 16h00 \nSaturday 09h00 – 12h00 \nClosed on Sundays and Public Holidays</string>
+    <string name="facebook_link">https://www.facebook.com/animalrescuecape/</string>
+    <string name="instagram_link">https://www.instagram.com/animalrescueorganisation_aro/</string>
+    <string name="youtube_link">https://www.facebook.com/animalrescuecape/</string>
 </resources>
