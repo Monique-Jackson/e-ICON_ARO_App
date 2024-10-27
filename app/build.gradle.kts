@@ -90,4 +90,6 @@ dependencies {
     implementation ("androidx.navigation:navigation-fragment-ktx:2.5.3")
     implementation ("androidx.navigation:navigation-ui-ktx:2.5.3")
 
+    //Progress bar
+    implementation("com.github.cjhandroid:WaveProgressBar:v1.0.0")
 }

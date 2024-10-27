@@ -9,15 +9,36 @@
     android:orientation="vertical"
     tools:context=".ui.home.HomeFragment">
 
-    <ImageButton
-        android:id="@+id/btnSidebar"
-        android:layout_width="35dp"
-        android:layout_height="35dp"
-        android:layout_marginLeft="10dp"
-        android:layout_marginTop="5dp"
-        android:background="@android:color/transparent"
-        android:scaleType="centerInside"
-        android:src="@drawable/sidebar" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="291dp">
+
+        <ImageButton
+            android:id="@+id/btnSidebar"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_marginLeft="10dp"
+            android:layout_marginTop="5dp"
+            android:background="@android:color/transparent"
+            android:scaleType="centerInside"
+            android:src="@drawable/sidebar" />
+
+        <cjh.WaveProgressBarlibrary.WaveProgressBar
+            android:id="@+id/waveProgressbar"
+            android:layout_width="200dp"
+            android:layout_height="300dp"
+            android:layout_centerInParent="true"
+            android:layout_marginStart="150dp"
+            android:layout_marginTop="50dp"
+            app:arc_color="#fff"
+            app:cavans_bg="#fff"
+            app:behind_wave_color="@color/black"
+            app:front_wave_color="@color/red"
+            app:progress="70"
+            app:shape="circle"
+            app:text_follow_progress="true"
+            app:text_size="20sp" />
+    </LinearLayout>
 
     <include
         android:id="@+id/volunteerBlock"
@@ -29,14 +50,14 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="298dp">
+        android:layout_height="wrap_content">
 
         <include
             android:id="@+id/clinicsBlock"
             layout="@layout/item_mobile_clinics"
             android:clickable="true"
             android:layout_width="180dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="10dp" />
@@ -45,7 +66,7 @@
             android:id="@+id/eventsBlock"
             layout="@layout/item_events"
             android:layout_width="170dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="10dp" />
