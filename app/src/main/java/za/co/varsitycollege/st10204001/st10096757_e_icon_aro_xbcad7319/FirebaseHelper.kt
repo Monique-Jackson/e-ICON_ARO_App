@@ -26,6 +26,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBa
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
@@ -844,6 +845,105 @@ class FirebaseHelper (private val context: Context){
                 }
             }
         } ?: onComplete(false) // Handle case where ID generation fails
+    }
+
+    fun fetchEvents(callback: (List<Event>) -> Unit) {
+        val eventsList = mutableListOf<Event>()
+        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
+
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                eventsList.clear() // Clear the list to avoid duplicates
+                for (eventSnapshot in snapshot.children) {
+                    val event = eventSnapshot.getValue(Event::class.java)
+                    if (event != null) {
+                        eventsList.add(event)
+                    }
+                }
+                callback(eventsList) // Pass the list back to the caller
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("FirebaseError", "Failed to read events: ${error.message}")
+            }
+        })
+    }
+
+    fun fetchEventsForDate(selectedDate: LocalDate, callback: (List<Event>) -> Unit) {
+        val selectedDateMillis = localDateToMillis(selectedDate)
+        val nextDayMillis = localDateToMillis(selectedDate.plusDays(1))
+
+        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val eventsList = mutableListOf<Event>()
+                for (eventSnapshot in snapshot.children) {
+                    val event = eventSnapshot.getValue(Event::class.java)
+                    if (event != null && event.date != null && event.imageUrl != null) {
+                        if (event.date in selectedDateMillis until nextDayMillis) {
+                            eventsList.add(event)
+                        }
+                    }
+                }
+                callback(eventsList) // Return the list to the callback
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("FirebaseError", "Failed to read events: ${error.message}")
+                callback(emptyList()) // Return an empty list on error
+            }
+        })
+    }
+
+    private fun localDateToMillis(date: LocalDate): Long {
+        val calendar = java.util.Calendar.getInstance()
+        calendar.set(date.year, date.monthValue - 1, date.dayOfMonth, 0, 0, 0)
+        calendar.set(java.util.Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
+    }
+
+    private val databaseRef = FirebaseDatabase.getInstance().getReference("Newsletters")
+    private val storageRef = FirebaseStorage.getInstance().reference
+    fun uploadPdf(pdfUri: Uri, onSuccess: (String) -> Unit, onFailure: (Exception) -> Unit) {
+        val pdfRef = storageRef.child("newsletters/${System.currentTimeMillis()}.pdf")
+        pdfRef.putFile(pdfUri)
+            .addOnSuccessListener {
+                pdfRef.downloadUrl.addOnSuccessListener { uri ->
+                    savePdfLinkToDatabase(uri.toString(), onSuccess, onFailure)
+                }
+            }
+            .addOnFailureListener { e -> onFailure(e) }
+    }
+
+    private fun savePdfLinkToDatabase(link: String, onSuccess: (String) -> Unit, onFailure: (Exception) -> Unit) {
+        databaseRef.push().setValue(link)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onSuccess(link)
+                } else {
+                    onFailure(Exception("Failed to save link"))
+                }
+            }
+    }
+
+    fun fetchNewsletters(onSuccess: (List<String>) -> Unit, onFailure: (Exception) -> Unit) {
+        val newslettersList = mutableListOf<String>()
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                newslettersList.clear()
+                for (newsletterSnapshot in snapshot.children) {
+                    val link = newsletterSnapshot.getValue(String::class.java)
+                    link?.let { newslettersList.add(it) }
+                }
+                // Call onSuccess with the updated list
+                onSuccess(newslettersList)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // Call onFailure with an exception message
+                onFailure(Exception("Failed to read newsletters: ${error.message}"))
+            }
+        })
     }
 }
 
