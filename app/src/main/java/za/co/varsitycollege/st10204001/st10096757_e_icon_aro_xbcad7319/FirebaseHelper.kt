@@ -25,6 +25,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBa
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
@@ -848,6 +849,39 @@ class FirebaseHelper (private val context: Context){
                 }
             }
         } ?: onComplete(false) // Handle case where ID generation fails
+    }
+
+    fun fetchEventsForDate(selectedDate: LocalDate, callback: (List<Event>) -> Unit) {
+        val selectedDateMillis = localDateToMillis(selectedDate)
+        val nextDayMillis = localDateToMillis(selectedDate.plusDays(1))
+
+        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val eventsList = mutableListOf<Event>()
+                for (eventSnapshot in snapshot.children) {
+                    val event = eventSnapshot.getValue(Event::class.java)
+                    if (event != null && event.date != null && event.imageUrl != null) {
+                        if (event.date in selectedDateMillis until nextDayMillis) {
+                            eventsList.add(event)
+                        }
+                    }
+                }
+                callback(eventsList) // Return the list to the callback
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("FirebaseError", "Failed to read events: ${error.message}")
+                callback(emptyList()) // Return an empty list on error
+            }
+        })
+    }
+
+    private fun localDateToMillis(date: LocalDate): Long {
+        val calendar = java.util.Calendar.getInstance()
+        calendar.set(date.year, date.monthValue - 1, date.dayOfMonth, 0, 0, 0)
+        calendar.set(java.util.Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
     }
 }
 

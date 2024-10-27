@@ -14,11 +14,14 @@ import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.CalendarView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -43,6 +46,11 @@ class CharityScreen : Fragment() {
     private lateinit var calendarView: CalendarView
     private lateinit var calendarEventsListView: ListView
     private val eventsList = mutableListOf<Event>()
+
+    // Add the constant for storage permission
+    companion object {
+        private const val STORAGE_PERMISSION_CODE = 101
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -71,6 +79,9 @@ class CharityScreen : Fragment() {
             fetchEventsForDate(selectedDate) // Call the new method to fetch events
         }
 
+        // Request storage permissions
+        requestStoragePermissions()
+
         // Check user role to set button visibility
         checkUserRole()
 
@@ -83,34 +94,9 @@ class CharityScreen : Fragment() {
 
 
     private fun fetchEventsForDate(selectedDate: LocalDate) {
-        val selectedDateMillis = localDateToMillis(selectedDate)
-        val nextDayMillis = localDateToMillis(selectedDate.plusDays(1))
-
-        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
-        databaseRef.addValueEventListener(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                val eventsList = mutableListOf<Event>()
-                for (eventSnapshot in snapshot.children) {
-                    val event = eventSnapshot.getValue(Event::class.java)
-                    if (event != null && event.date != null && event.imageUrl != null) {
-                        if (event.date in selectedDateMillis until nextDayMillis) {
-                            eventsList.add(event)
-                        }
-                    }
-                }
-                updateCalendarEventsListView(eventsList) // Update the calendar events list view
-            }
-
-            override fun onCancelled(error: DatabaseError) {
-                Log.e("FirebaseError", "Failed to read events: ${error.message}")
-            }
-        })
-    }
-    private fun localDateToMillis(date: LocalDate): Long {
-        val calendar = java.util.Calendar.getInstance()
-        calendar.set(date.year, date.monthValue - 1, date.dayOfMonth, 0, 0, 0)
-        calendar.set(java.util.Calendar.MILLISECOND, 0)
-        return calendar.timeInMillis
+        firebaseHelper.fetchEventsForDate(selectedDate) { eventsList ->
+            updateCalendarEventsListView(eventsList) // Update the calendar events list view
+        }
     }
 
     private fun updateCalendarEventsListView(events: List<Event>) {
@@ -262,6 +248,25 @@ class CharityScreen : Fragment() {
         val adapter = EventAdapter(requireContext(), events)
         val listView = view?.findViewById<ListView>(R.id.past_events_listView)
         listView?.adapter = adapter
+    }
+
+    private fun requestStoragePermissions() {
+        if (ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(requireActivity(), arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), STORAGE_PERMISSION_CODE)
+        }
+    }
+
+    // Handle the permission result
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == STORAGE_PERMISSION_CODE) {
+            // Check if the permission was granted
+            if ((grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
+                // Permission granted, you can proceed with downloading
+            } else {
+                Toast.makeText(requireContext(), "Permission denied to write to storage.", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }
 
