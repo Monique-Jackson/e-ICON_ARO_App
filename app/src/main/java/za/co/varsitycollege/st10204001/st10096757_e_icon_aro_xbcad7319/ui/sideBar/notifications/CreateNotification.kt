@@ -163,31 +163,24 @@ class CreateNotification : Fragment() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun createFloatNotification(title: String, des: String) {
-       val id = "your_channel_id"  // Set a unique channel ID
-
-        // Retrieve NotificationManager service
+    public fun createFloatNotification(title: String, description: String) {
+        val channelId = "ARO_channel_id"
         val manager = requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // Create notification channel if needed (for Android O and above)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            var channel = manager.getNotificationChannel(id)
-            if (channel == null) {
-                channel = NotificationChannel(
-                    id,
-                    "Channel Name",
-                    NotificationManager.IMPORTANCE_HIGH
-                ).apply {
-                    description = des
-                    enableVibration(true)
-                    vibrationPattern = longArrayOf(100, 1000, 200, 340)
-                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                }
-                manager.createNotificationChannel(channel)
+            val channel = manager.getNotificationChannel(channelId) ?: NotificationChannel(
+                channelId,
+                "Channel Name",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                this.description = description
+                enableVibration(true)
+                vibrationPattern = longArrayOf(100, 1000, 200, 340)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                manager.createNotificationChannel(this)
             }
         }
 
-        // Create an Intent for the notification click action
         val notificationIntent = Intent("ACTION_NOTIFICATION_CLICK").apply {
             putExtra("fragment_title", title)
         }
@@ -196,20 +189,20 @@ class CreateNotification : Fragment() {
             requireContext(), 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Build the notification using user inputs (title and description)
-        val builder = NotificationCompat.Builder(requireContext(), id)
+        val notificationBuilder = NotificationCompat.Builder(requireContext(), channelId)
             .setSmallIcon(R.drawable.ic_notifications)
             .setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.ic_logo_black))
             .setContentTitle(title)
-            .setContentText(des)
+            .setContentText(description)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVibrate(longArrayOf(100, 1000, 200, 340))
-            .setAutoCancel(true)  // Set true to close notification on tap
+            .setAutoCancel(true)
             .setTicker("Notification")
-            .setContentIntent(contentIntent)  // Set the pending intent for click action
+            .setContentIntent(contentIntent)
 
-        // Show the notification
-        NotificationManagerCompat.from(requireContext()).notify(1, builder.build())
+        NotificationManagerCompat.from(requireContext()).notify(1, notificationBuilder.build())
+
+        FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(title, description)
     }
 
 }
