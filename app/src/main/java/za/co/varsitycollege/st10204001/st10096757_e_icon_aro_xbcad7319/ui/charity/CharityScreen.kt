@@ -45,7 +45,7 @@ class CharityScreen : Fragment() {
         // Initialize ListView
         val pastListView = view?.findViewById<ListView>(R.id.past_events_listView)
 
-        // Sample data for clinics
+        // Sample data for charity
         val events = listOf(
             Event("World Animal Day Breakfast", LocalDate.of(2024, 10, 4), R.drawable.past_event_breakfast),
             Event("Annual ARO Golf Day", LocalDate.of(2024, 10, 25), R.drawable.past_event_golf_day)
