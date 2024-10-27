@@ -206,6 +206,7 @@
 
 
         <LinearLayout
+            android:id="@+id/contact_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
@@ -225,10 +226,10 @@
                 android:id="@+id/imageBtnAbout"
                 android:layout_width="15dp"
                 android:layout_height="15dp"
-                android:layout_marginTop="40dp"
                 android:layout_marginStart="242dp"
-                android:scaleType="centerInside"
+                android:layout_marginTop="40dp"
                 android:background="@color/transparent"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_next" />
         </LinearLayout>
 

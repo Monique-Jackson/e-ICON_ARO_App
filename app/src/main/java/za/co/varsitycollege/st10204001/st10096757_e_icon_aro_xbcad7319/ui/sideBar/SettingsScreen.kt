@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
@@ -28,6 +29,8 @@ class SettingsScreen : Fragment() {
 
     private lateinit var txtFullName: EditText
     private lateinit var btnSaveChanges: Button
+
+    private lateinit var contactLayout: LinearLayout
 
     private lateinit var sharedPreferences: SharedPreferences
 
@@ -84,12 +87,14 @@ class SettingsScreen : Fragment() {
 
         // Initialize views and Firebase
         backBtn = view.findViewById(R.id.imageBtnBack)
+        btnSaveChanges = view.findViewById(R.id.btnSaveChanges)
+        contactLayout = view.findViewById(R.id.contact_layout)
 
         // Navigate back on clicking the back button
         backBtn.setOnClickListener {
             findNavController().popBackStack() // Navigate back in the fragment stack
         }
-        btnSaveChanges = view.findViewById(R.id.btnSaveChanges)
+
         btnSaveChanges.setOnClickListener {
             val newFullName = txtFullName.text.toString()
             if (newFullName.isNotEmpty()) {
@@ -98,6 +103,10 @@ class SettingsScreen : Fragment() {
                 // Notify user that the name cannot be empty
                 Toast.makeText(context, "Full name cannot be empty", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        contactLayout.setOnClickListener{
+            findNavController().navigate(R.id.action_settingsScreen_to_contactScreen)
         }
 
     }
