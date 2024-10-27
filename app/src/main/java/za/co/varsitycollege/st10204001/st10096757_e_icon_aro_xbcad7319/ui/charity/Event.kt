@@ -4,7 +4,9 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.chari
 import java.time.LocalDate
 
 data class Event(
-    val name: String,
-    val date: Long,
-    val imageUrl: String
-)
+    var name: String? = null, // Use nullable types with default values
+    var date: Long? = null, // Change this if you have a different date type
+    var imageUrl: String? = null
+) {
+    // No-argument constructor is provided by default by Kotlin when default values are used
+}

@@ -20,6 +20,10 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.navigation.fragment.findNavController
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import java.time.LocalDate
@@ -46,6 +50,8 @@ class CharityScreen : Fragment() {
 
         // Initialize ListView
         val pastListView = view?.findViewById<ListView>(R.id.past_events_listView)
+
+        fetchEvents() // Load events when the view is created
 
         // Sample data for charity
         /*val events = listOf(
@@ -185,5 +191,33 @@ class CharityScreen : Fragment() {
             editBtn.visibility = View.GONE
             subscribeBtn.visibility = View.GONE
         }
+    }
+
+    private fun fetchEvents() {
+        val eventsList = mutableListOf<Event>()
+        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
+
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                eventsList.clear() // Clear the list to avoid duplicates
+                for (eventSnapshot in snapshot.children) {
+                    val event = eventSnapshot.getValue(Event::class.java)
+                    if (event != null) {
+                        eventsList.add(event)
+                    }
+                }
+                updateListView(eventsList)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("FirebaseError", "Failed to read events: ${error.message}")
+            }
+        })
+    }
+
+    private fun updateListView(events: List<Event>) {
+        val adapter = EventAdapter(requireContext(), events)
+        val listView = view?.findViewById<ListView>(R.id.past_events_listView)
+        listView?.adapter = adapter
     }
 }
