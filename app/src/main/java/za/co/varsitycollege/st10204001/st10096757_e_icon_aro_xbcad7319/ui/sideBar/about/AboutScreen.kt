@@ -14,7 +14,16 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
@@ -28,8 +37,13 @@ import java.time.LocalDate
 
 class AboutScreen : Fragment() {
 
+    private lateinit var teamRecyclerView: RecyclerView
+    private lateinit var teamMembersAdapter: TeamMembersAdapter
+
     private val database: FirebaseFirestore = Firebase.firestore
     private lateinit var firebaseHelper: FirebaseHelper
+    private val teamMembers = mutableListOf<Team>()
+    private lateinit var teamMembersDatabase: DatabaseReference
 
     private lateinit var editBtn: Button
     private lateinit var addEmployeeBtn: ImageButton
@@ -43,8 +57,22 @@ class AboutScreen : Fragment() {
     ): View? {
         // Inflate the layout for this fragment
         val view =  inflater.inflate(R.layout.fragment_about_screen, container, false)
+
+        teamMembersDatabase = FirebaseDatabase.getInstance().reference.child("teamMembers")
+
         firebaseHelper = FirebaseHelper(requireContext())
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+
+        teamRecyclerView = view.findViewById(R.id.team_members_recyclerView)
+        teamMembersAdapter = TeamMembersAdapter(requireContext())
+
+        teamRecyclerView.apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = teamMembersAdapter
+            // Add item decoration for spacing if needed
+            addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
+        }
+
         setupClickListeners(view)
         updateBackground(view)
         applyThemeToAllViews(view)
@@ -53,24 +81,39 @@ class AboutScreen : Fragment() {
         checkUserRole()
 
         // Initialize ListView
-        val teamListView = view?.findViewById<ListView>(R.id.team_members_listView)
 
-        // Sample data for clinics
-        val members = listOf(
-            Team(R.drawable.member_1, "TEAGAN SCHWERIN", "Executive Director"),
-            Team(R.drawable.member_2, "DR NATASHA CLARK", "Head Veterinarian")
-        )
-
-        // Set up the adapter
-        val adapter = TeamMembersAdapter(requireContext(), members)
-        if (teamListView != null) {
-            teamListView.adapter = adapter
-        }
-
-
+        fetchTeamMembers()
 
         return view
     }
+
+    private fun fetchTeamMembers() {
+        teamMembersDatabase.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val teamList = mutableListOf<Team>()
+
+                for (memberSnapshot in snapshot.children) {
+                    val name = memberSnapshot.child("name").getValue(String::class.java) ?: ""
+                    val position = memberSnapshot.child("position").getValue(String::class.java) ?: ""
+                    val imageUrl = memberSnapshot.child("imageUrl").getValue(String::class.java)
+
+                    val team = Team(imageUrl, name, position)
+                    teamList.add(team)
+                }
+
+                teamMembersAdapter.updateMembers(teamList)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Toast.makeText(
+                    context,
+                    "Error loading team members: ${error.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        })
+    }
+
 
     // Code to force the text colour to change to white
 
