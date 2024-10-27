@@ -3,9 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="10dp">
+   >
 
-    <TextView
+    <EditText
         android:id="@+id/txtNewsletter"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -14,5 +14,28 @@
         android:text="Newsletter Link"
         android:textColor="@color/black"
         android:textSize="20sp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="5dp">
+
+        <Button
+            android:id="@+id/view_newsletter_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="View"
+            android:layout_marginEnd="8dp"/> <!-- Optional margin for spacing -->
+
+        <ImageButton
+            android:id="@+id/download_image_button"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:contentDescription="@string/download_image"
+            android:background="@android:color/transparent"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_download" />
+    </LinearLayout>
 
 </LinearLayout>

@@ -153,11 +153,11 @@
             <ListView
                 android:id="@+id/past_events_listView"
                 android:layout_width="match_parent"
-                android:layout_height="850dp"
+                android:layout_height="268dp"
                 android:layout_marginStart="22dp"
-                android:layout_marginEnd="30dp"
                 android:layout_marginTop="20dp"
-                android:layout_marginBottom="50dp"/>
+                android:layout_marginEnd="30dp"
+                android:layout_marginBottom="50dp" />
 
             <TextView
                 android:id="@+id/Newsletter_textView"
