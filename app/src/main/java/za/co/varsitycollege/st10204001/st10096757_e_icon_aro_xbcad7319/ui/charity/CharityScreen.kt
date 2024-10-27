@@ -27,6 +27,7 @@ import com.google.firebase.database.ValueEventListener
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import java.time.LocalDate
+import java.time.ZoneId
 
 class CharityScreen : Fragment() {
 
@@ -39,10 +40,15 @@ class CharityScreen : Fragment() {
     private lateinit var editBtn: Button
     private lateinit var uploadEventBtn: ImageButton
 
+    private lateinit var calendarView: CalendarView
+    private lateinit var calendarEventsListView: ListView
+    private val eventsList = mutableListOf<Event>()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        Log.d("CharityScreen", "onCreateView: Initializing the view.")
         val view = inflater.inflate(R.layout.fragment_charity_screen, container, false)
 
         firebaseHelper = FirebaseHelper(requireContext())
@@ -51,19 +57,19 @@ class CharityScreen : Fragment() {
         // Initialize ListView
         val pastListView = view?.findViewById<ListView>(R.id.past_events_listView)
 
+        Log.d("CharityScreen", "onCreateView: Fetching initial events.")
         fetchEvents() // Load events when the view is created
 
-        // Sample data for charity
-        /*val events = listOf(
-            //Event("World Animal Day Breakfast", LocalDate.of(2024, 10, 4), R.drawable.past_event_breakfast),
-            //Event("Annual ARO Golf Day", LocalDate.of(2024, 10, 25), R.drawable.past_event_golf_day)
-        )*/
+        // Initialize CalendarView and ListView
+        calendarView = view.findViewById(R.id.calendarView)
+        calendarEventsListView = view.findViewById(R.id.calendar_events_listView)
 
-        // Set up the adapter
-        /*val adapter = PastEventsAdapter(requireContext(), events)
-        if (pastListView != null) {
-            pastListView.adapter = adapter
-        }*/
+        // Set up the calendar view listener
+        calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
+            val selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
+            Log.d("CharityScreen", "onDateChange: Selected date is $selectedDate.")
+            fetchEventsForDate(selectedDate) // Call the new method to fetch events
+        }
 
         // Check user role to set button visibility
         checkUserRole()
@@ -73,6 +79,43 @@ class CharityScreen : Fragment() {
         applyThemeToAllViews(view)
 
         return view
+    }
+
+
+    private fun fetchEventsForDate(selectedDate: LocalDate) {
+        val selectedDateMillis = localDateToMillis(selectedDate)
+        val nextDayMillis = localDateToMillis(selectedDate.plusDays(1))
+
+        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val eventsList = mutableListOf<Event>()
+                for (eventSnapshot in snapshot.children) {
+                    val event = eventSnapshot.getValue(Event::class.java)
+                    if (event != null && event.date != null && event.imageUrl != null) {
+                        if (event.date in selectedDateMillis until nextDayMillis) {
+                            eventsList.add(event)
+                        }
+                    }
+                }
+                updateCalendarEventsListView(eventsList) // Update the calendar events list view
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("FirebaseError", "Failed to read events: ${error.message}")
+            }
+        })
+    }
+    private fun localDateToMillis(date: LocalDate): Long {
+        val calendar = java.util.Calendar.getInstance()
+        calendar.set(date.year, date.monthValue - 1, date.dayOfMonth, 0, 0, 0)
+        calendar.set(java.util.Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
+    }
+
+    private fun updateCalendarEventsListView(events: List<Event>) {
+        val adapter = CalendarAdapter(requireContext(), events)
+        calendarEventsListView.adapter = adapter
     }
 
     // This will force the background colour to change manually
@@ -221,3 +264,5 @@ class CharityScreen : Fragment() {
         listView?.adapter = adapter
     }
 }
+
+
