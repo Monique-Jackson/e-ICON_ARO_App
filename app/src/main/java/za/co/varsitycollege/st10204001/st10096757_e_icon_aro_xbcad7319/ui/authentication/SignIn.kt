@@ -49,6 +49,7 @@ class SignIn : AppCompatActivity() {
         txtPassword = findViewById(R.id.txtPassword)
         btnSignIn = findViewById(R.id.btnSignIn)
         lblSignUp = findViewById(R.id.lblSignUp)
+        lblForgotPassword = findViewById(R.id.lblForgotPassword)
 
         lblForgotPassword.setOnClickListener {
             val intent = Intent(this, ForgotPassword::class.java)
