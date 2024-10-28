@@ -20,7 +20,9 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.Event
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.about.TeamMember
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.FloatingNotification
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
@@ -473,7 +475,7 @@ class FirebaseHelper (private val context: Context){
         title: String,
         description: String,
         clientUserIds: List<String>,
-        onSuccess: () -> Unit,
+        onSuccess: (String) -> Unit,
         onFailure: (String) -> Unit
     ) {
         val notificationId = FirebaseDatabase.getInstance().getReference("notifications").push().key ?: return
@@ -493,7 +495,7 @@ class FirebaseHelper (private val context: Context){
             .setValue(notification)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    onSuccess()
+                    onSuccess(notificationId)
                 } else {
                     onFailure("Failed to send notification")
                 }
@@ -530,55 +532,50 @@ class FirebaseHelper (private val context: Context){
     }
 
 
-    fun saveFloatingNotificationToFirebase(title: String, description: String) {
-        // Get a reference to the root of the database
+    fun saveFloatingNotificationToFirebase(notificationId: String, title: String, description: String) {
         val database = FirebaseDatabase.getInstance().reference
 
-        // Generate a unique notification ID
-        val notificationId = database.child("floating_notifications").push().key ?: return
+        // Create a unique ID for the floating notification
+        val floatingNotificationId = database.child("notifications").child(notificationId).child("floatingNotifications").push().key ?: return
 
-        // Create a map with notification data
-        val notificationData = mapOf(
-            "title" to title,
-            "description" to description,
-            "timestamp" to System.currentTimeMillis()
+        val floatingNotification = FloatingNotification(
+            id = floatingNotificationId,
+            title = title,
+            description = description,
+            read = false // Set read status to false initially
         )
 
-        // Save the notification under the 'floating_notifications' branch at the root level
-        database.child("floating_notifications").child(notificationId)
-            .setValue(notificationData)
+        // Save the floating notification under the corresponding notification
+        database.child("notifications").child(notificationId).child("floatingNotifications").child(floatingNotificationId)
+            .setValue(floatingNotification)
             .addOnSuccessListener {
-                Toast.makeText(context, "Notification saved to Firebase", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Floating notification saved to Firebase", Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener { error ->
-                val errorMessage = error.message ?: "Unknown error"
-                Toast.makeText(context, "Failed to save notification: $errorMessage", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Failed to save floating notification: ${error.message}", Toast.LENGTH_SHORT).show()
             }
     }
 
-    fun displayRelevantNotificationsForUser(userId: String) {
-        val createNotification = CreateNotification() // Create an instance
-        // Reference the user's notifications node
-        database.child("floating_notifications").child(userId).addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                if (snapshot.exists()) {
-                    for (notificationSnapshot in snapshot.children) {
+
+    fun displayRelevantNotificationsForUser(userId: String, createNotification: CreateNotification) {
+      /*  database.child("floating_notifications").child(userId)
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    snapshot.children.forEach { notificationSnapshot ->
                         val notification = notificationSnapshot.getValue(NotificationItem::class.java)
-                        if (notification != null) {
-                            // Pass the notification data to CreateNotification for display
-                            createNotification.createFloatNotification(notification.title, notification.description)
+                        notification?.let {
+                            createNotification.createFloatNotification(it.title, it.description)
                         }
                     }
-                } else {
-                    // Optionally handle the case where there are no notifications for the user
-                    Log.d("Notifications", "No notifications found for user $userId.")
+                    if (!snapshot.exists()) {
+                        Log.d("Notifications", "No notifications found for user $userId.")
+                    }
                 }
-            }
 
-            override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(context, "Failed to retrieve notifications: ${error.message}", Toast.LENGTH_SHORT).show()
-            }
-        })
+                override fun onCancelled(error: DatabaseError) {
+                    Toast.makeText(context, "Failed to retrieve notifications: ${error.message}", Toast.LENGTH_SHORT).show()
+                }
+            })*/
     }
 
     fun getAllClientUserIds(onSuccess: (List<String>) -> Unit, onFailure: (String) -> Unit) {
@@ -825,6 +822,63 @@ class FirebaseHelper (private val context: Context){
                 onComplete("false")
             }
     }
+    //--------------------------------------------Team member--------------------------------------------
+    private val teamMembersDatabase: DatabaseReference = FirebaseDatabase.getInstance().reference.child("teamMembers")
+
+    fun uploadImageAndAddTeamMember(
+        name: String,
+        position: String,
+        imageUri: Uri?,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        if (imageUri == null) {
+            // If no image is selected, just save the team member data without an image URL
+            addTeamMember(name, position, null, onSuccess, onFailure)
+            return
+        }
+
+        // Create a unique filename for the image
+        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val imageFileName = "team_member_${timestamp}"
+
+        // Reference to the image file in Firebase Storage
+        val imageRef = storage.reference.child("team_members/${imageFileName}")
+
+        // Upload the image
+        imageRef.putFile(imageUri)
+            .addOnSuccessListener { taskSnapshot ->
+                // Get the download URL
+                imageRef.downloadUrl.addOnSuccessListener { downloadUri ->
+                    // Now save the team member data with the image URL
+                    addTeamMember(name, position, downloadUri.toString(), onSuccess, onFailure)
+                }.addOnFailureListener { exception ->
+                    onFailure(exception.message ?: "Failed to get download URL")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to upload image")
+            }
+    }
+
+    fun addTeamMember(name: String, position: String, imageUrl: String?, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        // Create a new TeamMember object
+        val teamMember = TeamMember(name, position, imageUrl)
+
+        // Use the separate reference for team members
+        val teamMemberRef = teamMembersDatabase.push()
+
+        // Save the team member to the database at root level
+        teamMemberRef.setValue(teamMember)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to save team member data")
+            }
+    }
+
+//============================================END: Team member  ============================================
 
 
 //====================================END:     Picture
@@ -949,6 +1003,7 @@ class FirebaseHelper (private val context: Context){
             }
         })
     }
+
 }
 
 

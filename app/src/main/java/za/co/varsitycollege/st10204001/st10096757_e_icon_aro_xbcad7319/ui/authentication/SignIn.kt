@@ -17,6 +17,7 @@ import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.MainActivity
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification
 
 class SignIn : AppCompatActivity() {
 
@@ -28,6 +29,7 @@ class SignIn : AppCompatActivity() {
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var rememberMeCheckBox: CheckBox
     private lateinit var firebaseAuth: FirebaseAuth
+    private lateinit var createNotification: CreateNotification
 
     private lateinit var lblForgotPassword: TextView
 
@@ -40,6 +42,7 @@ class SignIn : AppCompatActivity() {
         firebaseHelper = FirebaseHelper(this)
         sharedPreferences = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
         rememberMeCheckBox = findViewById(R.id.remember_me_checkedTextView)
+        createNotification = CreateNotification()
 
         // Initialize UI components
         txtEmail = findViewById(R.id.txtEmail)
@@ -131,7 +134,7 @@ class SignIn : AppCompatActivity() {
                     when (role) {
                         "client" -> {
                             // Call method to display notifications for the client
-                            firebaseHelper.displayRelevantNotificationsForUser(loggedInUserId)
+                            firebaseHelper.displayRelevantNotificationsForUser(loggedInUserId, createNotification)
 
                             // Start MainActivity with userRole
                             val intent = Intent(this, MainActivity::class.java)
@@ -141,7 +144,7 @@ class SignIn : AppCompatActivity() {
                         }
                         "employee" -> {
                             // Call method to display notifications for the employee
-                            firebaseHelper.displayRelevantNotificationsForUser(loggedInUserId)
+                            firebaseHelper.displayRelevantNotificationsForUser(loggedInUserId, createNotification)
 
                             // Start MainActivity with userRole
                             val intent = Intent(this, MainActivity::class.java)
@@ -176,8 +179,6 @@ class SignIn : AppCompatActivity() {
         return true
     }
 
-    private fun getCurrentUserId(): String {
-        return FirebaseAuth.getInstance().currentUser!!.uid
-    }
+    private fun getCurrentUserId(): String = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
 
 }

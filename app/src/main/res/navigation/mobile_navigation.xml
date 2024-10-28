@@ -151,6 +151,9 @@
         <action
             android:id="@+id/action_settingsScreen_to_navigation_home"
             app:destination="@id/navigation_home" />
+        <action
+            android:id="@+id/action_settingsScreen_to_contactScreen"
+            app:destination="@id/contactScreen" />
     </fragment>
     <fragment
         android:id="@+id/sideBarHeader"
@@ -252,6 +255,15 @@
         <action
             android:id="@+id/action_eventAdd_to_charityScreen"
             app:destination="@id/charityScreen" />
+    </fragment>
+    <fragment
+        android:id="@+id/contactScreen"
+        android:name="za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.ContactScreen"
+        android:label="fragment_contact_screen"
+        tools:layout="@layout/fragment_contact_screen" >
+        <action
+            android:id="@+id/action_contactScreen_to_settingsScreen"
+            app:destination="@id/settingsScreen" />
     </fragment>
 
 

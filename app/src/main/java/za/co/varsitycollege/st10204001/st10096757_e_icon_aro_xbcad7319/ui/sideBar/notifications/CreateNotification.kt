@@ -36,6 +36,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.getSystemService
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.MainActivity
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import java.util.jar.Manifest
@@ -142,9 +143,9 @@ class CreateNotification : Fragment() {
                         title,
                         description,
                         clientUserIds,
-                        onSuccess = {
+                        onSuccess = { notificationId ->
                             // Call the floating notification after successfully sending notification
-                            createFloatNotification(title, description)
+                            createFloatNotification(notificationId, title, description)
                             findNavController().popBackStack()
                             Toast.makeText(requireContext(), "Notification sent successfully", Toast.LENGTH_SHORT).show()
                         },
@@ -163,29 +164,20 @@ class CreateNotification : Fragment() {
     }
 
     @SuppressLint("MissingPermission")
-    public fun createFloatNotification(title: String, description: String) {
+    fun createFloatNotification(notificationId: String, title: String, description: String) {
         val channelId = "ARO_channel_id"
         val manager = requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        createNotificationChannel(channelId, manager, description)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = manager.getNotificationChannel(channelId) ?: NotificationChannel(
-                channelId,
-                "Channel Name",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                this.description = description
-                enableVibration(true)
-                vibrationPattern = longArrayOf(100, 1000, 200, 340)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                manager.createNotificationChannel(this)
-            }
-        }
+        // Use System.currentTimeMillis() as a unique floating notification ID
+        val floatingNotificationId = System.currentTimeMillis().toString()
 
-        val notificationIntent = Intent("ACTION_NOTIFICATION_CLICK").apply {
+        val notificationIntent = Intent(requireContext(), MainActivity::class.java).apply {
             putExtra("fragment_title", title)
+            action = "ACTION_NOTIFICATION_CLICK"
         }
 
-        val contentIntent = PendingIntent.getBroadcast(
+        val contentIntent = PendingIntent.getActivity(
             requireContext(), 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -200,9 +192,26 @@ class CreateNotification : Fragment() {
             .setTicker("Notification")
             .setContentIntent(contentIntent)
 
-        NotificationManagerCompat.from(requireContext()).notify(1, notificationBuilder.build())
+        NotificationManagerCompat.from(requireContext()).notify(floatingNotificationId.hashCode(), notificationBuilder.build())
 
-        FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(title, description)
+        // Use FirebaseHelper to save floating notification under the correct notification node
+        FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(notificationId, title, description)
+    }
+
+    private fun createNotificationChannel(channelId: String, manager: NotificationManager, description: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "FloatingNotifications",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                this.description = description
+                enableVibration(true)
+                vibrationPattern = longArrayOf(100, 1000, 200, 340)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(channel)
+        }
     }
 
 }
