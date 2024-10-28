@@ -20,6 +20,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.Event
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.about.TeamMember
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.FloatingNotification
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
@@ -821,6 +822,63 @@ class FirebaseHelper (private val context: Context){
                 onComplete("false")
             }
     }
+    //--------------------------------------------Team member--------------------------------------------
+    private val teamMembersDatabase: DatabaseReference = FirebaseDatabase.getInstance().reference.child("teamMembers")
+
+    fun uploadImageAndAddTeamMember(
+        name: String,
+        position: String,
+        imageUri: Uri?,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        if (imageUri == null) {
+            // If no image is selected, just save the team member data without an image URL
+            addTeamMember(name, position, null, onSuccess, onFailure)
+            return
+        }
+
+        // Create a unique filename for the image
+        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val imageFileName = "team_member_${timestamp}"
+
+        // Reference to the image file in Firebase Storage
+        val imageRef = storage.reference.child("team_members/${imageFileName}")
+
+        // Upload the image
+        imageRef.putFile(imageUri)
+            .addOnSuccessListener { taskSnapshot ->
+                // Get the download URL
+                imageRef.downloadUrl.addOnSuccessListener { downloadUri ->
+                    // Now save the team member data with the image URL
+                    addTeamMember(name, position, downloadUri.toString(), onSuccess, onFailure)
+                }.addOnFailureListener { exception ->
+                    onFailure(exception.message ?: "Failed to get download URL")
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to upload image")
+            }
+    }
+
+    fun addTeamMember(name: String, position: String, imageUrl: String?, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        // Create a new TeamMember object
+        val teamMember = TeamMember(name, position, imageUrl)
+
+        // Use the separate reference for team members
+        val teamMemberRef = teamMembersDatabase.push()
+
+        // Save the team member to the database at root level
+        teamMemberRef.setValue(teamMember)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to save team member data")
+            }
+    }
+
+//============================================END: Team member  ============================================
 
 
 //====================================END:     Picture
@@ -945,6 +1003,7 @@ class FirebaseHelper (private val context: Context){
             }
         })
     }
+
 }
 
 
