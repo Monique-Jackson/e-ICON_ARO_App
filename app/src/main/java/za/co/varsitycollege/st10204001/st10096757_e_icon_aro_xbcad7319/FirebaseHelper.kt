@@ -884,8 +884,6 @@ private val teamMembersDatabase: DatabaseReference = FirebaseDatabase.getInstanc
             }
     }
 
-
-
 //============================================END: Team member  ============================================
 }
 

@@ -93,6 +93,7 @@ class AboutScreen : Fragment() {
                 val teamList = mutableListOf<Team>()
 
                 for (memberSnapshot in snapshot.children) {
+
                     val name = memberSnapshot.child("name").getValue(String::class.java) ?: ""
                     val position = memberSnapshot.child("position").getValue(String::class.java) ?: ""
                     val imageUrl = memberSnapshot.child("imageUrl").getValue(String::class.java)

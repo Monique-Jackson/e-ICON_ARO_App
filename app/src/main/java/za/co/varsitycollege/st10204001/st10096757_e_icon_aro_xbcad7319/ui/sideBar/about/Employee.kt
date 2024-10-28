@@ -27,6 +27,9 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.navigation.fragment.findNavController
+import android.widget.Toast
+
 
 class Employee : Fragment() {
     private lateinit var imageView: ImageView
@@ -37,7 +40,7 @@ class Employee : Fragment() {
     private lateinit var spinnerEmployeePosition: Spinner
 
     fun addImagesToGallery() {
-        val images = arrayOf(R.drawable.member_1, R.drawable.member_2,R.drawable.rushda, R.drawable.lindseyconcer ) // Add your drawable images here
+        val images = arrayOf(R.drawable.member_1, R.drawable.member_2,R.drawable.rushda, R.drawable.lindseyconcer, R.drawable.gary, R.drawable.nuhraandavids ) // Add your drawable images here
         val picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
         val myAppDir = File(picturesDir, "EmployeeImages")
 
@@ -151,6 +154,10 @@ class Employee : Fragment() {
                     imageUri,
                     onSuccess = {
                         Toast.makeText(requireContext(), "Team member added successfully", Toast.LENGTH_SHORT).show()
+
+                        // Navigate back to the About Screen
+                        findNavController().navigate(R.id.action_employee_to_aboutScreen)
+
                         // Clear the form
                         txtEmployeeName.text.clear()
                         spinnerEmployeePosition.setSelection(0)
@@ -165,6 +172,7 @@ class Employee : Fragment() {
                 Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show()
             }
         }
+
 
         // Set click listener for upload button
         uploadButton.setOnClickListener {
