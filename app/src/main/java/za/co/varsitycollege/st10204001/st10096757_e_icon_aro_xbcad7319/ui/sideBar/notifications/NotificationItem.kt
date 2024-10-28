@@ -5,8 +5,15 @@ data class NotificationItem(
     var title: String = "",
     var description: String = "",
     var time: Long = 0L,
-    //var read: Boolean = false
-    var userReadStatus: MutableMap<String, Boolean> = mutableMapOf() // User IDs and read status
+    var userReadStatus: MutableMap<String, Boolean> = mutableMapOf(), // User IDs and read status
+    val floatingNotifications: MutableMap<String, FloatingNotification> = mutableMapOf() // New field for floating notifications
 )
 
+data class FloatingNotification(
+    val id: String = "",
+    val title: String = "",
+    val description: String = "",
+    val timestamp: Long = System.currentTimeMillis(),
+    val read: Boolean = false // Field to track read status
+)
 

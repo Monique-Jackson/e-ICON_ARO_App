@@ -77,9 +77,40 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Initialize NavController
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+
         // Setup Bottom Navigation
         val navView: BottomNavigationView = binding.navView
-        navView.setupWithNavController((supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController)
+        navView.setupWithNavController(navController)
+
+        // Handle Bottom Navigation item selection
+        navView.setOnNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.navigation_home -> {
+                    navController.navigate(R.id.navigation_home)
+                    true
+                }
+                R.id.donateScreen -> {
+                    navController.navigate(R.id.donateScreen)
+                    true
+                }
+                R.id.volunteerScreen -> {
+                    navController.navigate(R.id.volunteerScreen)
+                    true
+                }
+                R.id.charityScreen -> {
+                    navController.navigate(R.id.charityScreen)
+                    true
+                }
+                R.id.clinicScreen -> {
+                    navController.navigate(R.id.clinicScreen)
+                    true
+                }
+                else -> false
+            }
+        }
 
         // Set up NavigationView (sidebar) to work with the NavController
         val navViewDrawer: NavigationView = findViewById(R.id.nav_view_drawer)
@@ -89,6 +120,18 @@ class MainActivity : AppCompatActivity() {
         val headerView: View = navViewDrawer.getHeaderView(0) // Get the first header view
         lblUserName = headerView.findViewById(R.id.lblUserName)
 
+        // Setup sidebar navigation
+        setupDrawerNavigation()
+    }
+
+    private fun setupDrawerNavigation() {
+        // Set up NavigationView (sidebar) to work with the NavController
+        val navViewDrawer: NavigationView = findViewById(R.id.nav_view_drawer)
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+
+        navViewDrawer.setupWithNavController(navController)
+
         // Handle menu item clicks from the side menu (NavigationView)
         navViewDrawer.setNavigationItemSelectedListener { menuItem ->
             val handled = when (menuItem.itemId) {
@@ -97,29 +140,20 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.lblNotification -> {
-                    (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(R.id.notificationsFragment)
+                    navController.navigate(R.id.notificationsFragment)
                     true
                 }
                 R.id.lblSettings -> {
-                    (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(R.id.settingsScreen)
+                    navController.navigate(R.id.settingsScreen)
                     true
                 }
                 R.id.lblAbout -> {
-                    (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment).navController.navigate(R.id.aboutScreen)
+                    navController.navigate(R.id.aboutScreen)
                     true
                 }
                 R.id.lblLogOut -> {
                     // Handle log out
-                    firebaseAuth.signOut()
-
-                    // Clear the "Remember Me" data
-                    sharedPreferences.edit().clear().apply()
-
-                    // Navigate to the SignIn activity
-                    val intent = Intent(this, SignIn::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
-                    finish()
+                    handleLogOut()
                     true
                 }
                 else -> false
@@ -131,6 +165,21 @@ class MainActivity : AppCompatActivity() {
             }
             handled
         }
+    }
+
+    private fun handleLogOut() {
+        // Handle log out logic
+        val sharedPreferences = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+        firebaseAuth.signOut()
+
+        // Clear the "Remember Me" data
+        sharedPreferences.edit().clear().apply()
+
+        // Navigate to the SignIn activity
+        val intent = Intent(this, SignIn::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
     }
 
     private fun fetchUserName(uid: String, userRole: String) {
@@ -166,6 +215,8 @@ class MainActivity : AppCompatActivity() {
     private fun navigateToFragment(userRole: String) {
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
+
+        Log.d("Navigation", "Navigating to fragment based on role: $userRole")
 
         when (userRole) {
             "client" -> navController.navigate(R.id.navigation_home)

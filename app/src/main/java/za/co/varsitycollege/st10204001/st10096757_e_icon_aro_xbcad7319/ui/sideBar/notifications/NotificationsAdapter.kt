@@ -8,6 +8,7 @@ import android.widget.ArrayAdapter
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.navigation.NavOptions
 import androidx.navigation.Navigation
 import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
@@ -77,20 +78,20 @@ class NotificationsAdapter(
     }
 
     private fun navigateToUpdate(notification: NotificationItem, view: View) {
-        // Use the context to get the NavController
         val navController = Navigation.findNavController(view)
+
         when (notification.title) {
             "Charity Event" -> {
-                navController.navigate(R.id.action_notificationsFragment_to_charityScreen)
+                navController.navigate(R.id.action_global_charityScreen)
             }
             "Donations" -> {
-                navController.navigate(R.id.action_notificationsFragment_to_donateScreen)
+                navController.navigate(R.id.action_global_donateScreen)
             }
             "Volunteering" -> {
-                navController.navigate(R.id.action_notificationsFragment_to_volunteerScreen)
+                navController.navigate(R.id.action_global_volunteerScreen)
             }
             "Mobile Clinics" -> {
-                navController.navigate(R.id.action_notificationsFragment_to_clinicScreen)
+                navController.navigate(R.id.action_global_clinicScreen)
             }
             else -> {
                 Toast.makeText(context, "Notification: ${notification.title}", Toast.LENGTH_SHORT).show()

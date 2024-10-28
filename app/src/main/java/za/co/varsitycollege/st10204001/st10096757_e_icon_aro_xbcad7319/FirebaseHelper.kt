@@ -17,14 +17,16 @@ import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.tasks.await
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.Event
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationDataModel
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.about.TeamMember
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.FloatingNotification
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationData
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
@@ -323,7 +325,7 @@ class FirebaseHelper (private val context: Context){
                 onFailure(exception.message ?: "Error retrieving applications")
             }
         } else {
-            // For clients, fetch only their own pending applications
+            // For clients, fetch all their applications
             val dbRef = database.child("clients").child(userId).child("volunteer")
 
             dbRef.get().addOnSuccessListener { snapshot ->
@@ -336,9 +338,9 @@ class FirebaseHelper (private val context: Context){
                     applicationData?.copy(applicationId = applicationId, clientId = userId) // Use userId as clientId
                 }
 
-                val pendingApplications = applications.filter { it.status == "pending" }
-                Log.d("VolunteerApps", "Total Pending Applications for Client: ${pendingApplications.size}")
-                onSuccess(pendingApplications)
+                // Remove the pending filter
+                Log.d("VolunteerApps", "Total Applications for Client: ${applications.size}")
+                onSuccess(applications) // Return all applications for the client
             }.addOnFailureListener { exception ->
                 Log.e("VolunteerApps", "Error retrieving applications: ${exception.message}")
                 onFailure(exception.message ?: "Error retrieving applications")
@@ -472,7 +474,7 @@ class FirebaseHelper (private val context: Context){
         title: String,
         description: String,
         clientUserIds: List<String>,
-        onSuccess: () -> Unit,
+        onSuccess: (String) -> Unit,
         onFailure: (String) -> Unit
     ) {
         val notificationId = FirebaseDatabase.getInstance().getReference("notifications").push().key ?: return
@@ -492,7 +494,7 @@ class FirebaseHelper (private val context: Context){
             .setValue(notification)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    onSuccess()
+                    onSuccess(notificationId)
                 } else {
                     onFailure("Failed to send notification")
                 }
@@ -529,55 +531,50 @@ class FirebaseHelper (private val context: Context){
     }
 
 
-    fun saveFloatingNotificationToFirebase(title: String, description: String) {
-        // Get a reference to the root of the database
+    fun saveFloatingNotificationToFirebase(notificationId: String, title: String, description: String) {
         val database = FirebaseDatabase.getInstance().reference
 
-        // Generate a unique notification ID
-        val notificationId = database.child("floating_notifications").push().key ?: return
+        // Create a unique ID for the floating notification
+        val floatingNotificationId = database.child("notifications").child(notificationId).child("floatingNotifications").push().key ?: return
 
-        // Create a map with notification data
-        val notificationData = mapOf(
-            "title" to title,
-            "description" to description,
-            "timestamp" to System.currentTimeMillis()
+        val floatingNotification = FloatingNotification(
+            id = floatingNotificationId,
+            title = title,
+            description = description,
+            read = false // Set read status to false initially
         )
 
-        // Save the notification under the 'floating_notifications' branch at the root level
-        database.child("floating_notifications").child(notificationId)
-            .setValue(notificationData)
+        // Save the floating notification under the corresponding notification
+        database.child("notifications").child(notificationId).child("floatingNotifications").child(floatingNotificationId)
+            .setValue(floatingNotification)
             .addOnSuccessListener {
-                Toast.makeText(context, "Notification saved to Firebase", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Floating notification saved to Firebase", Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener { error ->
-                val errorMessage = error.message ?: "Unknown error"
-                Toast.makeText(context, "Failed to save notification: $errorMessage", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Failed to save floating notification: ${error.message}", Toast.LENGTH_SHORT).show()
             }
     }
 
-    fun displayRelevantNotificationsForUser(userId: String) {
-        val createNotification = CreateNotification() // Create an instance
-        // Reference the user's notifications node
-        database.child("floating_notifications").child(userId).addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                if (snapshot.exists()) {
-                    for (notificationSnapshot in snapshot.children) {
+
+    fun displayRelevantNotificationsForUser(userId: String, createNotification: CreateNotification) {
+      /*  database.child("floating_notifications").child(userId)
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    snapshot.children.forEach { notificationSnapshot ->
                         val notification = notificationSnapshot.getValue(NotificationItem::class.java)
-                        if (notification != null) {
-                            // Pass the notification data to CreateNotification for display
-                            createNotification.createFloatNotification(notification.title, notification.description)
+                        notification?.let {
+                            createNotification.createFloatNotification(it.title, it.description)
                         }
                     }
-                } else {
-                    // Optionally handle the case where there are no notifications for the user
-                    Log.d("Notifications", "No notifications found for user $userId.")
+                    if (!snapshot.exists()) {
+                        Log.d("Notifications", "No notifications found for user $userId.")
+                    }
                 }
-            }
 
-            override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(context, "Failed to retrieve notifications: ${error.message}", Toast.LENGTH_SHORT).show()
-            }
-        })
+                override fun onCancelled(error: DatabaseError) {
+                    Toast.makeText(context, "Failed to retrieve notifications: ${error.message}", Toast.LENGTH_SHORT).show()
+                }
+            })*/
     }
 
     fun getAllClientUserIds(onSuccess: (List<String>) -> Unit, onFailure: (String) -> Unit) {
@@ -668,7 +665,6 @@ class FirebaseHelper (private val context: Context){
 
 
 //======================================================== END:Donation=======================================================
-    //======================================================== volenteer print =======================================================
 
 
     fun getDonationApplications(userId: String, role: String, onSuccess: (List<DonationApplicationData>) -> Unit, onFailure: (String) -> Unit) {
@@ -828,63 +824,127 @@ class FirebaseHelper (private val context: Context){
 
 
 //====================================END:     Picture
-//--------------------------------------------Team member--------------------------------------------
-private val teamMembersDatabase: DatabaseReference = FirebaseDatabase.getInstance().reference.child("teamMembers")
+//--------------------------------------------Reset Password --------------------------------------------
 
-    fun uploadImageAndAddTeamMember(
-        name: String,
-        position: String,
-        imageUri: Uri?,
-        onSuccess: () -> Unit,
-        onFailure: (String) -> Unit
-    ) {
-        if (imageUri == null) {
-            // If no image is selected, just save the team member data without an image URL
-            addTeamMember(name, position, null, onSuccess, onFailure)
-            return
-        }
+//============================================END: Reset Password  ============================================
 
-        // Create a unique filename for the image
-        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-        val imageFileName = "team_member_${timestamp}"
+    // ------------------------------------------ EVENTS STUFFS-----------------------------------------------
 
-        // Reference to the image file in Firebase Storage
-        val imageRef = storage.reference.child("team_members/${imageFileName}")
+    private val databaseEvents: DatabaseReference = FirebaseDatabase.getInstance().getReference("Events")
+    fun addEvent(event: Event, onComplete: (Boolean) -> Unit) {
 
-        // Upload the image
-        imageRef.putFile(imageUri)
-            .addOnSuccessListener { taskSnapshot ->
-                // Get the download URL
-                imageRef.downloadUrl.addOnSuccessListener { downloadUri ->
-                    // Now save the team member data with the image URL
-                    addTeamMember(name, position, downloadUri.toString(), onSuccess, onFailure)
-                }.addOnFailureListener { exception ->
-                    onFailure(exception.message ?: "Failed to get download URL")
+        val eventId = databaseEvents.push().key // Generate a unique key for the event
+        eventId?.let { id ->
+            databaseEvents.child(id).setValue(event).addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Log.d("FirebaseHelper", "Event added successfully: $event")
+                    onComplete(true)
+                } else {
+                    Log.e("FirebaseHelper", "Failed to add event: ${task.exception?.message}")
+                    onComplete(false)
                 }
             }
-            .addOnFailureListener { exception ->
-                onFailure(exception.message ?: "Failed to upload image")
-            }
+        } ?: onComplete(false) // Handle case where ID generation fails
     }
 
-    fun addTeamMember(name: String, position: String, imageUrl: String?, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
-        // Create a new TeamMember object
-        val teamMember = TeamMember(name, position, imageUrl)
+    fun fetchEvents(callback: (List<Event>) -> Unit) {
+        val eventsList = mutableListOf<Event>()
+        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
 
-        // Use the separate reference for team members
-        val teamMemberRef = teamMembersDatabase.push()
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                eventsList.clear() // Clear the list to avoid duplicates
+                for (eventSnapshot in snapshot.children) {
+                    val event = eventSnapshot.getValue(Event::class.java)
+                    if (event != null) {
+                        eventsList.add(event)
+                    }
+                }
+                callback(eventsList) // Pass the list back to the caller
+            }
 
-        // Save the team member to the database at root level
-        teamMemberRef.setValue(teamMember)
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("FirebaseError", "Failed to read events: ${error.message}")
+            }
+        })
+    }
+
+    fun fetchEventsForDate(selectedDate: LocalDate, callback: (List<Event>) -> Unit) {
+        val selectedDateMillis = localDateToMillis(selectedDate)
+        val nextDayMillis = localDateToMillis(selectedDate.plusDays(1))
+
+        val databaseRef = FirebaseDatabase.getInstance().getReference("Events")
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val eventsList = mutableListOf<Event>()
+                for (eventSnapshot in snapshot.children) {
+                    val event = eventSnapshot.getValue(Event::class.java)
+                    if (event != null && event.date != null && event.imageUrl != null) {
+                        if (event.date in selectedDateMillis until nextDayMillis) {
+                            eventsList.add(event)
+                        }
+                    }
+                }
+                callback(eventsList) // Return the list to the callback
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("FirebaseError", "Failed to read events: ${error.message}")
+                callback(emptyList()) // Return an empty list on error
+            }
+        })
+    }
+
+    private fun localDateToMillis(date: LocalDate): Long {
+        val calendar = java.util.Calendar.getInstance()
+        calendar.set(date.year, date.monthValue - 1, date.dayOfMonth, 0, 0, 0)
+        calendar.set(java.util.Calendar.MILLISECOND, 0)
+        return calendar.timeInMillis
+    }
+
+    private val databaseRef = FirebaseDatabase.getInstance().getReference("Newsletters")
+    private val storageRef = FirebaseStorage.getInstance().reference
+    fun uploadPdf(pdfUri: Uri, onSuccess: (String) -> Unit, onFailure: (Exception) -> Unit) {
+        val pdfRef = storageRef.child("newsletters/${System.currentTimeMillis()}.pdf")
+        pdfRef.putFile(pdfUri)
             .addOnSuccessListener {
-                onSuccess()
+                pdfRef.downloadUrl.addOnSuccessListener { uri ->
+                    savePdfLinkToDatabase(uri.toString(), onSuccess, onFailure)
+                }
             }
-            .addOnFailureListener { exception ->
-                onFailure(exception.message ?: "Failed to save team member data")
+            .addOnFailureListener { e -> onFailure(e) }
+    }
+
+    private fun savePdfLinkToDatabase(link: String, onSuccess: (String) -> Unit, onFailure: (Exception) -> Unit) {
+        databaseRef.push().setValue(link)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onSuccess(link)
+                } else {
+                    onFailure(Exception("Failed to save link"))
+                }
             }
     }
 
-//============================================END: Team member  ============================================
+    fun fetchNewsletters(onSuccess: (List<String>) -> Unit, onFailure: (Exception) -> Unit) {
+        val newslettersList = mutableListOf<String>()
+        databaseRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                newslettersList.clear()
+                for (newsletterSnapshot in snapshot.children) {
+                    val link = newsletterSnapshot.getValue(String::class.java)
+                    link?.let { newslettersList.add(it) }
+                }
+                // Call onSuccess with the updated list
+                onSuccess(newslettersList)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // Call onFailure with an exception message
+                onFailure(Exception("Failed to read newsletters: ${error.message}"))
+            }
+        })
+    }
 }
 
 
