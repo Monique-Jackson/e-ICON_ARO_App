@@ -167,5 +167,8 @@
     <string name="opening_hours">Monday to Thursday 08h30 – 16h00 \nFriday 11h00 – 16h00 \nSaturday 09h00 – 12h00 \nClosed on Sundays and Public Holidays</string>
     <string name="facebook_link">https://www.facebook.com/animalrescuecape/</string>
     <string name="instagram_link">https://www.instagram.com/animalrescueorganisation_aro/</string>
-    <string name="youtube_link">https://www.facebook.com/animalrescuecape/</string>
+    <string name="youtube_link">https://www.youtube.com/channel/UCctLov86g9aPQN69I6m7O2w</string>
+    <string name="dialog_heading">Every R550 saves a life. Will you donate today?</string>
+    <string name="dialog_message">Countless animals in Cape Town suffer from homelessness, suffering and pain. But you can change their story. With a donation of R550, you can: \n\nGrant a dog or cat a loving future: Sterilisation prevents unwanted litters, keeping animals off the streets and out of shelters. \n\nProtect their health: Vaccinations, deworming, and tick &amp; flea medication shield them from preventable diseases and parasites. \n\nYour compassion can end their suffering. \nDonate below and be a hero for Cape Town’s animals.</string>
+    <string name="sterilisation_drive">Sterilisation \nDrive 2024. \nYour gift \nsaves lives.</string>
 </resources>

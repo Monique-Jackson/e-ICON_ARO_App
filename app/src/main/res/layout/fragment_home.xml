@@ -9,27 +9,63 @@
     android:orientation="vertical"
     tools:context=".ui.home.HomeFragment">
 
+    <ImageButton
+        android:id="@+id/btnSidebar"
+        android:layout_width="35dp"
+        android:layout_height="35dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginTop="5dp"
+        android:background="@android:color/transparent"
+        android:scaleType="centerInside"
+        android:src="@drawable/sidebar" />
+
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="291dp">
+        android:layout_height="wrap_content">
 
-        <ImageButton
-            android:id="@+id/btnSidebar"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginLeft="10dp"
-            android:layout_marginTop="5dp"
-            android:background="@android:color/transparent"
-            android:scaleType="centerInside"
-            android:src="@drawable/sidebar" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/textDrive"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/sterilisation_drive"
+                android:textColor="@color/white"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnMoreInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="50dp"
+                android:layout_marginTop="20dp"
+                android:backgroundTint="@color/white"
+                android:fontFamily="@font/verdana"
+                android:text="More Info"
+                android:textColor="@color/red"
+                android:textStyle="bold"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/imageView2"
+            android:layout_width="86dp"
+            android:layout_height="147dp"
+            android:layout_marginTop="80dp"
+            android:src="@drawable/arrow" />
 
         <cjh.WaveProgressBarlibrary.WaveProgressBar
             android:id="@+id/waveProgressbar"
-            android:layout_width="200dp"
-            android:layout_height="300dp"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
             android:layout_centerInParent="true"
-            android:layout_marginStart="150dp"
-            android:layout_marginTop="50dp"
+            android:layout_marginTop="125dp"
             app:arc_color="#fff"
             app:cavans_bg="#fff"
             app:behind_wave_color="@color/black"
@@ -38,6 +74,7 @@
             app:shape="circle"
             app:text_follow_progress="true"
             app:text_size="20sp" />
+
     </LinearLayout>
 
     <include

@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.home
 
+import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -15,6 +16,9 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.Window
 import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
@@ -45,7 +49,6 @@ class HomeFragment : Fragment() {
         updateBackground(view)
         applyThemeToAllViews(view)
 
-
         return view
     }
 
@@ -58,16 +61,17 @@ class HomeFragment : Fragment() {
             view.setBackgroundResource(R.drawable.home_background)
         }
     }
-// method to change block and text colour
-private fun applyThemeToAllViews(view: View?) {
-    view?.let {
-        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-        val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
-        val cardBgColorResId = if (isDarkModeOn) R.color.black else R.color.white
 
-        traverseAndApplyTheme(it, textColorResId, cardBgColorResId)
+    // method to change block and text colour
+    private fun applyThemeToAllViews(view: View?) {
+        view?.let {
+            val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+            val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
+            val cardBgColorResId = if (isDarkModeOn) R.color.black else R.color.white
+
+            traverseAndApplyTheme(it, textColorResId, cardBgColorResId)
+        }
     }
-}
 
     private fun traverseAndApplyTheme(view: View?, textColorResId: Int, cardBgColorResId: Int) {
         view?.let {
@@ -84,6 +88,7 @@ private fun applyThemeToAllViews(view: View?) {
             }
         }
     }
+
     private fun setupClickListeners(view : View) {
         // Initialize views
         val volunteer = view.findViewById<View>(R.id.volunteerBlock)
@@ -91,6 +96,7 @@ private fun applyThemeToAllViews(view: View?) {
         val events = view.findViewById<View>(R.id.eventsBlock)
         val donate = view.findViewById<View>(R.id.donateBlock)
         val btnSidebar = view.findViewById<ImageButton>(R.id.btnSidebar)
+        //val btnMoreInfo = view.findViewById<ImageButton>(R.id.btnMoreInfo)
 
         volunteer.setOnClickListener {
             findNavController().navigate(R.id.action_navigation_home_to_volunteerScreen)
@@ -115,6 +121,29 @@ private fun applyThemeToAllViews(view: View?) {
                 drawerLayout.openDrawer(GravityCompat.START)
             }
         }
+
+        /*btnMoreInfo.setOnClickListener {
+            showDialogBox()
+        }*/
     }
 
+    /*private fun showDialogBox() {
+        val dialog = Dialog(requireContext())
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.setContentView(R.layout.dialog_box)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        val btnClose: ImageButton = dialog.findViewById(R.id.imageButtonClose)
+        /*val btnDonate: Button = dialog.findViewById(R.id.btnDonate)
+
+        btnDonate.setOnClickListener {
+
+        }*/
+
+        btnClose.setOnClickListener {
+            dialog.dismiss()
+        }
+        dialog.show()
+    }*/
 }
