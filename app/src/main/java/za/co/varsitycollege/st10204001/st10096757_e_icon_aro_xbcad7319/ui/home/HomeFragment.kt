@@ -20,11 +20,18 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.util.Log
 import android.view.Window
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import cjh.WaveProgressBarlibrary.WaveProgressBar
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.CharityScreen
@@ -41,7 +48,6 @@ class HomeFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_home, container, false)
 
         drawerLayout = requireActivity().findViewById(R.id.drawer_layout)
@@ -52,7 +58,75 @@ class HomeFragment : Fragment() {
         updateBackground(view)
         applyThemeToAllViews(view)
 
+        // Define the total goal and current amount
+        val totalGoal = 1_000_000_000 // Total goal
+        var currentAmount = 100_000_000 //Had to be updated or bubble wouldn't appear...
+
+        val waveProgressBar = view.findViewById<WaveProgressBar>(R.id.waveProgressbar)
+
+        // Calculate initial progress
+        val progressPercentage = (currentAmount.toFloat() / totalGoal * 100).toInt()
+        waveProgressBar.setProgress(progressPercentage)
+
+        // Set click listener on the progress bar
+        waveProgressBar.setOnClickListener {
+            val user = FirebaseAuth.getInstance().currentUser
+            val email = user?.email
+
+            if (email != null) {
+                context?.let { it1 ->
+                    FirebaseHelper(it1).checkUserRole(email) { role ->
+                        if (role == "employee") {
+                            showInputDialog(currentAmount, totalGoal, waveProgressBar)
+                        } else {
+                            Toast.makeText(context, "You do not have permission to edit the progress.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } else {
+                Toast.makeText(context, "User is not logged in.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         return view
+    }
+
+    private fun showInputDialog(currentAmount: Int, totalGoal: Int, waveProgressBar: WaveProgressBar) {
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_input_amount, null)
+        val editTextAmount = dialogView.findViewById<EditText>(R.id.editTextAmount)
+        val buttonSubmit = dialogView.findViewById<Button>(R.id.buttonSubmit)
+
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setTitle("Add Amount")
+            .create()
+
+        buttonSubmit.setOnClickListener {
+            val inputAmount = editTextAmount.text.toString().toIntOrNull()
+            if (inputAmount != null && inputAmount > 0) {
+                // Update the current amount
+                val newAmount = currentAmount + inputAmount
+
+                // Call the FirebaseHelper to update the amount
+                context?.let { it1 ->
+                    FirebaseHelper(it1).updateAmount(newAmount, {
+                        Toast.makeText(context, "Amount updated successfully!", Toast.LENGTH_SHORT).show()
+
+                        // Update the progress bar
+                        val progressPercentage = (newAmount.toFloat() / totalGoal * 100).toInt()
+                        waveProgressBar.setProgress(progressPercentage)
+                    }, { errorMessage ->
+                        Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                    })
+                }
+
+                dialog.dismiss()
+            } else {
+                Toast.makeText(context, "Please enter a valid amount.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        dialog.show()
     }
 
     // This will force the background colour to change manually

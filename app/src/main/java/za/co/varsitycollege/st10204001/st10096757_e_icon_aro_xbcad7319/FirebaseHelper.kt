@@ -108,6 +108,14 @@ class FirebaseHelper (private val context: Context){
             }
     }
 
+    fun updateAmount(newAmount: Int, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        database.child("amounts").child("current").setValue(newAmount)
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to update amount.")
+            }
+    }
+
     //Sign In Function: Checks user roles
     fun checkUserRole(email: String, onRoleChecked: (String?) -> Unit) {
 
