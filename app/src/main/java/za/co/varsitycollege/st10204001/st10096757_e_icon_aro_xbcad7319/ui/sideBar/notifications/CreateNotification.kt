@@ -47,6 +47,7 @@ class CreateNotification : Fragment() {
     private lateinit var btnSendNotification: Button
     private lateinit var spinnerNotificationTitle: Spinner
     private lateinit var editTextNotificationDescription: EditText
+    private lateinit var notificationsManager: NotificationsManager
 
     private lateinit var sharedPreferences: SharedPreferences
 
@@ -90,6 +91,7 @@ class CreateNotification : Fragment() {
         btnSendNotification = view.findViewById(R.id.buttonSendNotification)
         spinnerNotificationTitle = view.findViewById(R.id.spinnerNotificationTitle)
         editTextNotificationDescription = view.findViewById(R.id.editTextNotificationDescription)
+        notificationsManager = NotificationsManager(requireContext())
 
         // Back button to navigate to the previous screen
         backBtn.setOnClickListener { findNavController().popBackStack() }
@@ -145,7 +147,7 @@ class CreateNotification : Fragment() {
                         clientUserIds,
                         onSuccess = { notificationId ->
                             // Call the floating notification after successfully sending notification
-                            createFloatNotification(notificationId, title, description)
+                            createFloatNotification(notificationId, title, description, clientUserIds)
                             findNavController().popBackStack()
                             Toast.makeText(requireContext(), "Notification sent successfully", Toast.LENGTH_SHORT).show()
                         },
@@ -164,38 +166,40 @@ class CreateNotification : Fragment() {
     }
 
     @SuppressLint("MissingPermission")
-    fun createFloatNotification(notificationId: String, title: String, description: String) {
+    fun createFloatNotification(notificationId: String, title: String, description: String, clientUserIds: List<String>) {
         val channelId = "ARO_channel_id"
         val manager = requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         createNotificationChannel(channelId, manager, description)
 
-        // Use System.currentTimeMillis() as a unique floating notification ID
         val floatingNotificationId = System.currentTimeMillis().toString()
 
+        // Create the notification intent
         val notificationIntent = Intent(requireContext(), MainActivity::class.java).apply {
-            putExtra("fragment_title", title)
+            putExtra("floating_notification_id", floatingNotificationId)
+            putExtra("notification_id", notificationId)
             action = "ACTION_NOTIFICATION_CLICK"
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
 
+        // Create the PendingIntent for notification click
         val contentIntent = PendingIntent.getActivity(
-            requireContext(), 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            requireContext(),
+            0,
+            notificationIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Build the notification
         val notificationBuilder = NotificationCompat.Builder(requireContext(), channelId)
             .setSmallIcon(R.drawable.ic_notifications)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.ic_logo_black))
             .setContentTitle(title)
             .setContentText(description)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setVibrate(longArrayOf(100, 1000, 200, 340))
-            .setAutoCancel(true)
-            .setTicker("Notification")
             .setContentIntent(contentIntent)
+            .setAutoCancel(true)
 
         NotificationManagerCompat.from(requireContext()).notify(floatingNotificationId.hashCode(), notificationBuilder.build())
 
-        // Use FirebaseHelper to save floating notification under the correct notification node
-        FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(notificationId, title, description)
+        FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(notificationId, title, description, clientUserIds)
     }
 
     private fun createNotificationChannel(channelId: String, manager: NotificationManager, description: String) {

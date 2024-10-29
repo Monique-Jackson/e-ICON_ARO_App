@@ -11,6 +11,7 @@ import java.util.*
 class NotificationsManager(private val context: Context)  {
 
     private val notificationsList = mutableListOf<NotificationItem>()
+    private val floatingNotificationsList = mutableListOf<FloatingNotification>()
 
     fun getSortedNotifications(userId: String?): List<NotificationItem> {
         return notificationsList.sortedWith(compareByDescending<NotificationItem> {
@@ -38,6 +39,7 @@ class NotificationsManager(private val context: Context)  {
                 }
             }
     }
+
     fun fetchNotificationsFromFirebase(
         onSuccess: (List<NotificationItem>) -> Unit,
         onFailure: (String) -> Unit
@@ -51,6 +53,44 @@ class NotificationsManager(private val context: Context)  {
             onFailure = { error ->
                 Log.e("NotificationsManager", "Failed to fetch notifications: $error")
                 onFailure(error) // Pass the error message to the failure callback
+            }
+        )
+    }
+
+    // Method to mark floating notifications as read
+    fun markFloatingNotificationAsRead(notificationId: String, floatingNotificationId: String, userId: String) {
+        val notificationReference = FirebaseDatabase.getInstance().getReference("notifications")
+
+        // Update the userReadStatus for the specific floating notification
+        notificationReference.child(notificationId)
+            .child("floatingNotifications")
+            .child(floatingNotificationId)
+            .child("userReadStatus")
+            .child(userId)
+            .setValue(true)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Log.d("NotificationsManager", "Floating notification marked as read for user: $userId.")
+                } else {
+                    Log.d("NotificationsManager", "Failed to mark floating notification as read: ${task.exception?.message}")
+                }
+            }
+    }
+
+
+    fun fetchFloatingNotificationsFromFirebase(
+        onSuccess: (List<FloatingNotification>) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        FirebaseHelper(context).fetchFloatingNotifications(
+            onSuccess = { floatingNotifications ->
+                floatingNotificationsList.clear()
+                floatingNotificationsList.addAll(floatingNotifications)
+                onSuccess(floatingNotificationsList)
+            },
+            onFailure = { error ->
+                Log.e("NotificationsManager", "Failed to fetch floating notifications: $error")
+                onFailure(error)
             }
         )
     }

@@ -14,6 +14,7 @@ data class FloatingNotification(
     val title: String = "",
     val description: String = "",
     val timestamp: Long = System.currentTimeMillis(),
-    val read: Boolean = false // Field to track read status
+    val userReadStatus: MutableMap<String, Boolean> = mutableMapOf() // User IDs and read status
 )
+
 

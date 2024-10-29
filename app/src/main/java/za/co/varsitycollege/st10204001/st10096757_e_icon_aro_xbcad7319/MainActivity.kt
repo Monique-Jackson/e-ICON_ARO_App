@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationsManager
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var firebaseAuth: FirebaseAuth
     private lateinit var lblUserName: TextView
+    private lateinit var notificationsManager: NotificationsManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +49,7 @@ class MainActivity : AppCompatActivity() {
         val sharedPreferences = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
         val isRemembered = sharedPreferences.getBoolean("isRemembered", false)
         val currentUser = firebaseAuth.currentUser
+        notificationsManager = NotificationsManager(this)
 
         if (!isRemembered && currentUser == null) {
             // Navigate to SignIn activity if not remembered and no current user
@@ -233,4 +236,33 @@ class MainActivity : AppCompatActivity() {
             DrawerLayout.LOCK_MODE_LOCKED_CLOSED
         })
     }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        Log.d("MainActivity", "onNewIntent called")
+
+        val action = intent?.action
+        Log.d("MainActivity", "Intent action: $action")
+
+        if (action == "ACTION_NOTIFICATION_CLICK") {
+            val floatingNotificationId = intent.getStringExtra("floating_notification_id")
+            val notificationId = intent.getStringExtra("notification_id")
+            val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+            Log.d("MainActivity", "Received floatingNotificationId: $floatingNotificationId, notificationId: $notificationId, userId: $userId")
+
+            if (!floatingNotificationId.isNullOrEmpty() && !notificationId.isNullOrEmpty() && userId != null) {
+                notificationsManager.markFloatingNotificationAsRead(notificationId, floatingNotificationId, userId)
+                Log.d("MainActivity", "markFloatingNotificationAsRead called with notificationId: $notificationId, floatingNotificationId: $floatingNotificationId, userId: $userId")
+            } else {
+                Log.d("MainActivity", "Required data is missing; could not mark notification as read.")
+            }
+        } else {
+            Log.d("MainActivity", "No matching action found in intent")
+        }
+    }
+
+
 }

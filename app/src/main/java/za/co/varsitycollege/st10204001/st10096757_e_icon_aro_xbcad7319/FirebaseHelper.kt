@@ -531,30 +531,74 @@ class FirebaseHelper (private val context: Context){
     }
 
 
-    fun saveFloatingNotificationToFirebase(notificationId: String, title: String, description: String) {
+    fun saveFloatingNotificationToFirebase(
+        notificationId: String,
+        title: String,
+        description: String,
+        clientUserIds: List<String>
+    ) {
         val database = FirebaseDatabase.getInstance().reference
-
-        // Create a unique ID for the floating notification
         val floatingNotificationId = database.child("notifications").child(notificationId).child("floatingNotifications").push().key ?: return
+
+        // Initialize user read status for each user
+        val userReadStatus = clientUserIds.associateWith { false }.toMutableMap()
 
         val floatingNotification = FloatingNotification(
             id = floatingNotificationId,
             title = title,
             description = description,
-            read = false // Set read status to false initially
+            userReadStatus = userReadStatus
         )
 
-        // Save the floating notification under the corresponding notification
-        database.child("notifications").child(notificationId).child("floatingNotifications").child(floatingNotificationId)
+        Log.d("FirebaseHelper", "Saving notification with ID: $floatingNotificationId for notificationId: $notificationId")
+
+        database.child("notifications")
+            .child(notificationId)
+            .child("floatingNotifications")
+            .child(floatingNotificationId)
             .setValue(floatingNotification)
             .addOnSuccessListener {
+                Log.d("FirebaseHelper", "Floating notification saved successfully.")
                 Toast.makeText(context, "Floating notification saved to Firebase", Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener { error ->
+                Log.e("FirebaseHelper", "Failed to save floating notification: ${error.message}")
                 Toast.makeText(context, "Failed to save floating notification: ${error.message}", Toast.LENGTH_SHORT).show()
             }
     }
 
+
+    fun fetchFloatingNotifications(
+        onSuccess: (List<FloatingNotification>) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        FirebaseDatabase.getInstance().getReference("floatingNotifications")
+            .addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val floatingNotificationsList = mutableListOf<FloatingNotification>()
+                    val userId = FirebaseAuth.getInstance().currentUser?.uid // Get current user ID
+
+                    for (notificationSnapshot in snapshot.children) {
+                        val floatingNotification = notificationSnapshot.getValue(FloatingNotification::class.java)
+
+                        floatingNotification?.let {
+                            // If userId is not null, ensure the read status is correctly set
+                            if (userId != null) {
+                                // Check user-specific read status, default to false if not found
+                                val isRead = it.userReadStatus[userId] ?: false
+                                it.userReadStatus[userId] = isRead
+                            }
+                            floatingNotificationsList.add(it)
+                        }
+                    }
+                    onSuccess(floatingNotificationsList) // Return the fetched floating notifications
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    onFailure(error.message) // Handle the cancellation error
+                }
+            })
+    }
 
     fun displayRelevantNotificationsForUser(userId: String, createNotification: CreateNotification) {
       /*  database.child("floating_notifications").child(userId)
