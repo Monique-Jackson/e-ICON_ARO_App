@@ -12,8 +12,10 @@ import androidx.navigation.fragment.findNavController
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
@@ -25,6 +27,9 @@ class VolunteerScreen : Fragment() {
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var volunteerReview: VolunteerReview
 
+    private lateinit var volunteerListTextView: TextView
+    private lateinit var volunteerListView: ListView
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,10 +40,36 @@ class VolunteerScreen : Fragment() {
 
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
         applyThemeToAllViews(view)
+        volunteerListTextView = view.findViewById(R.id.volunteer_list_textView)
+        volunteerListView = view.findViewById(R.id.volunteer_list_listView)
 
         // Initialize buttons
         setupButtons(view)
         loadVolunteerApplications(view)
+
+        // Check user role
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            val userEmail = FirebaseAuth.getInstance().currentUser?.email
+            if (userEmail != null) {
+                FirebaseHelper(requireContext()).checkUserRole(userEmail) { role ->
+                    if (role == "employee") {
+                        // Show TextView and ListView for employees
+                        volunteerListTextView.visibility = View.VISIBLE
+                        volunteerListView.visibility = View.VISIBLE
+                        setupVolunteerListView(view) // Set up the ListView for employees
+                    } else {
+                        // Hide TextView and ListView for non-employees
+                        volunteerListTextView.visibility = View.GONE
+                        volunteerListView.visibility = View.GONE
+                    }
+                }
+            }
+        } else {
+            // User not logged in
+            volunteerListTextView.visibility = View.GONE
+            volunteerListView.visibility = View.GONE
+        }
 
         return view
     }
@@ -76,10 +107,11 @@ class VolunteerScreen : Fragment() {
 
         val firebaseHelper = FirebaseHelper(requireContext()) // Initialize FirebaseHelper
 
+        // Check user role and set button visibility
+        checkUserRoleAndSetupButton(volunteerAppButton, firebaseHelper)
+
         volunteerAppButton.setOnClickListener {
             val userId = FirebaseAuth.getInstance().currentUser?.uid
-            Log.d("VolunteerScreen", "Volunteer Application Button Clicked")
-
             if (userId != null) {
                 firebaseHelper.checkUserConsent(userId) { hasAcceptedConsent ->
                     Log.d("VolunteerScreen", "User consent status: $hasAcceptedConsent")
@@ -115,6 +147,40 @@ class VolunteerScreen : Fragment() {
             if (action != null) {
                 findNavController().navigate(action)
             }
+        }
+    }
+
+    private fun checkUserRoleAndSetupButton(volunteerAppButton: Button, firebaseHelper: FirebaseHelper) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        val userEmail = FirebaseAuth.getInstance().currentUser?.email // Get the user's email
+
+        if (userId != null && userEmail != null) {
+            firebaseHelper.checkUserRole(userEmail) { userRole ->
+                Log.d("VolunteerScreen", "User role status: $userRole")
+                when (userRole) {
+                    "client" -> {
+                        // User is a client, show the button
+                        volunteerAppButton.visibility = View.VISIBLE
+                    }
+                    "employee" -> {
+                        // User is an employee, hide the button
+                        Log.d("VolunteerScreen", "User is an employee")
+                        volunteerAppButton.visibility = View.GONE // or View.INVISIBLE
+                        Toast.makeText(requireContext(), "Employees cannot apply as volunteers", Toast.LENGTH_SHORT).show()
+                    }
+                    null -> {
+                        // User role not recognized, hide the button
+                        Log.d("VolunteerScreen", "User role not recognized")
+                        volunteerAppButton.visibility = View.GONE
+                        Toast.makeText(requireContext(), "User role not recognized", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        } else {
+            // User not logged in, hide the button
+            volunteerAppButton.visibility = View.GONE
+            Log.d("VolunteerScreen", "User not logged in")
+            Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -204,4 +270,33 @@ class VolunteerScreen : Fragment() {
         })
     }
 
+    private fun setupVolunteerListView(view: View) {
+        val volunteerListView = view.findViewById<ListView>(R.id.volunteer_list_listView)
+        val firebaseHelper = FirebaseHelper(requireContext())
+
+        // Check user role
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            firebaseHelper.checkUserRole(FirebaseAuth.getInstance().currentUser?.email!!) { role ->
+                if (role == "employee") {
+                    // Fetch approved applications
+                    firebaseHelper.getApprovedApplications(
+                        onSuccess = { applications ->
+                            // Set up the custom adapter for ListView
+                            val adapter = VolunteerListAdapter(requireContext(), applications)
+                            volunteerListView.adapter = adapter
+                            volunteerListView.visibility = View.VISIBLE
+                        },
+                        onFailure = { errorMessage ->
+                            Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                } else {
+                    volunteerListView.visibility = View.GONE
+                }
+            }
+        } else {
+            volunteerListView.visibility = View.GONE
+        }
+    }
 }

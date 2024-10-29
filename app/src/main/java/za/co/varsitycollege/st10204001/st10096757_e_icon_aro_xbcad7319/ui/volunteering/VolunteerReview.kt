@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
@@ -44,6 +45,8 @@ class VolunteerReview : Fragment() {
     private lateinit var emergencyNumberTextView: TextView
     private lateinit var criminalRecordTextView: TextView
     private lateinit var driverLicenseTextView: TextView
+
+    private lateinit var reasonEditView: EditText
 
     private var firebaseHelper: FirebaseHelper? = null
     private lateinit var approveButton: ImageButton
@@ -110,6 +113,8 @@ class VolunteerReview : Fragment() {
         approveButton = view.findViewById(R.id.confirmation_button)
         denyButton = view.findViewById(R.id.denied_button)
         backButton = view.findViewById(R.id.back_btn_imageView)
+
+        reasonEditView = view.findViewById(R.id.reason_edit_view)
     }
 
     private fun loadVolunteerInfo() {
@@ -195,23 +200,33 @@ class VolunteerReview : Fragment() {
         }
 
         denyButton.setOnClickListener {
-            updateApplicationStatus("denied")
+            val reasonForDenial = reasonEditView.text.toString().trim()
+            if (reasonForDenial.isEmpty()) {
+                Toast.makeText(requireContext(), "Please provide a reason for denial.", Toast.LENGTH_SHORT).show()
+            } else {
+                updateApplicationStatus("denied", reasonForDenial) // Pass the reason for denial
+            }
         }
     }
 
-    private fun updateApplicationStatus(newStatus: String) {
+    private fun updateApplicationStatus(newStatus: String, reasonForDenial: String? = null) {
+        Log.d("UpdateStatus", "Entering updateApplicationStatus with newStatus: $newStatus, reasonForDenial: $reasonForDenial")
+
+        if (applicationId == null) {
+            Log.e("UpdateStatus", "Application ID is null, cannot proceed with update.")
+            return
+        }
+
         Log.d("UpdateStatus", "Preparing to update application status for Client ID: $clientId, Application ID: $applicationId to $newStatus")
 
-        applicationId?.let {
-            firebaseHelper?.updateApplicationStatus(clientId, it, newStatus, {
-                Log.d("UpdateStatus", "Status updated successfully.")
-                Toast.makeText(requireContext(), "Application status updated to $newStatus", Toast.LENGTH_SHORT).show()
-
-                findNavController().navigate(R.id.action_volunteerReview_to_volunteerScreen)
-            }, { error ->
-                Log.e("UpdateStatus", "Failed to update application status: $error")
-                Toast.makeText(requireContext(), "Error updating status: $error", Toast.LENGTH_SHORT).show()
-            })
-        }
+        firebaseHelper?.updateApplicationStatus(clientId,
+            applicationId!!, newStatus, reasonForDenial, {
+            Log.d("UpdateStatus", "Status updated successfully.")
+            Toast.makeText(requireContext(), "Application status updated to $newStatus", Toast.LENGTH_SHORT).show()
+            findNavController().navigate(R.id.action_volunteerReview_to_volunteerScreen)
+        }, { error ->
+            Log.e("UpdateStatus", "Failed to update application status: $error")
+            Toast.makeText(requireContext(), "Error updating status: $error", Toast.LENGTH_SHORT).show()
+        })
     }
 }
