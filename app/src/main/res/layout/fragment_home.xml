@@ -77,7 +77,18 @@
 
     </LinearLayout>
 
-    <include
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp">
+
+        <VideoView
+            android:id="@+id/videoView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </FrameLayout>
+
+    <!--<include
         android:id="@+id/volunteerBlock"
         layout="@layout/item_volunteer"
         android:layout_width="wrap_content"
@@ -116,5 +127,5 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="25dp"
         android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp" />
+        android:layout_marginBottom="20dp" /> -->
 </LinearLayout>

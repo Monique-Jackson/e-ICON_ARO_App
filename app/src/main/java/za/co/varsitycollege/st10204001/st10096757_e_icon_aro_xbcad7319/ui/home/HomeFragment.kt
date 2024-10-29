@@ -91,14 +91,14 @@ class HomeFragment : Fragment() {
 
     private fun setupClickListeners(view : View) {
         // Initialize views
-        val volunteer = view.findViewById<View>(R.id.volunteerBlock)
+        /*val volunteer = view.findViewById<View>(R.id.volunteerBlock)
         val clinics = view.findViewById<View>(R.id.clinicsBlock)
         val events = view.findViewById<View>(R.id.eventsBlock)
-        val donate = view.findViewById<View>(R.id.donateBlock)
+        val donate = view.findViewById<View>(R.id.donateBlock)*/
         val btnSidebar = view.findViewById<ImageButton>(R.id.btnSidebar)
         //val btnMoreInfo = view.findViewById<ImageButton>(R.id.btnMoreInfo)
 
-        volunteer.setOnClickListener {
+        /*volunteer.setOnClickListener {
             findNavController().navigate(R.id.action_navigation_home_to_volunteerScreen)
         }
 
@@ -112,7 +112,7 @@ class HomeFragment : Fragment() {
 
         donate.setOnClickListener {
             findNavController().navigate(R.id.action_navigation_home_to_donateScreen)
-        }
+        }*/
 
         btnSidebar.setOnClickListener {
             if (drawerLayout.isDrawerOpen(GravityCompat.START)) {

@@ -45,16 +45,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <Button
-                android:id="@+id/edit_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="140dp"
-                android:backgroundTint="@color/btn_blue"
-                android:fontFamily="@font/verdana"
-                android:text="@string/edit_data"
-                android:textSize="14sp" />
-
             <androidx.cardview.widget.CardView
                 android:layout_width="350dp"
                 android:layout_height="300dp"
@@ -246,26 +236,37 @@
                     android:src="@drawable/about_3" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/red"
+                android:orientation="horizontal">
 
+                <TextView
+                    android:id="@+id/txtTeam"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="120dp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
+                    android:textSize="20sp"
+                    android:text="Our Dedicated Team" />
 
-            <ImageButton
-                android:id="@+id/upload_member_button"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:layout_marginStart="350dp"
-                android:layout_marginTop="5dp"
-                android:contentDescription=""
-                android:background="@android:color/transparent"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_add" />
+                <ImageButton
+                    android:id="@+id/upload_member_button"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="50dp"
+                    android:contentDescription="Upload Employee"
+                    android:background="@android:color/transparent"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_add" />
+            </LinearLayout>
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/team_members_recyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginTop="80dp"
-                android:layout_marginEnd="30dp"
-                android:layout_marginBottom="10dp"
                 android:clipToPadding="false"
                 android:elevation="8dp"
                 android:nestedScrollingEnabled="false" />
