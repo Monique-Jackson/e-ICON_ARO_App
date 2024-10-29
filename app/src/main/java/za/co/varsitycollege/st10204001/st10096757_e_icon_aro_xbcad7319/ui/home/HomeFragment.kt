@@ -24,11 +24,15 @@ import android.util.Log
 import android.view.Window
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.MediaController
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.VideoView
+import androidx.lifecycle.lifecycleScope
 import cjh.WaveProgressBarlibrary.WaveProgressBar
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import kotlinx.coroutines.launch
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
@@ -43,6 +47,8 @@ class HomeFragment : Fragment() {
 
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var videoView: VideoView
+    private lateinit var firebaseHelper: FirebaseHelper
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -88,7 +94,42 @@ class HomeFragment : Fragment() {
             }
         }
 
+        videoView = view.findViewById(R.id.videoView)
+        firebaseHelper = context?.let { FirebaseHelper(it) }!!
+
+        // Fetch video URL from Firebase Realtime Database
+        fetchVideoUrl("video1") // Pass the appropriate video ID
+
         return view
+    }
+
+    private fun fetchVideoUrl(videoId: String) {
+        // Use a CoroutineScope to call the suspend function
+        lifecycleScope.launch {
+            try {
+                val videoUrl = firebaseHelper.fetchVideoUrl(videoId)
+                if (videoUrl != null) {
+                    playVideo(videoUrl)
+                } else {
+                    Toast.makeText(context, "Video URL not found.", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Log.e("HomeFragment", "Error fetching video URL: ${e.message}")
+                Toast.makeText(context, "Error fetching video URL.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun playVideo(videoUrl: String) {
+        val uri = Uri.parse(videoUrl)
+        videoView.setVideoURI(uri)
+
+        // Optional: Add MediaController for playback controls
+        val mediaController = MediaController(context)
+        mediaController.setAnchorView(videoView)
+        videoView.setMediaController(mediaController)
+
+        videoView.start() // Start playing the video
     }
 
     private fun showInputDialog(currentAmount: Int, totalGoal: Int, waveProgressBar: WaveProgressBar) {
@@ -125,6 +166,8 @@ class HomeFragment : Fragment() {
                 Toast.makeText(context, "Please enter a valid amount.", Toast.LENGTH_SHORT).show()
             }
         }
+
+
 
         dialog.show()
     }
