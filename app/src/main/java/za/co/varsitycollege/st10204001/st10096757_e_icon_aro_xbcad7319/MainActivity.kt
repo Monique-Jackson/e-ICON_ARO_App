@@ -2,6 +2,7 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -139,7 +140,13 @@ class MainActivity : AppCompatActivity() {
         navViewDrawer.setNavigationItemSelectedListener { menuItem ->
             val handled = when (menuItem.itemId) {
                 R.id.linkPaymentDonation -> {
-                    // Handle payment donation navigation
+                    // URL to open when Donate button is clicked
+                    val url = "https://www.animalrescue.org.za/donate/"
+
+                    // Create an Intent to open the URL in a browser
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    startActivity(intent)  // Start the browser activity
+
                     true
                 }
                 R.id.lblNotification -> {
@@ -236,33 +243,5 @@ class MainActivity : AppCompatActivity() {
             DrawerLayout.LOCK_MODE_LOCKED_CLOSED
         })
     }
-
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-
-        Log.d("MainActivity", "onNewIntent called")
-
-        val action = intent?.action
-        Log.d("MainActivity", "Intent action: $action")
-
-        if (action == "ACTION_NOTIFICATION_CLICK") {
-            val floatingNotificationId = intent.getStringExtra("floating_notification_id")
-            val notificationId = intent.getStringExtra("notification_id")
-            val userId = FirebaseAuth.getInstance().currentUser?.uid
-
-            Log.d("MainActivity", "Received floatingNotificationId: $floatingNotificationId, notificationId: $notificationId, userId: $userId")
-
-            if (!floatingNotificationId.isNullOrEmpty() && !notificationId.isNullOrEmpty() && userId != null) {
-                notificationsManager.markFloatingNotificationAsRead(notificationId, floatingNotificationId, userId)
-                Log.d("MainActivity", "markFloatingNotificationAsRead called with notificationId: $notificationId, floatingNotificationId: $floatingNotificationId, userId: $userId")
-            } else {
-                Log.d("MainActivity", "Required data is missing; could not mark notification as read.")
-            }
-        } else {
-            Log.d("MainActivity", "No matching action found in intent")
-        }
-    }
-
 
 }

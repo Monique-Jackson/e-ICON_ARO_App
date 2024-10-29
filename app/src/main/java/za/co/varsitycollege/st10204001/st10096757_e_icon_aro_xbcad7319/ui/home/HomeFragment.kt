@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.home
 
+import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
@@ -18,7 +19,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.view.Window
+import android.widget.ImageView
 import android.widget.TextView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
@@ -91,28 +94,8 @@ class HomeFragment : Fragment() {
 
     private fun setupClickListeners(view : View) {
         // Initialize views
-        /*val volunteer = view.findViewById<View>(R.id.volunteerBlock)
-        val clinics = view.findViewById<View>(R.id.clinicsBlock)
-        val events = view.findViewById<View>(R.id.eventsBlock)
-        val donate = view.findViewById<View>(R.id.donateBlock)*/
         val btnSidebar = view.findViewById<ImageButton>(R.id.btnSidebar)
-        //val btnMoreInfo = view.findViewById<ImageButton>(R.id.btnMoreInfo)
-
-        /*volunteer.setOnClickListener {
-            findNavController().navigate(R.id.action_navigation_home_to_volunteerScreen)
-        }
-
-        clinics.setOnClickListener {
-            findNavController().navigate(R.id.action_navigation_home_to_clinicScreen)
-        }
-
-        events.setOnClickListener {
-            findNavController().navigate(R.id.action_navigation_home_to_charityScreen)
-        }
-
-        donate.setOnClickListener {
-            findNavController().navigate(R.id.action_navigation_home_to_donateScreen)
-        }*/
+        val btnMoreInfo = view.findViewById<Button>(R.id.btnMoreInfo)
 
         btnSidebar.setOnClickListener {
             if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
@@ -122,28 +105,41 @@ class HomeFragment : Fragment() {
             }
         }
 
-        /*btnMoreInfo.setOnClickListener {
+        btnMoreInfo.setOnClickListener {
             showDialogBox()
-        }*/
+        }
     }
 
-    /*private fun showDialogBox() {
-        val dialog = Dialog(requireContext())
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_box)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+    private fun showDialogBox() {
+        // Inflate the dialog layout
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_box, null)
 
-        val btnClose: ImageButton = dialog.findViewById(R.id.imageButtonClose)
-        /*val btnDonate: Button = dialog.findViewById(R.id.btnDonate)
+        // Build and display the AlertDialog
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
 
-        btnDonate.setOnClickListener {
+        // Find buttons in the dialogView and set click listeners
+        val imageButtonClose = dialogView.findViewById<ImageView>(R.id.imageButtonClose)
+        val donateButton = dialogView.findViewById<Button>(R.id.btnDonate)
 
-        }*/
-
-        btnClose.setOnClickListener {
-            dialog.dismiss()
+        imageButtonClose.setOnClickListener {
+            dialog.dismiss()  // Close the dialog
         }
+
+        donateButton.setOnClickListener {
+            // URL to open when Donate button is clicked
+            val url = "https://www.animalrescue.org.za/donate/"
+
+            // Create an Intent to open the URL in a browser
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            startActivity(intent)  // Start the browser activity
+
+            dialog.dismiss()  // Optionally dismiss the dialog
+        }
+
+        // Show the dialog
         dialog.show()
-    }*/
+    }
+
 }
