@@ -10,11 +10,21 @@ import androidx.navigation.fragment.findNavController
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.util.Log
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
@@ -28,9 +38,15 @@ import java.time.LocalDate
 
 class AboutScreen : Fragment() {
 
+    private lateinit var teamRecyclerView: RecyclerView
+    private lateinit var teamMembersAdapter: TeamMembersAdapter
+
     private val database: FirebaseFirestore = Firebase.firestore
     private lateinit var firebaseHelper: FirebaseHelper
+    private val teamMembers = mutableListOf<Team>()
+    private lateinit var teamMembersDatabase: DatabaseReference
 
+    private lateinit var deleteEmployeeBtn: ImageButton
     private lateinit var addEmployeeBtn: ImageButton
 
     private lateinit var backBtn: ImageButton
@@ -42,8 +58,24 @@ class AboutScreen : Fragment() {
     ): View? {
         // Inflate the layout for this fragment
         val view =  inflater.inflate(R.layout.fragment_about_screen, container, false)
+
+        teamMembersDatabase = FirebaseDatabase.getInstance().reference.child("teamMembers")
+
         firebaseHelper = FirebaseHelper(requireContext())
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+
+        teamRecyclerView = view.findViewById(R.id.team_members_recyclerView)
+        teamRecyclerView.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+
+        teamMembersAdapter = TeamMembersAdapter(requireContext())
+
+        teamRecyclerView.apply {
+            //layoutManager = LinearLayoutManager(context)
+            adapter = teamMembersAdapter
+            // Add item decoration for spacing if needed
+            //addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
+        }
+
         setupClickListeners(view)
         updateBackground(view)
         applyThemeToAllViews(view)
@@ -52,21 +84,40 @@ class AboutScreen : Fragment() {
         //checkUserRole()
 
         // Initialize ListView
-        val teamListView = view?.findViewById<ListView>(R.id.team_members_listView)
 
-        // Sample data for clinics
-        val members = listOf(
-            Team(R.drawable.member_1, "TEAGAN SCHWERIN", "Executive Director"),
-            Team(R.drawable.member_2, "DR NATASHA CLARK", "Head Veterinarian")
-        )
+        fetchTeamMembers()
 
-        // Set up the adapter
-        val adapter = TeamMembersAdapter(requireContext(), members)
-        if (teamListView != null) {
-            teamListView.adapter = adapter
-        }
         return view
     }
+
+    private fun fetchTeamMembers() {
+        teamMembersDatabase.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val teamList = mutableListOf<Team>()
+
+                for (memberSnapshot in snapshot.children) {
+
+                    val name = memberSnapshot.child("name").getValue(String::class.java) ?: ""
+                    val position = memberSnapshot.child("position").getValue(String::class.java) ?: ""
+                    val imageUrl = memberSnapshot.child("imageUrl").getValue(String::class.java)
+
+                    val team = Team(imageUrl, name, position)
+                    teamList.add(team)
+                }
+
+                teamMembersAdapter.updateMembers(teamList)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Toast.makeText(
+                    context,
+                    "Error loading team members: ${error.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        })
+    }
+
 
     // Code to force the text colour to change to white
 
@@ -120,33 +171,46 @@ class AboutScreen : Fragment() {
         addEmployeeBtn.setOnClickListener {
             findNavController().navigate(R.id.action_aboutScreen_to_employee)
         }
-
     }
 
     private fun toggleVisibility() {
         // Imrah's
     }
 
+    // ------------------------------------------ USER ROLES STUFFS-----------------------------------------------
     /*private fun checkUserRole() {
         val user = FirebaseAuth.getInstance().currentUser
         if (user != null) {
             val email = user.email ?: return
+            Log.d("UserRoleCheck", "Checking role for email: $email")
+
             firebaseHelper.checkUserRole(email) { role ->
+                Log.d("UserRoleCheck", "User role retrieved: $role")
                 when (role) {
                     "employee" -> {
-                        editBtn.visibility = View.GONE // Hide the edit button for employees
+                        Log.d("UserRoleCheck", "User is an employee.")
+                        addEmployeeBtn.visibility = View.VISIBLE // Show the add button for employees
+                        deleteEmployeeBtn.visibility = View.VISIBLE // Show the delete button for employees
                     }
+
                     "client" -> {
-                        editBtn.visibility = View.GONE // Hide the edit button for clients
+                        Log.d("UserRoleCheck", "User is a client.")
+                        addEmployeeBtn.visibility = View.GONE // Hide the add button for clients
+                        deleteEmployeeBtn.visibility = View.GONE // Hide the delete button for clients
                     }
+
                     else -> {
-                        editBtn.visibility = View.GONE // Hide for unrecognized role
+                        Log.d("UserRoleCheck", "User role is unrecognized.")
+                        addEmployeeBtn.visibility = View.GONE // Hide for unrecognized role
+                        deleteEmployeeBtn.visibility = View.GONE // Hide for unrecognized role
                     }
                 }
             }
         } else {
             // User not logged in
-            editBtn.visibility = View.GONE
+            Log.d("UserRoleCheck", "No user is logged in.")
+            addEmployeeBtn.visibility = View.GONE
+            deleteEmployeeBtn.visibility = View.GONE
         }
     }*/
 

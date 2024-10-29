@@ -100,7 +100,8 @@
                 android:layout_marginLeft="120dp"
                 android:text="Forgot Password?"
                 android:textColor="#322D31"
-                android:textSize="12dp" />
+                android:textSize="12dp"
+                android:visibility="gone"/>
 
 
         </LinearLayout>
