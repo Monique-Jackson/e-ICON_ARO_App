@@ -150,6 +150,7 @@ class FirebaseHelper (private val context: Context){
                 onRoleChecked(null) // Handle failure
             }
     }
+
     fun addUserRole(email: String, role: String, onComplete: (Boolean) -> Unit) {
         val userData = hashMapOf(
             "email" to email
@@ -349,22 +350,62 @@ class FirebaseHelper (private val context: Context){
         }
     }
 
-    fun updateApplicationStatus(clientId: String, applicationId: String, newStatus: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
-        // Correct reference to the existing application status
-        val dbRef = database.child("clients").child(clientId).child("volunteer").child(applicationId)
+    fun updateApplicationStatus(clientId: String, applicationId: String, newStatus: String, reasonForDenial: String?, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        // Adjusting the reference path to correctly point to the clients node
+        val applicationRef = FirebaseDatabase.getInstance().getReference("Users/clients").child(clientId).child("volunteer").child(applicationId)
 
-        Log.d("UpdateStatus", "Updating status for Application ID: $applicationId under Client ID: $clientId to Status: $newStatus")
+        Log.d("UpdateStatus", "Attempting to update status for Application ID: $applicationId, Client ID: $clientId to Status: $newStatus")
 
-        // Update the status field
-        dbRef.child("status").setValue(newStatus)
-            .addOnSuccessListener {
-                Log.d("UpdateStatus", "Successfully updated status to $newStatus for Application ID: $applicationId")
-                onSuccess()
+        // Update status first
+        applicationRef.child("status").setValue(newStatus).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                Log.d("UpdateStatus", "Successfully updated status for Application ID: $applicationId to Status: $newStatus")
+
+                // If the status is denied, update the reason for denial
+                if (newStatus == "denied" && reasonForDenial != null) {
+                    Log.d("UpdateStatus", "Updating reason for denial for Application ID: $applicationId to: $reasonForDenial")
+
+                    applicationRef.child("reasonForDenial").setValue(reasonForDenial).addOnCompleteListener { reasonTask ->
+                        if (reasonTask.isSuccessful) {
+                            Log.d("UpdateStatus", "Successfully updated reason for denial for Application ID: $applicationId")
+                            onSuccess()
+                        } else {
+                            Log.e("UpdateStatus", "Failed to update reason for Application ID: $applicationId, Error: ${reasonTask.exception?.message}")
+                            onFailure(reasonTask.exception?.message ?: "Error updating reason")
+                        }
+                    }
+                } else {
+                    onSuccess()
+                }
+            } else {
+                Log.e("UpdateStatus", "Failed to update status for Application ID: $applicationId, Error: ${task.exception?.message}")
+                onFailure(task.exception?.message ?: "Error updating status")
             }
-            .addOnFailureListener { exception ->
-                Log.e("UpdateStatus", "Failed to update status: ${exception.message}")
-                onFailure(exception.message ?: "Failed to update status.")
+        }
+    }
+
+    fun getApprovedApplications(onSuccess: (List<VolunteerApplicationData>) -> Unit, onFailure: (String) -> Unit) {
+        val dbRef = database.child("clients")
+        dbRef.get().addOnSuccessListener { clientsSnapshot ->
+            val approvedApplications = mutableListOf<VolunteerApplicationData>()
+
+            for (clientSnapshot in clientsSnapshot.children) {
+                val volunteerApplications = clientSnapshot.child("volunteer")
+                volunteerApplications.children.mapNotNull { childSnapshot ->
+                    val applicationData = childSnapshot.getValue(VolunteerApplicationData::class.java)
+                    if (applicationData?.status == "approved") {
+                        applicationData.copy(clientId = clientSnapshot.key) // Optionally add clientId
+                    } else {
+                        null
+                    }
+                }.let {
+                    approvedApplications.addAll(it)
+                }
             }
+            onSuccess(approvedApplications)
+        }.addOnFailureListener { exception ->
+            onFailure(exception.message ?: "Error retrieving approved applications")
+        }
     }
     fun getVolunteerApplicationDetails(clientId: String, applicationId: String, onSuccess: (VolunteerApplicationData) -> Unit, onFailure: (String) -> Unit) {
         val dbRef = database.child("clients").child(clientId).child("volunteer").child(applicationId)

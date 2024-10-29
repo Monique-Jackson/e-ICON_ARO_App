@@ -21,7 +21,6 @@ class VolunteerApplicationAdapter(
 
     private var filteredApplications: List<VolunteerApplicationData> = applications
 
-
     init {
         Log.d("VolunteerApplicationAdapter", "Initializing with userRole: $userRole, clientId: $clientId")
         filterApplicationsByRole()
@@ -30,17 +29,16 @@ class VolunteerApplicationAdapter(
     private fun filterApplicationsByRole() {
         filteredApplications = when {
             userRole == "employee" -> {
-                // For employees, show only applications with status "pending"
-                val pendingApplications = applications.filter { it.status == "pending" }
-                Log.d("VolunteerApplicationAdapter", "Filtered applications for employee: ${pendingApplications.size} found")
-                pendingApplications
+                // For employees, show only applications with status "pending" or "denied"
+                val pendingAndDeniedApplications = applications.filter { it.status == "pending" || it.status == "denied" }
+                Log.d("VolunteerApplicationAdapter", "Filtered applications for employee: ${pendingAndDeniedApplications.size} found")
+                pendingAndDeniedApplications
             }
             userRole == "client" && clientId != null -> {
                 // For clients, show all applications under their client ID regardless of status
                 val clientApplications = applications.filter { it.clientId == clientId }
                 Log.d("VolunteerApplicationAdapter", "Filtered applications for client $clientId: ${clientApplications.size} found")
                 clientApplications
-            
             }
             else -> {
                 Log.w("VolunteerApplicationAdapter", "No valid role or clientId provided. Returning empty list.")
@@ -69,12 +67,17 @@ class VolunteerApplicationAdapter(
         // Find views
         val firstNameTextView = view.findViewById<TextView>(R.id.volunteer_name)
         val statusTextView = view.findViewById<TextView>(R.id.volunteer_status)
+        val reasonTextView = view.findViewById<TextView>(R.id.volunteer_reason) // Reference to the reason TextView
         val dateSubmittedTextView = view.findViewById<TextView>(R.id.application_date)
 
         application?.let {
             firstNameTextView.text = it.firstName
             statusTextView.text = it.status
             dateSubmittedTextView.text = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it.dateSubmitted))
+
+            // Set the reason for denial if the status is denied
+            reasonTextView.text = if (it.status == "denied") it.reasonForDenial else ""
+
             Log.d("VolunteerApplicationAdapter", "Displaying application for ${it.firstName}, status: ${it.status}")
         } ?: run {
             Log.w("VolunteerApplicationAdapter", "No application found for position $position")
