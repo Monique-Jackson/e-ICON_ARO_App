@@ -28,6 +28,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
+import android.util.Log
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
@@ -164,58 +165,67 @@ class CreateNotification : Fragment() {
             Toast.makeText(requireContext(), "Please enter a description", Toast.LENGTH_SHORT).show()
         }
     }
+    //------------------------------------ Floating Notifications----------------------------------------------------
 
-    @SuppressLint("MissingPermission")
+    // Generates a unique ID for the floating notification, creates the notification object, and initiates the saving process to Firebase.
+    @SuppressLint("MissingPermission", "LaunchActivityFromNotification")
     fun createFloatNotification(notificationId: String, title: String, description: String, clientUserIds: List<String>) {
         val channelId = "ARO_channel_id"
         val manager = requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         createNotificationChannel(channelId, manager, description)
 
-        val floatingNotificationId = System.currentTimeMillis().toString()
+        // Generate a unique floating notification ID using push
+        val database = FirebaseDatabase.getInstance().reference
+        val floatingNotificationId = database.child("notifications")
+            .child(notificationId)
+            .child("floatingNotifications")
+            .push().key ?: return
 
-        // Create the notification intent
-        val notificationIntent = Intent(requireContext(), MainActivity::class.java).apply {
-            putExtra("floating_notification_id", floatingNotificationId)
-            putExtra("notification_id", notificationId)
+        // Create the broadcast intent for the NotificationReceiver
+        val notificationIntent = Intent(requireContext(), NotificationReceiver::class.java).apply {
             action = "ACTION_NOTIFICATION_CLICK"
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("notification_id", notificationId)
+            putExtra("floating_notification_id", floatingNotificationId)
+            putExtra("fragment_title", title)
         }
 
-        // Create the PendingIntent for notification click
-        val contentIntent = PendingIntent.getActivity(
+        val pendingIntent = PendingIntent.getBroadcast(
             requireContext(),
             0,
             notificationIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Build the notification
+        // Build the notification with the broadcast pending intent
         val notificationBuilder = NotificationCompat.Builder(requireContext(), channelId)
             .setSmallIcon(R.drawable.ic_notifications)
             .setContentTitle(title)
             .setContentText(description)
-            .setContentIntent(contentIntent)
+            .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
 
+        // Makes floating notification appear
+        Log.d("CreateNotification", "Creating floating notification with ID: $floatingNotificationId")
         NotificationManagerCompat.from(requireContext()).notify(floatingNotificationId.hashCode(), notificationBuilder.build())
 
-        FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(notificationId, title, description, clientUserIds)
+        // Save the floating notification to Firebase
+        // Pass the floatingNotificationId to the save method
+        FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(notificationId, floatingNotificationId, title, description, clientUserIds)
     }
 
     private fun createNotificationChannel(channelId: String, manager: NotificationManager, description: String) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                "FloatingNotifications",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                this.description = description
-                enableVibration(true)
-                vibrationPattern = longArrayOf(100, 1000, 200, 340)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            }
-            manager.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            channelId,
+            "FloatingNotifications",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            this.description = description
+            enableVibration(true)
+            vibrationPattern = longArrayOf(100, 1000, 200, 340)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
+        manager.createNotificationChannel(channel)
     }
 
 }

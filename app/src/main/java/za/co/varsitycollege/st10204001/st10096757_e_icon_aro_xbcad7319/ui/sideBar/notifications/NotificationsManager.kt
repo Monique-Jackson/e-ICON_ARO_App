@@ -11,7 +11,6 @@ import java.util.*
 class NotificationsManager(private val context: Context)  {
 
     private val notificationsList = mutableListOf<NotificationItem>()
-    private val floatingNotificationsList = mutableListOf<FloatingNotification>()
 
     fun getSortedNotifications(userId: String?): List<NotificationItem> {
         return notificationsList.sortedWith(compareByDescending<NotificationItem> {
@@ -57,41 +56,43 @@ class NotificationsManager(private val context: Context)  {
         )
     }
 
+    //------------------------------------ Floating Notifications----------------------------------------------------
+
     // Method to mark floating notifications as read
     fun markFloatingNotificationAsRead(notificationId: String, floatingNotificationId: String, userId: String) {
         val notificationReference = FirebaseDatabase.getInstance().getReference("notifications")
+//notifications. child (floatingnumber )
 
-        // Update the userReadStatus for the specific floating notification
-        notificationReference.child(notificationId)
+        // Reference to the specific floating notification
+        val floatingNotificationRef = notificationReference.child(notificationId)
             .child("floatingNotifications")
             .child(floatingNotificationId)
-            .child("userReadStatus")
-            .child(userId)
-            .setValue(true)
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    Log.d("NotificationsManager", "Floating notification marked as read for user: $userId.")
+
+        // Check if the floating notification exists
+        floatingNotificationRef.addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                if (snapshot.exists()) {
+                    // If it exists, update the userReadStatus
+                    floatingNotificationRef.child("userReadStatus")
+                        .child(userId)
+                        .setValue(true)
+                        .addOnCompleteListener { task ->
+                            if (task.isSuccessful) {
+                                Log.d("NotificationsManager", "Floating notification marked as read for user: $userId.")
+                            } else {
+                                Log.d("NotificationsManager", "Failed to mark floating notification as read: ${task.exception?.message}")
+                            }
+                        }
                 } else {
-                    Log.d("NotificationsManager", "Failed to mark floating notification as read: ${task.exception?.message}")
+                    // If it doesn't exist, log that the floating notification was not found
+                    Log.d("NotificationsManager", "Floating notification not found for ID: $floatingNotificationId under notificationId: $notificationId.")
                 }
             }
-    }
 
-
-    fun fetchFloatingNotificationsFromFirebase(
-        onSuccess: (List<FloatingNotification>) -> Unit,
-        onFailure: (String) -> Unit
-    ) {
-        FirebaseHelper(context).fetchFloatingNotifications(
-            onSuccess = { floatingNotifications ->
-                floatingNotificationsList.clear()
-                floatingNotificationsList.addAll(floatingNotifications)
-                onSuccess(floatingNotificationsList)
-            },
-            onFailure = { error ->
-                Log.e("NotificationsManager", "Failed to fetch floating notifications: $error")
-                onFailure(error)
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("NotificationsManager", "Database error: ${error.message}")
             }
-        )
+        })
     }
+
 }

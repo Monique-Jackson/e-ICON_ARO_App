@@ -3,47 +3,35 @@ package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideB
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.navigation.NavController
-import androidx.navigation.fragment.NavHostFragment
-import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
+import com.google.firebase.auth.FirebaseAuth
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.MainActivity
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class NotificationReceiver : BroadcastReceiver() {
+
+    //When clicking on notification this gets triggered
     override fun onReceive(context: Context?, intent: Intent?) {
-        // Ensure context is not null
-        context ?: return
+        val notificationId = intent?.getStringExtra("notification_id") ?: return
+        val floatingNotificationId = intent.getStringExtra("floating_notification_id") ?: return
+        val userId = FirebaseAuth.getInstance().currentUser?.uid // Get the current user's ID
 
-        // Retrieve the title from the intent extras
-        val title = intent?.getStringExtra("fragment_title") ?: return
+        Log.d("NotificationReceiver", "Received notificationId: $notificationId, floatingNotificationId: $floatingNotificationId, userId: $userId")
 
-        // Navigate based on the title
-        val navController = findNavControllerFromContext(context)
-        when (title) {
-            "Charity Event" -> {
-                navController.navigate(R.id.action_global_charityScreen) // Ensure this action exists
+        // Ensure the userId is valid
+        if (userId != null) {
+            // Create an instance of NotificationsManager
+            val notificationsManager = context?.let { NotificationsManager(it) }
+
+            // Call the method to mark the floating notification as read
+            notificationsManager?.markFloatingNotificationAsRead(notificationId, floatingNotificationId, userId)
+
+            // Optionally, you can also launch an activity or fragment if needed
+            val activityIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
-            "Donations" -> {
-                navController.navigate(R.id.action_global_donateScreen) // Ensure this action exists
-            }
-            "Volunteering" -> {
-                navController.navigate(R.id.action_global_volunteerScreen) // Ensure this action exists
-            }
-            "Mobile Clinics" -> {
-                navController.navigate(R.id.action_global_clinicScreen) // Ensure this action exists
-            }
-            else -> {
-                Toast.makeText(context, "No destination for this notification", Toast.LENGTH_SHORT).show()
-            }
+            context?.startActivity(activityIntent)
         }
-    }
-
-    private fun findNavControllerFromContext(context: Context): NavController {
-        // Cast the context to AppCompatActivity to find NavController
-        if (context is AppCompatActivity) {
-            val navHostFragment = context.supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-            return navHostFragment.navController
-        }
-        throw IllegalArgumentException("Context is not an instance of AppCompatActivity")
     }
 }

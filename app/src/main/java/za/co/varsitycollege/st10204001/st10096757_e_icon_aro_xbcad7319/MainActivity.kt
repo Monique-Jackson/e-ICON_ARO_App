@@ -1,12 +1,15 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.navigation.fragment.NavHostFragment
@@ -15,6 +18,8 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationView
 import com.google.firebase.auth.FirebaseAuth
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.navigation.findNavController
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
@@ -126,6 +131,10 @@ class MainActivity : AppCompatActivity() {
 
         // Setup sidebar navigation
         setupDrawerNavigation()
+
+        // Register receiver for local broadcasts
+        LocalBroadcastManager.getInstance(this).registerReceiver(notificationReceiver, IntentFilter("com.yourapp.NOTIFICATION_CLICKED"))
+
     }
 
     private fun setupDrawerNavigation() {
@@ -244,4 +253,47 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.let {
+            val title = it.getStringExtra("fragment_title")
+            title?.let { fragmentTitle ->
+                // Navigate to the appropriate fragment based on title
+                val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                val navController = navHostFragment.navController
+
+                when (fragmentTitle) {
+                    "Charity Event" -> {
+                        navController.navigate(R.id.action_global_charityScreen)
+                    }
+                    "Donations" -> {
+                        navController.navigate(R.id.action_global_donateScreen)
+                    }
+                    "Volunteering" -> {
+                        navController.navigate(R.id.action_global_volunteerScreen)
+                    }
+                    "Mobile Clinics" -> {
+                        navController.navigate(R.id.action_global_clinicScreen)
+                    }
+                    else -> {
+                        Toast.makeText(this, "No destination for this notification", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private val notificationReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val fragmentTitle = intent?.getStringExtra("fragment_title")
+            fragmentTitle?.let {
+                navigateToFragment(it) // Implement this method to handle navigation
+            }
+        }
+    }
+        override fun onDestroy() {
+            super.onDestroy()
+            // Unregister the local broadcast receiver
+            LocalBroadcastManager.getInstance(this).unregisterReceiver(notificationReceiver)
+        }
 }

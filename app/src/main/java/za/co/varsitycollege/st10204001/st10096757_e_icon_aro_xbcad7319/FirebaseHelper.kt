@@ -572,28 +572,33 @@ class FirebaseHelper (private val context: Context){
             })
     }
 
-
+    //Saves the floating notification to Firebase under the specified notification ID.
+    // Adjust saveFloatingNotificationToFirebase to accept floatingNotificationId
     fun saveFloatingNotificationToFirebase(
         notificationId: String,
+        floatingNotificationId: String, // Add this parameter
         title: String,
         description: String,
         clientUserIds: List<String>
     ) {
+        Log.d("FirebaseHelper", "Calling saveFloatingNotificationToFirebase")
         val database = FirebaseDatabase.getInstance().reference
-        val floatingNotificationId = database.child("notifications").child(notificationId).child("floatingNotifications").push().key ?: return
 
         // Initialize user read status for each user
-        val userReadStatus = clientUserIds.associateWith { false }.toMutableMap()
+        val userReadStatus = clientUserIds.associateWith { false }
 
+        // Create the floating notification with all fields
         val floatingNotification = FloatingNotification(
             id = floatingNotificationId,
             title = title,
             description = description,
+            timestamp = System.currentTimeMillis(), // Include timestamp
             userReadStatus = userReadStatus
         )
 
         Log.d("FirebaseHelper", "Saving notification with ID: $floatingNotificationId for notificationId: $notificationId")
 
+        // Save to Firebase under the same ID
         database.child("notifications")
             .child(notificationId)
             .child("floatingNotifications")
@@ -601,16 +606,39 @@ class FirebaseHelper (private val context: Context){
             .setValue(floatingNotification)
             .addOnSuccessListener {
                 Log.d("FirebaseHelper", "Floating notification saved successfully.")
-                Toast.makeText(context, "Floating notification saved to Firebase", Toast.LENGTH_SHORT).show()
+                // Retrieve the floating notification here
+                retrieveFloatingNotification(notificationId, floatingNotificationId)
             }
             .addOnFailureListener { error ->
                 Log.e("FirebaseHelper", "Failed to save floating notification: ${error.message}")
-                Toast.makeText(context, "Failed to save floating notification: ${error.message}", Toast.LENGTH_SHORT).show()
             }
     }
 
+    //Retrieves the floating notification from Firebase to display or manipulate.
+    private fun retrieveFloatingNotification(notificationId: String, floatingNotificationId: String) {
+        val database = FirebaseDatabase.getInstance().reference
+        database.child("notifications")
+            .child(notificationId)
+            .child("floatingNotifications")
+            .child(floatingNotificationId)  // Ensure this matches what was saved
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    if (snapshot.exists()) {
+                        val retrievedNotification = snapshot.getValue(FloatingNotification::class.java)
+                        Log.d("FirebaseHelper", "Floating notification retrieved: $retrievedNotification")
+                    } else {
+                        Log.d("FirebaseHelper", "Floating notification not found for ID: $floatingNotificationId under notificationId: $notificationId")
+                    }
+                }
 
-    fun fetchFloatingNotifications(
+                override fun onCancelled(error: DatabaseError) {
+                    Log.e("FirebaseHelper", "Error retrieving floating notification: ${error.message}")
+                }
+            })
+    }
+
+
+    /*fun fetchFloatingNotifications(
         onSuccess: (List<FloatingNotification>) -> Unit,
         onFailure: (String) -> Unit
     ) {
@@ -640,7 +668,7 @@ class FirebaseHelper (private val context: Context){
                     onFailure(error.message) // Handle the cancellation error
                 }
             })
-    }
+    }*/
 
     fun displayRelevantNotificationsForUser(userId: String, createNotification: CreateNotification) {
       /*  database.child("floating_notifications").child(userId)
@@ -685,6 +713,7 @@ class FirebaseHelper (private val context: Context){
                 }
             })
     }
+//============================================END: Notifications  ============================================
 
     // ------------------------------------------ SIDEBAR STUFFS-----------------------------------------------
     fun uploadProfileImageToFirebaseStorage(uid: String, imageUri: Uri, onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
@@ -1090,5 +1119,5 @@ class FirebaseHelper (private val context: Context){
     }
 
 }
-
+//===================================END OF CLASS===========================================
 
