@@ -49,10 +49,11 @@
                 android:fontFamily="@font/verdana"
                 android:text="More Info"
                 android:textColor="@color/red"
-                android:textStyle="bold"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
+
         <ImageView
             android:id="@+id/imageView2"
             android:layout_width="86dp"
@@ -67,8 +68,8 @@
             android:layout_centerInParent="true"
             android:layout_marginTop="125dp"
             app:arc_color="#fff"
-            app:cavans_bg="#fff"
             app:behind_wave_color="@color/black"
+            app:cavans_bg="#fff"
             app:front_wave_color="@color/red"
             app:progress="70"
             app:shape="circle"
@@ -80,14 +81,27 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp">
+        android:padding="10dp"
+        android:layout_marginTop="60dp">
 
         <VideoView
             android:id="@+id/videoView"
             android:layout_width="wrap_content"
-            android:layout_height="136dp" />
+            android:layout_height="150dp" />
+
     </FrameLayout>
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="10dp"
+        android:layout_marginTop="30dp">
+
+        <VideoView
+            android:id="@+id/videoView2"
+            android:layout_width="wrap_content"
+            android:layout_height="150dp" />
+    </FrameLayout>
     <!--<include
         android:id="@+id/volunteerBlock"
         layout="@layout/item_volunteer"

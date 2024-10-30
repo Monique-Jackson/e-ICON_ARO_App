@@ -171,4 +171,6 @@
     <string name="dialog_heading">Every R550 saves a life. Will you donate today?</string>
     <string name="dialog_message">Countless animals in Cape Town suffer from homelessness, suffering and pain. But you can change their story. With a donation of R550, you can: \n\nGrant a dog or cat a loving future: Sterilisation prevents unwanted litters, keeping animals off the streets and out of shelters. \n\nProtect their health: Vaccinations, deworming, and tick &amp; flea medication shield them from preventable diseases and parasites. \n\nYour compassion can end their suffering. \nDonate below and be a hero for Cape Town’s animals.</string>
     <string name="sterilisation_drive">Sterilisation \nDrive 2024. \nYour gift \nsaves lives.</string>
+    <string name="view">View</string>
+    <string name="newsletter_link">Newsletter Link</string>
 </resources>
