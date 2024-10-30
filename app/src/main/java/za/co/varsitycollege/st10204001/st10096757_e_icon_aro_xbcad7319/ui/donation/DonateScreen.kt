@@ -25,6 +25,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerApplicationAdapter
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerInfo
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerListAdapter
 
 
 class DonateScreen : Fragment(), OnMapReadyCallback {
@@ -36,6 +37,9 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
 
 
     private lateinit var donationFormListView: ListView
+
+    private lateinit var donationListTextView: TextView
+    private lateinit var donationListView: ListView
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -49,12 +53,36 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         mapFragment.getMapAsync(this)
 
         donationFormListView = view.findViewById(R.id.donation_form_listView)
-
+        donationListTextView = view.findViewById(R.id.donation_list_textView)
+        donationListView = view.findViewById(R.id.donation_list_listView)
 
         // Initialize buttons
         setupButtons(view)
         loadDonationApplications(view)
 
+        // Check user role
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            val userEmail = FirebaseAuth.getInstance().currentUser?.email
+            if (userEmail != null) {
+                FirebaseHelper(requireContext()).checkUserRole(userEmail) { role ->
+                    if (role == "employee") {
+                        // Show TextView and ListView for employees
+                        donationListTextView.visibility = View.VISIBLE
+                        donationListView.visibility = View.VISIBLE
+                        setupDonationListView(view) // Set up the ListView for employees
+                    } else {
+                        // Hide TextView and ListView for non-employees
+                        donationListTextView.visibility = View.GONE
+                        donationListView.visibility = View.GONE
+                    }
+                }
+            }
+        } else {
+            // User not logged in
+            donationListTextView.visibility = View.GONE
+            donationListView.visibility = View.GONE
+        }
         // Reference to the correct ListView using the view parameter
         //listView = view.findViewById(R.id.donation_form_listView)
 
@@ -203,4 +231,33 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         }
     }
 
+    private fun setupDonationListView(view: View) {
+        val donationListView = view.findViewById<ListView>(R.id.donation_list_listView)
+        val firebaseHelper = FirebaseHelper(requireContext())
+
+        // Check user role
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            firebaseHelper.checkUserRole(FirebaseAuth.getInstance().currentUser?.email!!) { role ->
+                if (role == "employee") {
+                    // Fetch approved applications
+                    firebaseHelper.getApprovedDonation(
+                        onSuccess = { applications ->
+                            // Set up the custom adapter for ListView
+                            val adapter = DonationListAdapter(requireContext(), applications)
+                            donationListView.adapter = adapter
+                            donationListView.visibility = View.VISIBLE
+                        },
+                        onFailure = { errorMessage ->
+                            Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                } else {
+                    donationListView.visibility = View.GONE
+                }
+            }
+        } else {
+            donationListView.visibility = View.GONE
+        }
+    }
 }

@@ -30,7 +30,7 @@ class VolunteerApplicationAdapter(
         filteredApplications = when {
             userRole == "employee" -> {
                 // For employees, show only applications with status "pending" or "denied"
-                val pendingAndDeniedApplications = applications.filter { it.status == "pending" || it.status == "denied" }
+                val pendingAndDeniedApplications = applications.filter { it.status == "pending"  }
                 Log.d("VolunteerApplicationAdapter", "Filtered applications for employee: ${pendingAndDeniedApplications.size} found")
                 pendingAndDeniedApplications
             }

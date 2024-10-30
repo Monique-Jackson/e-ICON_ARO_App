@@ -166,7 +166,7 @@ class VolunteerScreen : Fragment() {
                         // User is an employee, hide the button
                         Log.d("VolunteerScreen", "User is an employee")
                         volunteerAppButton.visibility = View.GONE // or View.INVISIBLE
-                        Toast.makeText(requireContext(), "Employees cannot apply as volunteers", Toast.LENGTH_SHORT).show()
+                        //Toast.makeText(requireContext(), "Employees cannot apply as volunteers", Toast.LENGTH_SHORT).show()
                     }
                     null -> {
                         // User role not recognized, hide the button
