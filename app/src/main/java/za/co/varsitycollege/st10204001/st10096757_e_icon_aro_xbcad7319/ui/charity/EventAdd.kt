@@ -19,10 +19,12 @@ import java.time.LocalDate
 class EventAdd : Fragment() {
     private lateinit var calendarView: CalendarView
     private lateinit var txtEventName: EditText
+    private lateinit var txtEventLink: EditText
     private lateinit var imageEvent: ImageView
     private lateinit var btnAddEvent: Button
     private lateinit var uploadImageButton: Button
     private var imageUri: Uri? = null
+    private var linkUri: Uri? = null
     private val firebaseHelper by lazy { FirebaseHelper(requireContext()) }
     private val storageRef: StorageReference = FirebaseStorage.getInstance().reference
 
@@ -36,6 +38,7 @@ class EventAdd : Fragment() {
 
         calendarView = view.findViewById(R.id.calendarViewEvents)
         txtEventName = view.findViewById(R.id.txtEventName)
+        txtEventLink = view.findViewById(R.id.txtEventLink)
         imageEvent = view.findViewById(R.id.imageEvent)
         btnAddEvent = view.findViewById(R.id.btnAddEvent)
         uploadImageButton = view.findViewById(R.id.upload_image_button)
@@ -74,12 +77,19 @@ class EventAdd : Fragment() {
     private fun saveEvent() {
         val selectedDateMillis = calendarView.date // This is already in milliseconds
         val eventName = txtEventName.text.toString()
+        val eventLink = txtEventLink.text.toString() // Get the link from the EditText
 
         if (imageUri != null && eventName.isNotEmpty()) {
             val filePath = storageRef.child("images/${System.currentTimeMillis()}.jpg")
             filePath.putFile(imageUri!!).addOnSuccessListener {
                 filePath.downloadUrl.addOnSuccessListener { uri ->
-                    val event = Event(eventName, selectedDateMillis, uri.toString()) // Use the millis directly
+                    // Create the event object with the link included
+                    val event = Event(
+                        name = eventName,
+                        date = selectedDateMillis,
+                        linkUrl = eventLink, // Add the link URL here
+                        imageUrl = uri.toString()
+                    )
                     firebaseHelper?.addEvent(event) { success ->
                         if (success) {
                             Toast.makeText(requireContext(), "Event added successfully", Toast.LENGTH_SHORT).show()

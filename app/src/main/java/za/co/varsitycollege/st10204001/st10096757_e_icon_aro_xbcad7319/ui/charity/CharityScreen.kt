@@ -120,7 +120,11 @@ class CharityScreen : Fragment() {
     // ------------------------------------------ CALENDAR SELECT STUFFS-----------------------------------------------
     private fun fetchEventsForDate(selectedDate: LocalDate) {
         firebaseHelper.fetchEventsForDate(selectedDate) { eventsList ->
-            updateCalendarEventsListView(eventsList) // Update the calendar events list view
+            if (eventsList.isEmpty()) {
+                Toast.makeText(context, "No events for this date", Toast.LENGTH_SHORT).show()
+            } else {
+                updateCalendarEventsListView(eventsList) // Update the calendar events list view
+            }
         }
     }
 
@@ -163,7 +167,7 @@ class CharityScreen : Fragment() {
     // ------------------------------------------ BUTTONS STUFFS-----------------------------------------------
     private fun setupClickListeners(view: View) {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
-        editBtn = view.findViewById(R.id.edit_button)
+
         uploadEventBtn = view.findViewById(R.id.upload_event_button)
         uploadNewsletterBtn = view.findViewById(R.id.upload_newsletter_button)
         val listView = view.findViewById<ListView>(R.id.calendar_events_listView)
