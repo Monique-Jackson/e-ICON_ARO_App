@@ -15,7 +15,10 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.FirebaseStorage
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.ClientUser
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.Event
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation.DonationApplicationData
@@ -106,6 +109,41 @@ class FirebaseHelper (private val context: Context){
                     onFailure(task.exception?.message ?: "Sign in failed.")
                 }
             }
+    }
+
+    fun updateAmount(newAmount: Int, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        database.child("amounts").child("current").setValue(newAmount)
+            .addOnSuccessListener { onSuccess() }
+            .addOnFailureListener { exception ->
+                onFailure(exception.message ?: "Failed to update amount.")
+            }
+    }
+
+    private val databaseVideo = FirebaseDatabase.getInstance().reference.child("Videos")
+
+    suspend fun fetchVideoUrl(videoId: String): String? {
+        Log.d("FirebaseHelper", "Fetching video URL for videoId: $videoId")
+
+        return withContext(Dispatchers.IO) {
+            // Use a CompletableDeferred to wait for the callback
+            val result = CompletableDeferred<String?>()
+
+            databaseVideo.child(videoId).child("url").addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val videoUrl = snapshot.getValue(String::class.java)
+                    Log.d("FirebaseHelper", "Video URL fetched: $videoUrl")
+                    result.complete(videoUrl)
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    Log.e("FirebaseHelper", "Error fetching video URL: ${error.message}")
+                    result.complete(null)
+                }
+            })
+
+            // Await the result from the deferred
+            result.await()
+        }
     }
 
     //Sign In Function: Checks user roles

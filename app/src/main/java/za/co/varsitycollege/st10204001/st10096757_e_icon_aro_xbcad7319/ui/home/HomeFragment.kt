@@ -20,11 +20,22 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.util.Log
 import android.view.Window
+import android.widget.EditText
 import android.widget.ImageView
+import android.widget.MediaController
 import android.widget.TextView
+import android.widget.Toast
+import android.widget.VideoView
+import androidx.lifecycle.lifecycleScope
+import cjh.WaveProgressBarlibrary.WaveProgressBar
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
+import kotlinx.coroutines.launch
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.volunteering.VolunteerScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.clinics.ClinicScreen
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity.CharityScreen
@@ -36,12 +47,13 @@ class HomeFragment : Fragment() {
 
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var videoView: VideoView
+    private lateinit var firebaseHelper: FirebaseHelper
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_home, container, false)
 
         drawerLayout = requireActivity().findViewById(R.id.drawer_layout)
@@ -52,7 +64,112 @@ class HomeFragment : Fragment() {
         updateBackground(view)
         applyThemeToAllViews(view)
 
+        // Define the total goal and current amount
+        val totalGoal = 1_000_000_000 // Total goal
+        var currentAmount = 100_000_000 //Had to be updated or bubble wouldn't appear...
+
+        val waveProgressBar = view.findViewById<WaveProgressBar>(R.id.waveProgressbar)
+
+        // Calculate initial progress
+        val progressPercentage = (currentAmount.toFloat() / totalGoal * 100).toInt()
+        waveProgressBar.setProgress(progressPercentage)
+
+        // Set click listener on the progress bar
+        waveProgressBar.setOnClickListener {
+            val user = FirebaseAuth.getInstance().currentUser
+            val email = user?.email
+
+            if (email != null) {
+                context?.let { it1 ->
+                    FirebaseHelper(it1).checkUserRole(email) { role ->
+                        if (role == "employee") {
+                            showInputDialog(currentAmount, totalGoal, waveProgressBar)
+                        } else {
+                            Toast.makeText(context, "You do not have permission to edit the progress.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } else {
+                Toast.makeText(context, "User is not logged in.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        videoView = view.findViewById(R.id.videoView)
+        firebaseHelper = context?.let { FirebaseHelper(it) }!!
+
+        // Fetch video URL from Firebase Realtime Database
+        fetchVideoUrl("video1") // Pass the appropriate video ID
+
         return view
+    }
+
+    private fun fetchVideoUrl(videoId: String) {
+        // Use a CoroutineScope to call the suspend function
+        lifecycleScope.launch {
+            try {
+                val videoUrl = firebaseHelper.fetchVideoUrl(videoId)
+                if (videoUrl != null) {
+                    playVideo(videoUrl)
+                } else {
+                    Toast.makeText(context, "Video URL not found.", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Log.e("HomeFragment", "Error fetching video URL: ${e.message}")
+                Toast.makeText(context, "Error fetching video URL.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun playVideo(videoUrl: String) {
+        val uri = Uri.parse(videoUrl)
+        videoView.setVideoURI(uri)
+
+        // Optional: Add MediaController for playback controls
+        val mediaController = MediaController(context)
+        mediaController.setAnchorView(videoView)
+        videoView.setMediaController(mediaController)
+
+        videoView.start() // Start playing the video
+    }
+
+    private fun showInputDialog(currentAmount: Int, totalGoal: Int, waveProgressBar: WaveProgressBar) {
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_input_amount, null)
+        val editTextAmount = dialogView.findViewById<EditText>(R.id.editTextAmount)
+        val buttonSubmit = dialogView.findViewById<Button>(R.id.buttonSubmit)
+
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setTitle("Add Amount")
+            .create()
+
+        buttonSubmit.setOnClickListener {
+            val inputAmount = editTextAmount.text.toString().toIntOrNull()
+            if (inputAmount != null && inputAmount > 0) {
+                // Update the current amount
+                val newAmount = currentAmount + inputAmount
+
+                // Call the FirebaseHelper to update the amount
+                context?.let { it1 ->
+                    FirebaseHelper(it1).updateAmount(newAmount, {
+                        Toast.makeText(context, "Amount updated successfully!", Toast.LENGTH_SHORT).show()
+
+                        // Update the progress bar
+                        val progressPercentage = (newAmount.toFloat() / totalGoal * 100).toInt()
+                        waveProgressBar.setProgress(progressPercentage)
+                    }, { errorMessage ->
+                        Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                    })
+                }
+
+                dialog.dismiss()
+            } else {
+                Toast.makeText(context, "Please enter a valid amount.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+
+
+        dialog.show()
     }
 
     // This will force the background colour to change manually
