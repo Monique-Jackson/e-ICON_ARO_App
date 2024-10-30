@@ -30,6 +30,7 @@ class DonationAdapter (
         val firstNameTextView = view.findViewById<TextView>(R.id.donation_name)
         val statusTextView = view.findViewById<TextView>(R.id.donation_status)
         val dateSubmittedTextView = view.findViewById<TextView>(R.id.application_date)
+        val reasonTextView = view.findViewById<TextView>(R.id.donation_reason)  // Add this line
         // val approvedBtn = view.findViewById<ImageButton>(R.id.approved_btn)
         //  val deniedBtn = view.findViewById<ImageButton>(R.id.denied_btn)
 
@@ -39,6 +40,12 @@ class DonationAdapter (
             dateSubmittedTextView.text = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(
                 Date(it.dateSubmitted)
             )
+            if (it.status.toLowerCase() == "denied" && !it.reasonForDenial.isNullOrEmpty()) {
+                reasonTextView.visibility = View.VISIBLE
+                reasonTextView.text = "Reason: ${it.reasonForDenial}"
+            } else {
+                reasonTextView.visibility = View.GONE
+            }
             when (it.status.toLowerCase()) {
                 "pending" -> statusTextView.setTextColor(context.getColor(R.color.orange))
                 "approved" -> statusTextView.setTextColor(context.getColor(R.color.green))

@@ -28,8 +28,6 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class DonationForm : Fragment() {
-
-
     private lateinit var backBtn: ImageView
     private lateinit var submitBtn: Button
     private lateinit var firebaseHelper: FirebaseHelper
