@@ -20,9 +20,13 @@ import com.google.firebase.auth.FirebaseAuth
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.navigation.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationsAdapter
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationsManager
 
 class MainActivity : AppCompatActivity() {
@@ -84,6 +88,7 @@ class MainActivity : AppCompatActivity() {
                     fetchUserName(it.uid, "guest")
                 }
             }
+
         }
 
         // Initialize NavController
@@ -136,6 +141,8 @@ class MainActivity : AppCompatActivity() {
         LocalBroadcastManager.getInstance(this).registerReceiver(notificationReceiver, IntentFilter("com.yourapp.NOTIFICATION_CLICKED"))
 
     }
+
+
 
     private fun setupDrawerNavigation() {
         // Set up NavigationView (sidebar) to work with the NavController
