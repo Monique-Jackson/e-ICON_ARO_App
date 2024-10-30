@@ -124,16 +124,15 @@
                 app:cardCornerRadius="20dp"
                 android:layout_marginBottom="10dp"
                 app:cardElevation="8dp">
-
             <ListView
                 android:id="@+id/donation_form_listView"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="200dp"
-                android:layout_marginStart="22dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="50dp"
-                android:layout_marginBottom="30dp"
-                android:background="@drawable/listview_bg" />
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginBottom="5dp" />
+            </androidx.cardview.widget.CardView>
 
             <TextView
                 android:id="@+id/donation_list_textView"
@@ -146,16 +145,19 @@
                 android:textColor="@color/black"
                 android:textSize="20sp" />
 
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="40dp"
+                android:layout_marginEnd="30dp"
+                app:cardCornerRadius="20dp"
+                android:layout_marginBottom="10dp"
+                app:cardElevation="8dp">
+
             <ListView
                 android:id="@+id/donation_list_listView"
                 android:layout_width="match_parent"
-                android:layout_height="179dp"
-                android:layout_marginStart="22dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="30dp"
-                android:layout_marginBottom="30dp"
-                android:background="@drawable/listview_bg" />
-
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:layout_marginTop="5dp"
