@@ -4,6 +4,9 @@ plugins {
     id("com.google.gms.google-services") // Ensure this is included
     id("kotlin-kapt")
     id("androidx.navigation.safeargs.kotlin") // Make sure this is here
+    //Testing
+    id("com.google.firebase.crashlytics") version "3.0.2"
+    id("com.google.firebase.firebase-perf") version "1.4.2"
 }
 
 android {
@@ -52,7 +55,7 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
 
-    implementation(platform("com.google.firebase:firebase-bom:32.2.2")) // Use the latest version
+    implementation(platform("com.google.firebase:firebase-bom:32.3.0")) // Use the latest version
     implementation("com.google.firebase:firebase-auth-ktx") // Firebase Authentication
     implementation(libs.firebase.database) // Firebase Realtime Database
     implementation("com.google.firebase:firebase-storage-ktx") // Firebase Storage
@@ -63,6 +66,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.core.ktx) // Kotlin Coroutines
 
+    // ---- Testing ----
     // JUnit
     testImplementation(libs.junit)
 
@@ -78,6 +82,14 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation("androidx.fragment:fragment-testing:1.5.0") // Fragment testing utilities
     androidTestImplementation("org.mockito:mockito-inline:4.0.0") // Mockito inline for Android tests
+
+    // Add the dependencies for the Crashlytics and Analytics libraries
+    implementation("com.google.firebase:firebase-crashlytics-ktx")
+    implementation("com.google.firebase:firebase-analytics-ktx")
+
+    implementation("com.google.firebase:firebase-perf")
+
+    // ---- End Testing ----
 
     // Glide dependencies
     implementation("com.github.bumptech.glide:glide:4.12.0")
