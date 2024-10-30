@@ -141,16 +141,6 @@
                     android:text="Submit" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/edit_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/edit_data"
-                android:layout_marginStart="140dp"
-                android:layout_marginTop="30dp"
-                android:backgroundTint="@color/btn_blue"
-                android:fontFamily="@font/verdana"
-                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/past_events_textView"
