@@ -1,10 +1,12 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.donation
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
@@ -22,6 +24,7 @@ class DonationReview : Fragment() {
     private lateinit var deniedButton: ImageButton
 
     private lateinit var firebaseHelper: FirebaseHelper
+    private lateinit var reasonEditView: EditText
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -31,6 +34,7 @@ class DonationReview : Fragment() {
         val view = inflater.inflate(R.layout.fragment_donation_review, container, false)
         firebaseHelper = FirebaseHelper(requireContext())
         setupButtons(view)
+        reasonEditView = view.findViewById(R.id.reason_edit_view)
 
         displayDonationDetails(view)
         setupActionButtons(view)
@@ -68,17 +72,22 @@ class DonationReview : Fragment() {
             updateApplicationStatus("approved")
         }
         deniedButton?.setOnClickListener {
-            updateApplicationStatus("denied")
+            val reasonForDenial = reasonEditView.text.toString().trim()
+            if (reasonForDenial.isEmpty()) {
+                Toast.makeText(requireContext(), "Please provide a reason for denial.", Toast.LENGTH_SHORT).show()
+            } else {
+                updateApplicationStatus("denied", reasonForDenial) // Pass the reason for denial
+            }
         }
     }
 
-    private fun updateApplicationStatus(newStatus: String) {
+    private fun updateApplicationStatus(newStatus: String, reasonForDenial: String? = null) {
         val applicationId = arguments?.getString("applicationId")
         val clientId = arguments?.getString("clientId")
 
         if (applicationId != null && clientId != null) {
-            val firebaseHelper = FirebaseHelper(requireContext())
-            firebaseHelper.updateDonationStatus(clientId, applicationId, newStatus) { success ->
+            /*val firebaseHelper = FirebaseHelper(requireContext())
+            firebaseHelper.updateDonationStatus(clientId, applicationId, newStatus, reasonForDenial) { success ->
                 if (success.toBoolean()) {
                     Toast.makeText(context, "Application $newStatus", Toast.LENGTH_SHORT).show()
                     findNavController().navigate(R.id.action_donationReview_to_donateScreen)
@@ -86,7 +95,17 @@ class DonationReview : Fragment() {
                 else {
                     Toast.makeText(context, "Failed to update status", Toast.LENGTH_SHORT).show()
                 }
-            }
+            }*/
+
+            firebaseHelper?.updateDonationStatus(clientId,
+                applicationId!!, newStatus, reasonForDenial, {
+                    Log.d("UpdateStatus", "Status updated successfully.")
+                    Toast.makeText(requireContext(), "Application status updated to $newStatus", Toast.LENGTH_SHORT).show()
+                    findNavController().navigate(R.id.action_donationReview_to_donateScreen)
+                }, { error ->
+                    Log.e("UpdateStatus", "Failed to update application status: $error")
+                    Toast.makeText(requireContext(), "Error updating status: $error", Toast.LENGTH_SHORT).show()
+                })
         }
     }
 

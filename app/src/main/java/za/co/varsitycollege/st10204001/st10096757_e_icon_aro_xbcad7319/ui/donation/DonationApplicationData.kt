@@ -14,5 +14,6 @@ data class DonationApplicationData(
     val suburb: String = "",
     val status: String = "pending",
     var imageUrl: String? = null,
-    val dateSubmitted: Long = System.currentTimeMillis()
+    val dateSubmitted: Long = System.currentTimeMillis(),
+    val reasonForDenial: String? = null
 )
