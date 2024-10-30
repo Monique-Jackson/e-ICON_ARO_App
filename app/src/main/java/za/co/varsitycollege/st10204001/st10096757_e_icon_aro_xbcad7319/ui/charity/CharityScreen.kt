@@ -167,7 +167,7 @@ class CharityScreen : Fragment() {
     // ------------------------------------------ BUTTONS STUFFS-----------------------------------------------
     private fun setupClickListeners(view: View) {
         subscribeBtn = view.findViewById(R.id.newsletter_application_button)
-        editBtn = view.findViewById(R.id.edit_button)
+
         uploadEventBtn = view.findViewById(R.id.upload_event_button)
         uploadNewsletterBtn = view.findViewById(R.id.upload_newsletter_button)
         val listView = view.findViewById<ListView>(R.id.calendar_events_listView)

@@ -64,7 +64,8 @@ dependencies {
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.firebase.firestore.ktx)
     implementation(libs.kotlinx.coroutines.play.services)
-    implementation(libs.core.ktx) // Kotlin Coroutines
+    implementation(libs.core.ktx)
+    implementation(libs.androidx.core) // Kotlin Coroutines
 
     // ---- Testing ----
     // JUnit

@@ -173,4 +173,8 @@
     <string name="sterilisation_drive">Sterilisation \nDrive 2024. \nYour gift \nsaves lives.</string>
     <string name="view">View</string>
     <string name="newsletter_link">Newsletter Link</string>
+    <string name="volunteer_list">Volunteer List</string>
+    <string name="donation_status">Donation Status</string>
+    <string name="donation_list">Donation List</string>
+    <string name="no_donations_found">No donations found</string>
 </resources>
