@@ -62,12 +62,24 @@ class AboutScreen : Fragment() {
         teamMembersDatabase = FirebaseDatabase.getInstance().reference.child("teamMembers")
 
         firebaseHelper = FirebaseHelper(requireContext())
+
+        addEmployeeBtn = view.findViewById(R.id.upload_member_button)
+        addEmployeeBtn.visibility = View.GONE
+
+        // Check user role
+        checkUserRole()
+
+
         sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
 
         teamRecyclerView = view.findViewById(R.id.team_members_recyclerView)
         teamRecyclerView.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
-        teamMembersAdapter = TeamMembersAdapter(requireContext())
+        teamMembersAdapter = TeamMembersAdapter(
+            requireContext(),
+            mutableListOf(),
+            firebaseHelper // Pass the firebaseHelper instance
+        )
 
         teamRecyclerView.apply {
             //layoutManager = LinearLayoutManager(context)
@@ -88,6 +100,25 @@ class AboutScreen : Fragment() {
         fetchTeamMembers()
 
         return view
+    }
+
+    private fun checkUserRole() {
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user != null) {
+            val email = user.email ?: return
+            firebaseHelper.checkUserRole(email) { role ->
+                when (role) {
+                    "employee" -> {
+                        addEmployeeBtn.visibility = View.VISIBLE
+                    }
+                    else -> {
+                        addEmployeeBtn.visibility = View.GONE
+                    }
+                }
+            }
+        } else {
+            addEmployeeBtn.visibility = View.GONE
+        }
     }
 
     private fun fetchTeamMembers() {

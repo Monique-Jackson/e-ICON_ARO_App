@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.about
 
+import android.app.Activity
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -12,15 +13,18 @@ import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import com.bumptech.glide.Glide
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.storage.FirebaseStorage
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
 class TeamMembersAdapter(
     private val context: Context,
-    private var members: MutableList<Team> = mutableListOf()
+    private var members: MutableList<Team> = mutableListOf(),
+    private val firebaseHelper: FirebaseHelper
 ) : RecyclerView.Adapter<TeamMembersAdapter.TeamMemberViewHolder>() {
 
     private val teamMembersDatabase = FirebaseDatabase.getInstance().reference.child("teamMembers")
@@ -41,8 +45,6 @@ class TeamMembersAdapter(
     override fun onBindViewHolder(holder: TeamMemberViewHolder, position: Int) {
         val member = members[position]
 
-
-
         // Load image using Glide
         if (!member.imageUrl.isNullOrEmpty()) {
             Glide.with(context)
@@ -58,6 +60,19 @@ class TeamMembersAdapter(
 
         holder.memberName.text = member.name
         holder.memberPosition.text = member.position
+
+        holder.deleteButton.visibility = View.GONE
+
+        // Check user role
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        currentUser?.let { user ->
+            firebaseHelper.checkUserRole(user.email!!) { role ->
+                // Update UI on the main thread
+                (context as? Activity)?.runOnUiThread {
+                    holder.deleteButton.visibility = if (role == "employee") View.VISIBLE else View.GONE
+                }
+            }
+        }
 
         holder.deleteButton.setOnClickListener {
             deleteMember(position, member)

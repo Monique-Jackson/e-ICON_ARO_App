@@ -40,17 +40,28 @@ class DonationAdapter (
             dateSubmittedTextView.text = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(
                 Date(it.dateSubmitted)
             )
-            if (it.status.toLowerCase() == "denied" && !it.reasonForDenial.isNullOrEmpty()) {
-                reasonTextView.visibility = View.VISIBLE
-                reasonTextView.text = "Reason: ${it.reasonForDenial}"
-            } else {
-                reasonTextView.visibility = View.GONE
-            }
             when (it.status.toLowerCase()) {
-                "pending" -> statusTextView.setTextColor(context.getColor(R.color.orange))
-                "approved" -> statusTextView.setTextColor(context.getColor(R.color.green))
-                "denied" -> statusTextView.setTextColor(context.getColor(R.color.red))
-                else -> statusTextView.setTextColor(context.getColor(R.color.black))
+                "pending" -> {
+                    statusTextView.setTextColor(context.getColor(R.color.orange))
+                    reasonTextView.visibility = View.GONE  // Hide reason for pending
+                }
+                "approved" -> {
+                    statusTextView.setTextColor(context.getColor(R.color.green))
+                    reasonTextView.visibility = View.GONE  // Hide reason for approved
+                }
+                "denied" -> {
+                    statusTextView.setTextColor(context.getColor(R.color.red))
+                    if (!it.reasonForDenial.isNullOrEmpty()) {
+                        reasonTextView.visibility = View.VISIBLE
+                        reasonTextView.text = "Reason: ${it.reasonForDenial}"
+                    } else {
+                        reasonTextView.visibility = View.GONE
+                    }
+                }
+                else -> {
+                    statusTextView.setTextColor(context.getColor(R.color.black))
+                    reasonTextView.visibility = View.GONE  // Hide reason for any other status
+                }
             }
         }
 
