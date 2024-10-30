@@ -72,6 +72,25 @@
                 android:hint="  Golf Day"
                 android:textSize="14dp"/>
 
+            <TextView
+                android:id="@+id/lblEventLink"
+                android:layout_width="348dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="30dp"
+                android:layout_marginTop="20dp"
+                android:text="Ticket Link"
+                android:textColor="#A52A2A"
+                android:textSize="18sp" />
+
+            <EditText
+                android:id="@+id/txtEventLink"
+                android:layout_width="348dp"
+                android:layout_height="41dp"
+                android:layout_marginLeft="30dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/customtxtbox"
+                android:hint="  URL"
+                android:textSize="14dp"/>
 
 
             <Button
