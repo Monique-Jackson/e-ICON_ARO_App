@@ -37,6 +37,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.getSystemService
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.MainActivity
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
@@ -168,7 +171,7 @@ class CreateNotification : Fragment() {
     //------------------------------------ Floating Notifications----------------------------------------------------
 
     // Generates a unique ID for the floating notification, creates the notification object, and initiates the saving process to Firebase.
-    @SuppressLint("MissingPermission", "LaunchActivityFromNotification")
+    @SuppressLint("MissingPermission", "LaunchActivityFromNotification") //Used to bypass security/permission
     fun createFloatNotification(notificationId: String, title: String, description: String, clientUserIds: List<String>) {
         val channelId = "ARO_channel_id"
         val manager = requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -205,6 +208,7 @@ class CreateNotification : Fragment() {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
 
+
         // Makes floating notification appear
         Log.d("CreateNotification", "Creating floating notification with ID: $floatingNotificationId")
         NotificationManagerCompat.from(requireContext()).notify(floatingNotificationId.hashCode(), notificationBuilder.build())
@@ -212,6 +216,42 @@ class CreateNotification : Fragment() {
         // Save the floating notification to Firebase
         // Pass the floatingNotificationId to the save method
         FirebaseHelper(requireContext()).saveFloatingNotificationToFirebase(notificationId, floatingNotificationId, title, description, clientUserIds)
+    }
+
+    @SuppressLint("MissingPermission", "LaunchActivityFromNotification")
+    fun displayExistingFloatNotification(notificationId: String) {
+        if (!isAdded) {
+            Log.e("CreateNotification", "Fragment is not added to the activity.")
+            return
+        }
+
+        val database = FirebaseDatabase.getInstance().reference
+        database.child("notifications").child(notificationId).child("floatingNotifications")
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    if (!isAdded) {
+                        Log.e("CreateNotification", "Fragment is no longer added when data was fetched.")
+                        return
+                    }
+
+                    if (snapshot.exists()) {
+                        snapshot.children.forEach { child ->
+                            val title = child.child("title").getValue(String::class.java) ?: return
+                            val description = child.child("description").getValue(String::class.java) ?: return
+                            val clientUserIds = child.child("clientUserIds").children.mapNotNull { it.getValue(String::class.java) }
+
+                            // Now create and display the floating notification
+                            createFloatNotification(notificationId, title, description, clientUserIds)
+                        }
+                    } else {
+                        Log.d("DisplayNotification", "No floating notifications found for ID: $notificationId")
+                    }
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    Log.e("DisplayNotification", "Error fetching floating notifications: ${error.message}")
+                }
+            })
     }
 
     private fun createNotificationChannel(channelId: String, manager: NotificationManager, description: String) {

@@ -11,7 +11,7 @@ import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.
 
 class NotificationReceiver : BroadcastReceiver() {
 
-    //When clicking on notification this gets triggered
+    //When clicking on floating notification this gets triggered
     override fun onReceive(context: Context?, intent: Intent?) {
         val notificationId = intent?.getStringExtra("notification_id") ?: return
         val floatingNotificationId = intent.getStringExtra("floating_notification_id") ?: return

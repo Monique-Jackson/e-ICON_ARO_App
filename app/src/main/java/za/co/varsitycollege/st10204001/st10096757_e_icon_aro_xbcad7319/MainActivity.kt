@@ -4,10 +4,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -22,9 +25,15 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.ActivityMainBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.authentication.SignIn
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.CreateNotification
+import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.FloatingNotification
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationItem
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationsAdapter
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.sideBar.notifications.NotificationsManager
@@ -36,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var firebaseAuth: FirebaseAuth
     private lateinit var lblUserName: TextView
     private lateinit var notificationsManager: NotificationsManager
+    private lateinit var createNotificationFragment: CreateNotification
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +70,16 @@ class MainActivity : AppCompatActivity() {
         val isRemembered = sharedPreferences.getBoolean("isRemembered", false)
         val currentUser = firebaseAuth.currentUser
         notificationsManager = NotificationsManager(this)
+        // Initialize your fragment
+        createNotificationFragment = CreateNotification()
+
+        // If you're using a FragmentManager or Navigation Component, add your fragment here
+        /*supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, createNotificationFragment)
+            .commit()*/
+
+        // Fetch notifications
+        fetchNotifications()
 
         if (!isRemembered && currentUser == null) {
             // Navigate to SignIn activity if not remembered and no current user
@@ -142,7 +162,29 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    private fun fetchNotifications() {
+        notificationsManager.fetchNotificationsFromFirebase(
+            onSuccess = { notifications ->
+                displayNotifications(notifications)
+            },
+            onFailure = { error ->
+                Toast.makeText(this, "Failed to fetch notifications: $error", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
 
+    private fun displayNotifications(notifications: List<NotificationItem>) {
+        notifications.forEach { notification ->
+            if (notification.userReadStatus[FirebaseAuth.getInstance().currentUser?.uid] == false) {
+                // Ensure the fragment is still added before making calls
+                if (createNotificationFragment.isAdded) {
+                    createNotificationFragment.displayExistingFloatNotification(notification.id)
+                } else {
+                    Log.e("MainActivity", "Fragment is not added, cannot display notification.")
+                }
+            }
+        }
+    }
 
     private fun setupDrawerNavigation() {
         // Set up NavigationView (sidebar) to work with the NavController
