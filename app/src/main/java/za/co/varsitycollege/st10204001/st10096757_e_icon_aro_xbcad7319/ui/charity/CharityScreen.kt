@@ -45,7 +45,7 @@ class CharityScreen : Fragment() {
 
 
     private lateinit var subscribeBtn: Button
-    private lateinit var editBtn: Button
+
     private lateinit var uploadEventBtn: ImageButton
     private lateinit var uploadNewsletterBtn: ImageButton
 
@@ -206,9 +206,7 @@ class CharityScreen : Fragment() {
             }
         }
 
-        editBtn.setOnClickListener {
-            toggleVisibility()
-        }
+
     }
 
     private fun toggleVisibility() {
@@ -227,7 +225,6 @@ class CharityScreen : Fragment() {
                 when (role) {
                     "employee" -> {
                         Log.d("UserRoleCheck", "User is an employee.")
-                        editBtn.visibility = View.VISIBLE // Hide the edit button for employees
                         uploadEventBtn.visibility = View.VISIBLE
                         uploadNewsletterBtn.visibility = View.VISIBLE
                         subscribeBtn.visibility =
@@ -240,7 +237,7 @@ class CharityScreen : Fragment() {
                         subscribeBtn.visibility =
                             View.VISIBLE // Show the subscribe button for clients
                         uploadNewsletterBtn.visibility = View.GONE
-                        editBtn.visibility = View.GONE
+
                     }
 
                     else -> {
