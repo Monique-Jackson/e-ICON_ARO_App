@@ -162,4 +162,14 @@ class NotificationsFragment : Fragment() {
             Toast.makeText(requireContext(), "User not authenticated", Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun handleFloatNotificationClick(notificationId: String, floatingNotificationId: String) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid // Get current user ID
+        if (userId != null) {
+            notificationsManager.markFloatingNotificationAsRead(notificationId, floatingNotificationId, userId)
+            Toast.makeText(requireContext(), "Floating notification marked as read", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(requireContext(), "User not authenticated", Toast.LENGTH_SHORT).show()
+        }
+    }
 }

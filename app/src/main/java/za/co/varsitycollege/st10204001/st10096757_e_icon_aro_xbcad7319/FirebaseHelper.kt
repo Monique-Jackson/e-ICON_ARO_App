@@ -550,6 +550,8 @@ class FirebaseHelper (private val context: Context){
 
 
     // ------------------------------------------ NOTIFICATIONS STUFFS-----------------------------------------------
+
+
     fun createNotification(
         title: String,
         description: String,
@@ -574,6 +576,15 @@ class FirebaseHelper (private val context: Context){
             .setValue(notification)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
+                    // Loop through each user to create their floating notification
+                    for (userId in clientUserIds) {
+                        val floatingNotificationId = FirebaseDatabase.getInstance().getReference("notifications")
+                            .child(notificationId)
+                            .child("floatingNotifications")
+                            .push().key ?: continue // Skip if key generation fails
+
+                        saveFloatingNotificationToFirebase(notificationId, floatingNotificationId, title, description, listOf(userId))
+                    }
                     onSuccess(notificationId)
                 } else {
                     onFailure("Failed to send notification")
