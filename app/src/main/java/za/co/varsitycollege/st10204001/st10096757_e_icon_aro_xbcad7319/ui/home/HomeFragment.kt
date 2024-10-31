@@ -48,6 +48,7 @@ class HomeFragment : Fragment() {
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var videoView: VideoView
+    private lateinit var videoView2: VideoView
     private lateinit var firebaseHelper: FirebaseHelper
 
     override fun onCreateView(
@@ -95,41 +96,55 @@ class HomeFragment : Fragment() {
         }
 
         videoView = view.findViewById(R.id.videoView)
+        videoView2 = view.findViewById(R.id.videoView2)
         firebaseHelper = context?.let { FirebaseHelper(it) }!!
 
         // Fetch video URL from Firebase Realtime Database
-        fetchVideoUrl("video1") // Pass the appropriate video ID
+        fetchVideoUrls(listOf("video1", "video2"))
 
         return view
     }
 
-    private fun fetchVideoUrl(videoId: String) {
-        // Use a CoroutineScope to call the suspend function
+    private fun fetchVideoUrls(videoIds: List<String>) {
         lifecycleScope.launch {
             try {
-                val videoUrl = firebaseHelper.fetchVideoUrl(videoId)
-                if (videoUrl != null) {
-                    playVideo(videoUrl)
-                } else {
-                    Toast.makeText(context, "Video URL not found.", Toast.LENGTH_SHORT).show()
+                val videoUrls = mutableListOf<String>()
+                for (videoId in videoIds) {
+                    val videoUrl = firebaseHelper.fetchVideoUrl(videoId)
+                    if (videoUrl != null) {
+                        videoUrls.add(videoUrl)
+                    } else {
+                        Toast.makeText(context, "Video URL for $videoId not found.", Toast.LENGTH_SHORT).show()
+                    }
                 }
+                playVideos(videoUrls)
             } catch (e: Exception) {
-                Log.e("HomeFragment", "Error fetching video URL: ${e.message}")
-                Toast.makeText(context, "Error fetching video URL.", Toast.LENGTH_SHORT).show()
+                Log.e("HomeFragment", "Error fetching video URLs: ${e.message}")
+                Toast.makeText(context, "Error fetching video URLs.", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun playVideo(videoUrl: String) {
-        val uri = Uri.parse(videoUrl)
-        videoView.setVideoURI(uri)
+    private fun playVideos(videoUrls: List<String>) {
+        // Play the first video
+        if (videoUrls.isNotEmpty()) {
+            val uri = Uri.parse(videoUrls[0])
+            videoView.setVideoURI(uri)
+            val mediaController = MediaController(context)
+            mediaController.setAnchorView(videoView)
+            videoView.setMediaController(mediaController)
+            videoView.start() // Start playing the first video
+        }
 
-        // Optional: Add MediaController for playback controls
-        val mediaController = MediaController(context)
-        mediaController.setAnchorView(videoView)
-        videoView.setMediaController(mediaController)
-
-        videoView.start() // Start playing the video
+        // Optionally, play the second video if it exists
+        if (videoUrls.size > 1) {
+            val uri2 = Uri.parse(videoUrls[1])
+            videoView2.setVideoURI(uri2)
+            val mediaController2 = MediaController(context)
+            mediaController2.setAnchorView(videoView2)
+            videoView2.setMediaController(mediaController2)
+            videoView2.start() // Start playing the second video
+        }
     }
 
     private fun showInputDialog(currentAmount: Int, totalGoal: Int, waveProgressBar: WaveProgressBar) {
