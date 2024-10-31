@@ -32,7 +32,10 @@ import androidx.lifecycle.lifecycleScope
 import cjh.WaveProgressBarlibrary.WaveProgressBar
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
@@ -104,34 +107,45 @@ class HomeFragment : Fragment() {
     }
 
     private fun fetchVideoUrl(videoId: String) {
-        // Use a CoroutineScope to call the suspend function
         lifecycleScope.launch {
             try {
                 val videoUrl = firebaseHelper.fetchVideoUrl(videoId)
-                if (videoUrl != null) {
-                    playVideo(videoUrl)
-                } else {
-                    Toast.makeText(context, "Video URL not found.", Toast.LENGTH_SHORT).show()
+                withContext(Dispatchers.Main) {
+                    if (videoUrl != null) {
+                        playVideo(videoUrl)
+                    } else {
+                        if (isAdded) {
+                            Toast.makeText(requireContext(), "Video URL not found.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("HomeFragment", "Error fetching video URL: ${e.message}")
-                Toast.makeText(context, "Error fetching video URL.", Toast.LENGTH_SHORT).show()
+                withContext(Dispatchers.Main) {
+                    if (isAdded) {
+                        Toast.makeText(requireContext(), "Error fetching video URL.", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
     }
 
     private fun playVideo(videoUrl: String) {
-        val uri = Uri.parse(videoUrl)
-        videoView.setVideoURI(uri)
+        try {
+            val uri = Uri.parse(videoUrl)
+            videoView.setVideoURI(uri)
 
-        // Optional: Add MediaController for playback controls
-        val mediaController = MediaController(context)
-        mediaController.setAnchorView(videoView)
-        videoView.setMediaController(mediaController)
+            videoView.setOnErrorListener { _, _, _ ->
+                Toast.makeText(requireContext(), "Error playing video.", Toast.LENGTH_SHORT).show()
+                true // Return true to indicate the error was handled
+            }
 
-        videoView.start() // Start playing the video
+            videoView.start() // Start playing the video
+        } catch (e: Exception) {
+            Log.e("HomeFragment", "Error in playVideo: ${e.message}")
+            Toast.makeText(requireContext(), "Error playing video.", Toast.LENGTH_SHORT).show()
+        }
     }
-
     private fun showInputDialog(currentAmount: Int, totalGoal: Int, waveProgressBar: WaveProgressBar) {
         val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_input_amount, null)
         val editTextAmount = dialogView.findViewById<EditText>(R.id.editTextAmount)
@@ -259,4 +273,8 @@ class HomeFragment : Fragment() {
         dialog.show()
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        lifecycleScope.cancel() // Cancel ongoing coroutines
+    }
 }

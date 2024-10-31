@@ -22,6 +22,7 @@ import com.google.android.material.navigation.NavigationView
 import com.google.firebase.auth.FirebaseAuth
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -47,6 +48,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lblUserName: TextView
     private lateinit var notificationsManager: NotificationsManager
     private lateinit var createNotificationFragment: CreateNotification
+    private lateinit var navController: NavController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,6 +95,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+
+
         // Fetch the user's role after confirming they are logged in
         currentUser?.let {
             val email = it.email ?: return@let // Ensure you have an email
@@ -115,8 +119,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Initialize NavController
-        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-        val navController = navHostFragment.navController
+        // Initialize NavController safely
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
+        navController = navHostFragment?.navController ?: run {
+            Log.e("MainActivity", "NavHostFragment is null")
+            return
+        }
 
         // Setup Bottom Navigation
         val navView: BottomNavigationView = binding.navView
@@ -284,9 +292,6 @@ class MainActivity : AppCompatActivity() {
 
     // Helper method to navigate based on user role
     private fun navigateToFragment(userRole: String) {
-        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-        val navController = navHostFragment.navController
-
         Log.d("Navigation", "Navigating to fragment based on role: $userRole")
 
         when (userRole) {
@@ -343,9 +348,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-        override fun onDestroy() {
-            super.onDestroy()
-            // Unregister the local broadcast receiver
-            LocalBroadcastManager.getInstance(this).unregisterReceiver(notificationReceiver)
-        }
+    override fun onDestroy() {
+        super.onDestroy()
+        // Unregister the local broadcast receiver
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(notificationReceiver)
+    }
 }
