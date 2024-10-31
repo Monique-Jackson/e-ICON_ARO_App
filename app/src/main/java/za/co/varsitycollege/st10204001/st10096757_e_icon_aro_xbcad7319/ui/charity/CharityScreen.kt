@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
@@ -133,32 +134,40 @@ class CharityScreen : Fragment() {
         calendarEventsListView.adapter = adapter
     }
 
+    // ------------------------------------------ THEMES STUFFS-----------------------------------------------
+
     // This will force the background colour to change manually
     private fun applyThemeToAllViews(view: View?) {
         view?.let {
             val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
             val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
-            val bgColorResId = if (isDarkModeOn) R.color.dark_grey else R.color.white
-
-            traverseAndApplyTheme(it, textColorResId, bgColorResId)
+            if (isDarkModeOn) {
+                it.setBackgroundResource(R.drawable.dark_home_background)
+            } else {
+                it.setBackgroundResource(R.drawable.home_background)
+            }
+            traverseAndApplyTheme(it, textColorResId)
         }
     }
 
-    // ------------------------------------------ THEMES STUFFS-----------------------------------------------
-    private fun traverseAndApplyTheme(view: View?, textColorResId: Int, bgColorResId: Int) {
+    @SuppressLint("ResourceAsColor")
+    private fun traverseAndApplyTheme(view: View?, textColorResId: Int) {
         view?.let {
             if (it is TextView) {
                 it.setTextColor(resources.getColor(textColorResId, null))
             }
-            if (it is LinearLayout || it is ListView) {
-                it.setBackgroundColor(resources.getColor(bgColorResId, null))
+            if (it is androidx.cardview.widget.CardView) {
+                it.setCardBackgroundColor(resources.getColor(textColorResId, null))
             }
-            if (it is CalendarView) {
-                it.setBackgroundColor(resources.getColor(bgColorResId, null))
+            if (it is LinearLayout) {
+                it.setBackgroundResource(if (sharedPreferences.getBoolean("isDarkModeOn", false)) R.drawable.dark_home_background else R.drawable.home_background)
+            }
+            if (it is ListView || it is CalendarView) {
+                it.setBackgroundColor(if (sharedPreferences.getBoolean("isDarkModeOn", false)) R.color.black else R.color.white)
             }
             if (it is ViewGroup) {
                 for (i in 0 until it.childCount) {
-                    traverseAndApplyTheme(it.getChildAt(i), textColorResId, bgColorResId)
+                    traverseAndApplyTheme(it.getChildAt(i), textColorResId)
                 }
             }
         }
