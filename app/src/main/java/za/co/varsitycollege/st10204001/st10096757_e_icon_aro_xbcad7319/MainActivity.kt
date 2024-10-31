@@ -290,6 +290,9 @@ class MainActivity : AppCompatActivity() {
 
     // Helper method to navigate based on user role
     private fun navigateToFragment(userRole: String) {
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+
         Log.d("Navigation", "Navigating to fragment based on role: $userRole")
 
         when (userRole) {

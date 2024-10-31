@@ -77,30 +77,26 @@ class VolunteerScreen : Fragment() {
     // This forces the text colour to change to white
     private fun applyThemeToAllViews(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-
-        // Traverse view hierarchy and update each view accordingly
-        if (isDarkModeOn) {
-            traverseAndApplyTheme(view, R.color.black, R.color.white)
-        } else {
-            traverseAndApplyTheme(view, R.color.white, R.color.black)
-        }
+        val textColor = if (isDarkModeOn) R.color.white else R.color.black
+        val linearLayoutColor = if (isDarkModeOn) R.drawable.round_corners_ver_2_dark else R.drawable.round_corners_ver_2
+        traverseAndApplyTheme(view, textColor, linearLayoutColor)
     }
 
-    // This changes the linearlayout, text and listview colours to dark mode
-    private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
-        when (view) {
-            is LinearLayout -> view.setBackgroundColor(resources.getColor(bgColorResId, null))
-            is TextView -> view.setTextColor(resources.getColor(textColorResId, null))
-            is ListView -> view.setBackgroundColor(resources.getColor(bgColorResId, null)) // Update ListView color
+    private fun traverseAndApplyTheme(view: View, textColorResId: Int, linearLayoutColorResId: Int) {
+        if (view is TextView) {
+            view.setTextColor(resources.getColor(textColorResId, null))
+        }
+        if (view is LinearLayout && view.id == R.id.volunteerMidLayout) {
+            view.setBackgroundResource(linearLayoutColorResId)
         }
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
-                traverseAndApplyTheme(view.getChildAt(i), bgColorResId, textColorResId)
+                traverseAndApplyTheme(view.getChildAt(i), textColorResId, linearLayoutColorResId)
             }
         }
     }
 
-    // Navigation Button Set Up
+                // Navigation Button Set Up
     private fun setupButtons(view: View) {
         val volunteerAppButton = view.findViewById<Button>(R.id.volunteer_application_button)
         val donationListView = view.findViewById<ListView>(R.id.application_status_listView)

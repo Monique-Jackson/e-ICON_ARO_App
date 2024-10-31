@@ -1,5 +1,6 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
@@ -25,8 +26,10 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.cardview.widget.CardView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.widget.NestedScrollView
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -133,36 +136,34 @@ class CharityScreen : Fragment() {
         calendarEventsListView.adapter = adapter
     }
 
-    // This will force the background colour to change manually
-    private fun applyThemeToAllViews(view: View?) {
-        view?.let {
-            val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-            val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
-            val bgColorResId = if (isDarkModeOn) R.color.dark_grey else R.color.white
-
-            traverseAndApplyTheme(it, textColorResId, bgColorResId)
-        }
-    }
-
     // ------------------------------------------ THEMES STUFFS-----------------------------------------------
-    private fun traverseAndApplyTheme(view: View?, textColorResId: Int, bgColorResId: Int) {
-        view?.let {
-            if (it is TextView) {
-                it.setTextColor(resources.getColor(textColorResId, null))
+
+    // This will force the background colour to change manually
+    private fun applyThemeToAllViews(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        val textColor = if (isDarkModeOn) R.color.white else R.color.black
+        val nestedScrollViewColor = if (isDarkModeOn) R.drawable.round_corners_ver_2_dark else R.drawable.round_corners_ver_2
+        val newsletters_cardColor = if (isDarkModeOn) R.color.white else R.color.white
+        traverseAndApplyTheme(view, textColor, nestedScrollViewColor, newsletters_cardColor)
+    }
+
+    private fun traverseAndApplyTheme(view: View, textColorResId: Int, linearLayoutColorResId: Int, newsletters_listView: Int) {
+        if (view is TextView) {
+            view.setTextColor(resources.getColor(textColorResId, null))
+        }
+        if (view is NestedScrollView && view.id == R.id.charityMidLayout) {
+            view.setBackgroundResource(linearLayoutColorResId)
+        }
+        if (view is CardView && view.id == R.id.newsletters_cardView) {
+            view.setBackgroundResource(newsletters_listView)
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                traverseAndApplyTheme(view.getChildAt(i), textColorResId, linearLayoutColorResId, newsletters_listView)
             }
-            if (it is LinearLayout || it is ListView) {
-                it.setBackgroundColor(resources.getColor(bgColorResId, null))
-            }
-            if (it is CalendarView) {
-                it.setBackgroundColor(resources.getColor(bgColorResId, null))
-            }
-            if (it is ViewGroup) {
-                for (i in 0 until it.childCount) {
-                    traverseAndApplyTheme(it.getChildAt(i), textColorResId, bgColorResId)
-                }
             }
         }
-    }
+
 
     // ------------------------------------------ BUTTONS STUFFS-----------------------------------------------
     private fun setupClickListeners(view: View) {

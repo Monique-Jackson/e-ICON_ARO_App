@@ -15,6 +15,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.widget.NestedScrollView
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
 
@@ -54,8 +56,9 @@ class NotificationsFragment : Fragment() {
 
     private fun applyThemeToAllViews(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-        val backgroundColor = if (isDarkModeOn) R.color.black else R.color.white
+        val backgroundColor = if (isDarkModeOn) R.color.calender_text_light_grey else R.color.white
         val textColor = if (isDarkModeOn) R.color.white else R.color.black
+        //val listViewColor = if (isDarkModeOn) R.color.white else R.color.black
 
         // Update backgrounds and text colors
         traverseAndApplyTheme(view, backgroundColor, textColor)
@@ -63,11 +66,14 @@ class NotificationsFragment : Fragment() {
 
     //This changes the linearlayout, text and listview colours to dark mode
     private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
-        when (view) {
-            is LinearLayout -> view.setBackgroundColor(resources.getColor(bgColorResId, null))
-            is TextView -> view.setTextColor(resources.getColor(textColorResId, null))
-            is ListView -> view.setBackgroundColor(resources.getColor(bgColorResId, null)) // Update ListView color
+
+        if (view is TextView) {
+            view.setTextColor(resources.getColor(textColorResId, null))
         }
+        if (view is CoordinatorLayout && view.id == R.id.donateMidLayout) {
+            view.setBackgroundResource(bgColorResId)
+        }
+
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
                 traverseAndApplyTheme(view.getChildAt(i), bgColorResId, textColorResId)

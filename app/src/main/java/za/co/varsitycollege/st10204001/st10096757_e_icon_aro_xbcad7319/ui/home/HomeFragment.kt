@@ -32,7 +32,10 @@ import androidx.lifecycle.lifecycleScope
 import cjh.WaveProgressBarlibrary.WaveProgressBar
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.databinding.FragmentHomeBinding
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
@@ -119,8 +122,13 @@ class HomeFragment : Fragment() {
                 }
                 playVideos(videoUrls)
             } catch (e: Exception) {
-                Log.e("HomeFragment", "Error fetching video URLs: ${e.message}")
-                Toast.makeText(context, "Error fetching video URLs.", Toast.LENGTH_SHORT).show()
+
+                Log.e("HomeFragment", "Error fetching video URL: ${e.message}")
+                withContext(Dispatchers.Main) {
+                    if (isAdded) {
+                        Toast.makeText(requireContext(), "Error fetching video URL.", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
     }
@@ -274,4 +282,8 @@ class HomeFragment : Fragment() {
         dialog.show()
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        lifecycleScope.cancel() // Cancel ongoing coroutines
+    }
 }
