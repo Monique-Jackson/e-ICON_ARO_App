@@ -7,11 +7,12 @@
     android:layout_height="match_parent"
     android:foreground="@drawable/notifications_paw_prints"
     android:background="@color/default_color"
+    android:id="@+id/donateMidLayout"
     tools:context=".ui.sideBar.notifications.NotificationsFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical">
 
         <RelativeLayout
@@ -64,7 +65,6 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-
             android:orientation="vertical">
 
             <ListView

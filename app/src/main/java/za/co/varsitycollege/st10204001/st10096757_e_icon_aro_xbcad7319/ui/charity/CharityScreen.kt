@@ -26,8 +26,10 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.cardview.widget.CardView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.widget.NestedScrollView
 import androidx.navigation.fragment.findNavController
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -137,41 +139,31 @@ class CharityScreen : Fragment() {
     // ------------------------------------------ THEMES STUFFS-----------------------------------------------
 
     // This will force the background colour to change manually
-    private fun applyThemeToAllViews(view: View?) {
-        view?.let {
-            val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-            val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
-            if (isDarkModeOn) {
-                it.setBackgroundResource(R.drawable.dark_home_background)
-            } else {
-                it.setBackgroundResource(R.drawable.home_background)
-            }
-            traverseAndApplyTheme(it, textColorResId)
-        }
+    private fun applyThemeToAllViews(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        val textColor = if (isDarkModeOn) R.color.white else R.color.black
+        val nestedScrollViewColor = if (isDarkModeOn) R.drawable.round_corners_ver_2_dark else R.drawable.round_corners_ver_2
+        val newsletters_cardColor = if (isDarkModeOn) R.color.white else R.color.white
+        traverseAndApplyTheme(view, textColor, nestedScrollViewColor, newsletters_cardColor)
     }
 
-    @SuppressLint("ResourceAsColor")
-    private fun traverseAndApplyTheme(view: View?, textColorResId: Int) {
-        view?.let {
-            if (it is TextView) {
-                it.setTextColor(resources.getColor(textColorResId, null))
+    private fun traverseAndApplyTheme(view: View, textColorResId: Int, linearLayoutColorResId: Int, newsletters_listView: Int) {
+        if (view is TextView) {
+            view.setTextColor(resources.getColor(textColorResId, null))
+        }
+        if (view is NestedScrollView && view.id == R.id.charityMidLayout) {
+            view.setBackgroundResource(linearLayoutColorResId)
+        }
+        if (view is CardView && view.id == R.id.newsletters_cardView) {
+            view.setBackgroundResource(newsletters_listView)
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                traverseAndApplyTheme(view.getChildAt(i), textColorResId, linearLayoutColorResId, newsletters_listView)
             }
-            if (it is androidx.cardview.widget.CardView) {
-                it.setCardBackgroundColor(resources.getColor(textColorResId, null))
-            }
-            if (it is LinearLayout) {
-                it.setBackgroundResource(if (sharedPreferences.getBoolean("isDarkModeOn", false)) R.drawable.dark_home_background else R.drawable.home_background)
-            }
-            if (it is ListView || it is CalendarView) {
-                it.setBackgroundColor(if (sharedPreferences.getBoolean("isDarkModeOn", false)) R.color.black else R.color.white)
-            }
-            if (it is ViewGroup) {
-                for (i in 0 until it.childCount) {
-                    traverseAndApplyTheme(it.getChildAt(i), textColorResId)
-                }
             }
         }
-    }
+
 
     // ------------------------------------------ BUTTONS STUFFS-----------------------------------------------
     private fun setupClickListeners(view: View) {

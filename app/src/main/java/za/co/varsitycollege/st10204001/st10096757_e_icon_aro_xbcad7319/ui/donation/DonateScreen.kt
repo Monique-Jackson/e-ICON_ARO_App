@@ -20,6 +20,7 @@ import android.util.Log
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.widget.NestedScrollView
 import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
@@ -46,7 +47,8 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_donate_screen, container, false)
-        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        sharedPreferences =
+            requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
         applyThemeToAllViews(view)
 
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
@@ -87,7 +89,6 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
         //listView = view.findViewById(R.id.donation_form_listView)
 
 
-
         // Retrieve volunteers from Firebase
         /*FirebaseHelper(requireContext()).getVolunteers({ volunteers ->
             adapter = DonationAdapter(requireContext(), volunteers)
@@ -126,36 +127,53 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
                                 // Retry loading donations after adding role
                                 loadDonationApplications(view)
                             } else {
-                                Toast.makeText(requireContext(),
+                                Toast.makeText(
+                                    requireContext(),
                                     "Error: Could not set user role",
-                                    Toast.LENGTH_SHORT).show()
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     } else {
                         // Continue with existing logic for loading donations
-                        firebaseHelper.getDonationApplications(currentUser.uid, role, { applications ->
-                            if (applications.isEmpty()) {
-                                view.findViewById<TextView>(R.id.empty_state_text)?.apply {
-                                    visibility = View.VISIBLE
-                                    text = "No donations found. Create a new donation using the button below."
+                        firebaseHelper.getDonationApplications(
+                            currentUser.uid,
+                            role,
+                            { applications ->
+                                if (applications.isEmpty()) {
+                                    view.findViewById<TextView>(R.id.empty_state_text)?.apply {
+                                        visibility = View.VISIBLE
+                                        text =
+                                            "No donations found. Create a new donation using the button below."
+                                    }
+                                    view.findViewById<ListView>(R.id.donation_form_listView)?.visibility =
+                                        View.GONE
+                                } else {
+                                    view.findViewById<TextView>(R.id.empty_state_text)?.visibility =
+                                        View.GONE
+                                    val listView =
+                                        view.findViewById<ListView>(R.id.donation_form_listView)
+                                    listView?.visibility = View.VISIBLE
+                                    val adapter =
+                                        DonationAdapter(requireContext(), applications, role)
+                                    listView?.adapter = adapter
                                 }
-                                view.findViewById<ListView>(R.id.donation_form_listView)?.visibility = View.GONE
-                            } else {
-                                view.findViewById<TextView>(R.id.empty_state_text)?.visibility = View.GONE
-                                val listView = view.findViewById<ListView>(R.id.donation_form_listView)
-                                listView?.visibility = View.VISIBLE
-                                val adapter = DonationAdapter(requireContext(), applications, role)
-                                listView?.adapter = adapter
-                            }
-                        }, { error ->
-                            Toast.makeText(requireContext(), "Error: $error", Toast.LENGTH_SHORT).show()
-                        })
+                            },
+                            { error ->
+                                Toast.makeText(
+                                    requireContext(),
+                                    "Error: $error",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            })
                     }
                 }
             } else {
-                Toast.makeText(requireContext(),
+                Toast.makeText(
+                    requireContext(),
                     "Error: User email not found",
-                    Toast.LENGTH_SHORT).show()
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         } else {
             Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
@@ -165,26 +183,29 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
     // Method to change the background and text colour
     private fun applyThemeToAllViews(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-        val backgroundColor = if (isDarkModeOn) R.color.black else R.color.white
         val textColor = if (isDarkModeOn) R.color.white else R.color.black
-
-        // Update backgrounds and text colors
-        traverseAndApplyTheme(view, backgroundColor, textColor)
+        val nestedScrollViewColor = if (isDarkModeOn) R.drawable.round_corners_ver_2_dark else R.drawable.round_corners_ver_2
+        traverseAndApplyTheme(view, textColor, nestedScrollViewColor)
     }
 
-    private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
-        if (view is LinearLayout || view is ListView) {
-            view.setBackgroundColor(resources.getColor(bgColorResId, null))
-        }
+    private fun traverseAndApplyTheme(
+        view: View,
+        textColorResId: Int,
+        linearLayoutColorResId: Int
+    ) {
         if (view is TextView) {
             view.setTextColor(resources.getColor(textColorResId, null))
         }
+        if (view is NestedScrollView && view.id == R.id.donateMidLayout) {
+            view.setBackgroundResource(linearLayoutColorResId)
+        }
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
-                traverseAndApplyTheme(view.getChildAt(i), bgColorResId, textColorResId)
+                traverseAndApplyTheme(view.getChildAt(i), textColorResId, linearLayoutColorResId)
             }
         }
     }
+
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
 

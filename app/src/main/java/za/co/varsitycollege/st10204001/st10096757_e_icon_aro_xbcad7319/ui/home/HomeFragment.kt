@@ -200,7 +200,7 @@ class HomeFragment : Fragment() {
     private fun applyThemeToAllViews(view: View?) {
         view?.let {
             val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-            val textColorResId = if (isDarkModeOn) R.color.white else R.color.black
+            val textColorResId = if (isDarkModeOn) R.color.black else R.color.black
             val cardBgColorResId = if (isDarkModeOn) R.color.black else R.color.white
 
             traverseAndApplyTheme(it, textColorResId, cardBgColorResId)
