@@ -110,24 +110,28 @@ class HomeFragment : Fragment() {
 
     private fun fetchVideoUrls(videoIds: List<String>) {
         lifecycleScope.launch {
-            try {
-                val videoUrls = mutableListOf<String>()
-                for (videoId in videoIds) {
-                    val videoUrl = firebaseHelper.fetchVideoUrl(videoId)
-                    if (videoUrl != null) {
-                        videoUrls.add(videoUrl)
-                    } else {
-                        Toast.makeText(context, "Video URL for $videoId not found.", Toast.LENGTH_SHORT).show()
-                    }
+            val videoUrls = mutableListOf<String>()
+            for (videoId in videoIds) {
+                fetchVideoUrl(videoId)?.let { videoUrl ->
+                    videoUrls.add(videoUrl)
                 }
-                playVideos(videoUrls)
-            } catch (e: Exception) {
+            }
+            playVideos(videoUrls)
+        }
+    }
 
-                Log.e("HomeFragment", "Error fetching video URL: ${e.message}")
-                withContext(Dispatchers.Main) {
-                    if (isAdded) {
-                        Toast.makeText(requireContext(), "Error fetching video URL.", Toast.LENGTH_SHORT).show()
-                    }
+    private suspend fun fetchVideoUrl(videoId: String): String? {
+        return withContext(Dispatchers.IO) {
+            try {
+                firebaseHelper.fetchVideoUrl(videoId)
+            } catch (e: Exception) {
+                Log.e("HomeFragment", "Error fetching video URL for $videoId: ${e.message}")
+                null
+            }
+        }.also { videoUrl ->
+            withContext(Dispatchers.Main) {
+                if (videoUrl == null && isAdded) {
+                    Toast.makeText(requireContext(), "Video URL for $videoId not found.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
