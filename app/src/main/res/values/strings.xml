@@ -177,4 +177,13 @@
     <string name="donation_status">Donation Status</string>
     <string name="donation_list">Donation List</string>
     <string name="no_donations_found">No donations found</string>
+    <string name="hello_sign_in">Hello Sign In!</string>
+    <string name="remember_me">Remember Me</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="sign_in">SIGN IN</string>
+    <string name="don_t_have_an_account">Don\'t have an account?</string>
+    <string name="already_have_an_account">Already have an account?</string>
+    <string name="username_gmail_com">username@gmail.com</string>
+    <string name="sign_up">SIGN UP</string>
+    <string name="adam_smith">Adam Smith</string>
 </resources>

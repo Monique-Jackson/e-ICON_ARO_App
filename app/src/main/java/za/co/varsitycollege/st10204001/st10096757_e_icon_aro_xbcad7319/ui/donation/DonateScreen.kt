@@ -20,6 +20,7 @@ import android.util.Log
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.widget.NestedScrollView
 import com.google.firebase.auth.FirebaseAuth
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.R
 import za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.firebase.FirebaseHelper
@@ -165,23 +166,28 @@ class DonateScreen : Fragment(), OnMapReadyCallback {
     // Method to change the background and text colour
     private fun applyThemeToAllViews(view: View) {
         val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
-        val backgroundColor = if (isDarkModeOn) R.color.black else R.color.white
+        val scrollView = if (isDarkModeOn) R.color.black else  R.color.white
         val textColor = if (isDarkModeOn) R.color.white else R.color.black
+        val listView = if (isDarkModeOn) R.color.dark_grey else  R.color.white
+        val btnColor = if (isDarkModeOn) R.color.white else  R.color.black
 
         // Update backgrounds and text colors
-        traverseAndApplyTheme(view, backgroundColor, textColor)
+        traverseAndApplyTheme(view, scrollView, textColor, listView)
     }
 
-    private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int) {
-        if (view is LinearLayout || view is ListView) {
+    private fun traverseAndApplyTheme(view: View, bgColorResId: Int, textColorResId: Int, listView: Int) {
+        if (view is NestedScrollView) {
             view.setBackgroundColor(resources.getColor(bgColorResId, null))
+        }
+        if (view is ListView) {
+            view.setBackgroundColor(resources.getColor(listView, null))
         }
         if (view is TextView) {
             view.setTextColor(resources.getColor(textColorResId, null))
         }
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
-                traverseAndApplyTheme(view.getChildAt(i), bgColorResId, textColorResId)
+                traverseAndApplyTheme(view.getChildAt(i), bgColorResId, textColorResId, listView)
             }
         }
     }

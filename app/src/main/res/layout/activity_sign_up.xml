@@ -11,14 +11,16 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="162dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginBottom="10dp"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/lblCreateAccount"
             android:layout_width="218dp"
             android:layout_height="118dp"
-            android:layout_marginLeft="30dp"
+            android:layout_marginStart="30dp"
             android:layout_marginTop="30dp"
             android:text="Create Your Account"
             android:textColor="@color/white"
@@ -29,134 +31,144 @@
             android:id="@+id/imageLogo"
             android:layout_width="126dp"
             android:layout_height="133dp"
-            android:layout_marginLeft="10dp"
+            android:layout_marginStart="10dp"
             android:layout_marginTop="17dp"
             app:srcCompat="@drawable/ic_logo_black" />
     </LinearLayout>
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/round_corners"
-        android:orientation="vertical">
+        android:background="@drawable/round_corners">
 
-        <TextView
-            android:id="@+id/lblName"
-            android:layout_width="348dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="50dp"
-            android:text="Full Name"
-            android:textColor="#A52A2A"
-            android:textSize="18sp" />
+            android:orientation="vertical">
 
-        <EditText
-            android:id="@+id/txtName"
-            android:layout_width="348dp"
-            android:layout_height="34dp"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="10dp"
-            android:hint="  Adam Smith"
-            android:textSize="14dp"
-            android:background="@drawable/customtxtbox"
-            android:inputType="text" />
+            <TextView
+                android:id="@+id/lblName" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="30dp"
+                android:layout_marginEnd="30dp"
+                android:layout_marginTop="50dp"
+                android:text="@string/full_name"
+                android:textColor="#A52A2A"
+                android:textSize="18sp" />
 
-        <TextView
-            android:id="@+id/lblEmail"
-            android:layout_width="348dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="20dp"
-            android:text="Email"
-            android:textColor="#A52A2A"
-            android:textSize="18sp" />
+            <EditText
+                android:id="@+id/txtName" android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginStart="30dp"
+                android:layout_marginEnd="30dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/customtxtbox"
+                android:hint="@string/adam_smith"
+                android:inputType="text"
+                android:textColor="@color/calender_text_dark_grey"
+                android:textSize="14sp" />
 
-        <EditText
-            android:id="@+id/txtEmail"
-            android:layout_width="348dp"
-            android:layout_height="34dp"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="10dp"
-            android:hint="  username@gmail.com"
-            android:textSize="14dp"
-            android:background="@drawable/customtxtbox"
-            android:inputType="textEmailAddress" />
+            <TextView
+                android:id="@+id/lblEmail"
+                android:layout_width="348dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="20dp"
+                android:text="Email"
+                android:textColor="#A52A2A"
+                android:textSize="18sp" />
 
-        <TextView
-            android:id="@+id/lblPassword"
-            android:layout_width="348dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="20dp"
-            android:text="Password"
-            android:textColor="#A52A2A"
-            android:textSize="18sp" />
+            <EditText
+                android:id="@+id/txtEmail" android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginStart="30dp"
+                android:layout_marginEnd="30dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/customtxtbox"
+                android:hint="username@gmail.com"
+                android:inputType="textEmailAddress"
+                android:textColor="@color/calender_text_dark_grey"
+                android:textSize="14sp" />
 
-        <EditText
-            android:id="@+id/txtPassword"
-            android:layout_width="348dp"
-            android:layout_height="34dp"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="10dp"
-            android:hint="  Password"
-            android:textSize="14dp"
-            android:background="@drawable/customtxtbox"
-            android:inputType="textPassword" />
+            <TextView
+                android:id="@+id/lblPassword"
+                android:layout_width="348dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="30dp"
+                android:layout_marginTop="20dp"
+                android:text="Password"
+                android:textColor="#A52A2A"
+                android:textSize="18sp" />
 
-        <TextView
-            android:id="@+id/lblConfirmPassword"
-            android:layout_width="348dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="20dp"
-            android:text="Confirm Password"
-            android:textColor="#A52A2A"
-            android:textSize="18sp" />
+            <EditText
+                android:id="@+id/txtPassword"
+              android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="30dp"
+                android:layout_marginEnd="30dp" android:background="@drawable/customtxtbox"
+                android:hint="@string/prompt_password"
+                android:inputType="textPassword"
+                android:textColor="@color/calender_text_dark_grey"
+                android:textSize="14sp" />
 
-        <EditText
-            android:id="@+id/txtConfirmPassword"
-            android:layout_width="348dp"
-            android:layout_height="34dp"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="10dp"
-            android:hint="  Password"
-            android:textSize="14dp"
-            android:background="@drawable/customtxtbox"
-            android:inputType="textPassword" />
+            <TextView
+                android:id="@+id/lblConfirmPassword"
+                android:layout_width="348dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="20dp"
+                android:text="Confirm Password"
+                android:textColor="#A52A2A"
+                android:textSize="18sp" />
 
-        <Button
-            android:id="@+id/btnSignUp"
-            android:layout_width="348dp"
-            android:layout_height="65dp"
-            android:layout_marginLeft="30dp"
-            android:layout_marginTop="80dp"
-            android:backgroundTint="#A52A2A"
-            android:text="SIGN UP"
-            android:textColor="@color/white"
-            android:textSize="20dp"
-            android:textStyle="bold"
-            app:cornerRadius="9dp" />
+            <EditText
+                android:id="@+id/txtConfirmPassword" android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="30dp"
+                android:layout_marginEnd="30dp"
+                android:background="@drawable/customtxtbox"
+                android:hint="@string/prompt_password"
+                android:inputType="textPassword"
+                android:textColor="@color/calender_text_dark_grey"
+                android:textSize="14sp" />
 
-        <TextView
-            android:id="@+id/lblHaveAccount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="90dp"
-            android:layout_marginLeft="220dp"
-            android:textSize="14dp"
-            android:text="Already have an account?" />
+            <Button
+                android:id="@+id/btnSignUp"
+                android:layout_width="match_parent"
+                android:layout_height="65dp"
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="50dp"
+                android:layout_marginEnd="30dp"
+                android:backgroundTint="#A52A2A"
+                android:text="@string/sign_up"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:cornerRadius="9dp" />
 
-        <TextView
-            android:id="@+id/lblSignIn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:layout_marginLeft="323dp"
-            android:textSize="16dp"
-            android:textColor="#A52A2A"
-            android:textStyle="bold"
-            android:text="Sign in" />
+            <TextView
+                android:id="@+id/lblHaveAccount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="220dp"
+                android:layout_marginTop="50dp"
+                android:text="@string/already_have_an_account"
+                android:textColor="@color/dark_grey"
+                android:textSize="14sp" />
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/lblSignIn" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="323dp"
+                android:layout_marginTop="5dp"
+                android:text="@string/action_sign_in_short"
+                android:textColor="#A52A2A"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="20dp"
+                />
+
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>
