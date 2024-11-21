@@ -1,6 +1,8 @@
 package za.co.varsitycollege.st10204001.st10096757_e_icon_aro_xbcad7319.ui.charity
 
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -27,6 +29,7 @@ class EventAdd : Fragment() {
     private var linkUri: Uri? = null
     private val firebaseHelper by lazy { FirebaseHelper(requireContext()) }
     private val storageRef: StorageReference = FirebaseStorage.getInstance().reference
+    private lateinit var sharedPreferences: SharedPreferences
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,6 +38,8 @@ class EventAdd : Fragment() {
         Log.d("EventAdd", "onCreateView called")
 
         val view = inflater.inflate(R.layout.fragment_event_add, container, false)
+        sharedPreferences = requireContext().getSharedPreferences("themePrefs", Context.MODE_PRIVATE)
+        applyThemeToAllViews(view)
 
         calendarView = view.findViewById(R.id.calendarViewEvents)
         txtEventName = view.findViewById(R.id.txtEventName)
@@ -56,7 +61,29 @@ class EventAdd : Fragment() {
         return view
     }
 
-    private fun pickImageFromGallery() {
+    private fun applyThemeToAllViews(view: View) {
+        val isDarkModeOn = sharedPreferences.getBoolean("isDarkModeOn", false)
+        val textColor = if (isDarkModeOn) R.color.white else R.color.black
+        val linearLayoutColor = if (isDarkModeOn) R.drawable.round_corners_ver_2_dark else R.drawable.round_corners_ver_2
+        traverseAndApplyTheme(view, textColor, linearLayoutColor)
+    }
+
+    private fun traverseAndApplyTheme(view: View, textColorResId: Int, linearLayoutColorResId: Int) {
+        if (view is TextView) {
+            view.setTextColor(resources.getColor(textColorResId, null))
+        }
+        if (view is LinearLayout && view.id == R.id.eventAddMidLayout) {
+            view.setBackgroundResource(linearLayoutColorResId)
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                traverseAndApplyTheme(view.getChildAt(i), textColorResId, linearLayoutColorResId)
+            }
+        }
+    }
+
+
+        private fun pickImageFromGallery() {
         Log.d("EventAdd", "pickImageFromGallery called")
         val intent = Intent(Intent.ACTION_PICK)
         intent.type = "image/*"

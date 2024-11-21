@@ -50,6 +50,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var createNotificationFragment: CreateNotification
     private lateinit var navController: NavController
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -95,8 +96,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-
-
         // Fetch the user's role after confirming they are logged in
         currentUser?.let {
             val email = it.email ?: return@let // Ensure you have an email
@@ -118,7 +117,6 @@ class MainActivity : AppCompatActivity() {
 
         }
 
-        // Initialize NavController
         // Initialize NavController safely
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
         navController = navHostFragment?.navController ?: run {
@@ -292,6 +290,9 @@ class MainActivity : AppCompatActivity() {
 
     // Helper method to navigate based on user role
     private fun navigateToFragment(userRole: String) {
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+
         Log.d("Navigation", "Navigating to fragment based on role: $userRole")
 
         when (userRole) {
@@ -348,9 +349,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-    override fun onDestroy() {
-        super.onDestroy()
-        // Unregister the local broadcast receiver
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(notificationReceiver)
-    }
+        override fun onDestroy() {
+            super.onDestroy()
+            // Unregister the local broadcast receiver
+            LocalBroadcastManager.getInstance(this).unregisterReceiver(notificationReceiver)
+        }
 }
