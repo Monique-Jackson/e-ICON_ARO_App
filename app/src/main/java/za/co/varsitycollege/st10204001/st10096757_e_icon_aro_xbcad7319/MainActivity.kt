@@ -81,8 +81,9 @@ class MainActivity : AppCompatActivity() {
 
         // If you're using a FragmentManager or Navigation Component, add your fragment here
         /*supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, createNotificationFragment)
+            .replace(R.id.nav_host_fragment, createNotificationFragment)
             .commit()*/
+
 
         // Fetch notifications
         fetchNotifications()
