@@ -113,11 +113,53 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/lblPushNotifications"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="25dp"
+            android:layout_marginTop="45dp"
+            android:text="Push Notifications"
+            android:textColor="@color/black"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/textNotification"
+                android:layout_width="188dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25dp"
+                android:layout_marginTop="55dp"
+                android:textColor="@color/grey"
+                android:text="Allow us to send push notifications to your device."
+                android:layout_marginBottom="20dp"/>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchNotifications"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="60dp"
+                android:layout_marginStart="70dp"
+                android:layout_marginBottom="20dp"/>
+        </LinearLayout>
+
+        <View
+            android:layout_width="315dp"
+            android:layout_height="2dp"
+            android:layout_marginStart="25dp"
+            android:layout_marginTop="110dp"
+            android:layout_marginBottom="20dp"
+            android:background="@color/grey" />
+
+        <TextView
             android:id="@+id/lblDarkMode"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="25dp"
-            android:layout_marginTop="50dp"
+            android:layout_marginTop="120dp"
             android:text="Dark Mode"
             android:textColor="@color/black"
             android:textSize="15sp" />
@@ -132,8 +174,8 @@
                 android:layout_width="188dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="25dp"
-                android:layout_marginTop="60dp"
-                android:layout_marginBottom="40dp"
+                android:layout_marginTop="130dp"
+                android:layout_marginBottom="20dp"
                 android:textColor="@color/grey"
                 android:text="Helps reduce eye strain and improve viewing comfort in low-light conditions." />
 
@@ -141,8 +183,9 @@
                 android:id="@+id/switchDarkMode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="145dp"
                 android:layout_marginStart="70dp"
-                android:layout_marginTop="60dp" />
+                android:layout_marginBottom="20dp"/>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 

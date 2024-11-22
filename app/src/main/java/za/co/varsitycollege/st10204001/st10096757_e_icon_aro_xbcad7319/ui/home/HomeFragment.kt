@@ -146,6 +146,13 @@ class HomeFragment : Fragment() {
             mediaController.setAnchorView(videoView)
             videoView.setMediaController(mediaController)
             videoView.start() // Start playing the first video
+
+            // Set on completion listener to detect when video finishes
+            videoView.setOnCompletionListener {
+                Log.d("HomeFragment", "Video 1 finished")
+                // You can stop the video or perform another action here
+                videoView.stopPlayback()
+            }
         }
 
         // Optionally, play the second video if it exists
@@ -155,7 +162,14 @@ class HomeFragment : Fragment() {
             val mediaController2 = MediaController(context)
             mediaController2.setAnchorView(videoView2)
             videoView2.setMediaController(mediaController2)
-            videoView2.start() // Start playing the second video
+            //videoView2.start() // Start playing the second video
+
+            // Set on completion listener for the second video
+            videoView2.setOnCompletionListener {
+                Log.d("HomeFragment", "Video 2 finished")
+                // Stop playback after the second video finishes
+                videoView2.stopPlayback()
+            }
         }
     }
 
@@ -286,8 +300,27 @@ class HomeFragment : Fragment() {
         dialog.show()
     }
 
+    override fun onPause() {
+        super.onPause()
+        // Pause video playback when fragment is paused
+        videoView.pause()
+        videoView2.pause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Optionally resume playback when fragment is resumed (if needed)
+        videoView.start()
+        videoView2.start()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
-        lifecycleScope.cancel() // Cancel ongoing coroutines
+        // Stop video playback and release resources
+        videoView.stopPlayback()
+        videoView2.stopPlayback()
+
+        // Cancel ongoing coroutines to avoid memory leaks
+        lifecycleScope.cancel()
     }
 }
