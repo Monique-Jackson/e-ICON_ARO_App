@@ -354,4 +354,5 @@ class MainActivity : AppCompatActivity() {
             // Unregister the local broadcast receiver
             LocalBroadcastManager.getInstance(this).unregisterReceiver(notificationReceiver)
         }
+    //Comment for Commit
 }
